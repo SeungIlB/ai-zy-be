@@ -1,8 +1,5 @@
 package com.elice.ai_zy.proceedings.dto;
 
 public enum ProceedingsTags {
-    PLANNING,
-    REVIEW,
-    RETROSPECTIVE,
-    DECISION_MAKING
+    일반, 기획, 디자인, 개발, 검토
 }
