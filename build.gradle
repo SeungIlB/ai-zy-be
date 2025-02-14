@@ -45,6 +45,9 @@ dependencies {
 	//openAI
 	implementation 'org.springframework.ai:spring-ai-openai-spring-boot-starter:1.0.0-M1'
 
+	//live reload
+	implementation 'org.springframework.boot:spring-boot-devtools'
+
 }
 
 tasks.named('test') {

@@ -1,5 +1,6 @@
 package com.elice.ai_zy.ai.dto;
 
+import com.elice.ai_zy.ai.entity.AIChat;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 

@@ -1,14 +1,10 @@
 package com.elice.ai_zy.ai.controller;
 
-import com.elice.ai_zy.ai.dto.AIChatRequest;
 import com.elice.ai_zy.ai.dto.AIChatResponse;
 import com.elice.ai_zy.ai.dto.AIRequest;
-import com.elice.ai_zy.ai.dto.ChatGPTResponse;
-import com.elice.ai_zy.ai.service.AIService;
-import org.springframework.beans.factory.annotation.Value;
+import com.elice.ai_zy.ai.service.AIChatService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestTemplate;
 
 @RequestMapping("/api/public")
 @RestController
@@ -21,10 +17,10 @@ public class AIChatController {
 //    private String apiURL;
 
 //    private RestTemplate template;
-    private AIService aiService;
+    private AIChatService aiChatService;
 
-    public AIChatController(AIService aiService) {
-        this.aiService = aiService;
+    public AIChatController(AIChatService aiChatService) {
+        this.aiChatService = aiChatService;
     }
 
 //    @GetMapping("/ai/test")
@@ -38,8 +34,7 @@ public class AIChatController {
 
     @GetMapping("/ai")
     public ResponseEntity<AIChatResponse> getAIChat(@RequestBody AIRequest aiRequest){
-        AIChatResponse aiChatResponse = aiService.getAIChat(aiRequest);
-
+        AIChatResponse aiChatResponse = aiChatService.getAIChat(aiRequest);
         return ResponseEntity.ok(aiChatResponse);
     }
 }
