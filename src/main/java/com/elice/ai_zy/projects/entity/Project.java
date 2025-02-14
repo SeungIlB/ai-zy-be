@@ -1,6 +1,9 @@
 package com.elice.ai_zy.projects.entity;
 
+import com.elice.ai_zy.user.entity.UserRole;
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import jakarta.persistence.Id;
@@ -25,6 +28,9 @@ public class Project {
 
     @Enumerated(EnumType.STRING)
     private ProjectTag tag;
+
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<UserRole> userRoles = new ArrayList<>();
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
