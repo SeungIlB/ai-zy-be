@@ -1,6 +1,6 @@
 package com.elice.ai_zy.global.handler;
 
-import com.elice.ai_zy.global.eception.ProjectValidationException;
+import com.elice.ai_zy.global.exception.ProjectValidationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
