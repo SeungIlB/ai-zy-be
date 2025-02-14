@@ -18,7 +18,6 @@ public class CreateProceedingsDTO {
     private ProceedingsTags tags;
     private List<String> attendees;
     private User owner;
-    private Project project;
+    private String projectId;
     private LocalDateTime createdAt;
-
 }

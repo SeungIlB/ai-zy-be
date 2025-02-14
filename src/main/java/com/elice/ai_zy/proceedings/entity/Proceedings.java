@@ -3,6 +3,8 @@ package com.elice.ai_zy.proceedings.entity;
 import com.elice.ai_zy.proceedings.dto.ProceedingsTags;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.user.entity.User;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.UuidGenerator;
@@ -33,11 +35,14 @@ public class Proceedings {
     private ProceedingsTags tags;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ownerId", nullable = false)  // 명확한 컬럼명 사용
-    private User owner;
+    @JoinColumn(name = "ownerId", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    private User ownerUser;
+
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "projectId", nullable = false)
+    @JsonIgnore
     private Project project;
 
     @ElementCollection
