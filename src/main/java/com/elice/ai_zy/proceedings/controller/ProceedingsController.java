@@ -18,28 +18,28 @@ public class ProceedingsController {
 
     private final ProceedingsService proceedingsService;
 
-    @PostMapping("/proceedings")
-    public ResponseEntity<Proceedings> createProceeding(@RequestBody CreateProceedingsDTO dto) {
-        return ResponseEntity.ok(proceedingsService.createProceedings(dto));
+    @PostMapping("/{projectId}/proceedings")
+    public ResponseEntity<Proceedings> createProceeding(@RequestBody CreateProceedingsDTO dto, @PathVariable String projectId) {
+        return ResponseEntity.ok(proceedingsService.createProceedings(dto, projectId));
     }
 
-    @GetMapping("/proceedings/{proceedingsId}")
-    public ResponseEntity<Proceedings> getProceedingById(@PathVariable String proceedingsId) {
-        return ResponseEntity.ok(proceedingsService.readProceedingById(proceedingsId));
+    @GetMapping("/{projectId}/proceedings/{proceedingsId}")
+    public ResponseEntity<Proceedings> getProceedingById(@PathVariable String projectId, @PathVariable String proceedingsId) {
+        return ResponseEntity.ok(proceedingsService.readProceedingById(projectId, proceedingsId));
     }
 
-    @GetMapping("/proceedings")
-    public ResponseEntity<List<Proceedings>> getAllProceedings() {
-        return ResponseEntity.ok(proceedingsService.readAllProceedings());
+    @GetMapping("/{projectId}/proceedings")
+    public ResponseEntity<List<Proceedings>> getAllProceedings(@PathVariable String projectId) {
+        return ResponseEntity.ok(proceedingsService.readAllProceedings(projectId));
     }
 
-    @PutMapping("/proceedings/{proceedingsId}")
-    public ResponseEntity<Proceedings> updateProceeding(@PathVariable String proceedingsId, @RequestBody UpdateProceedingsDTO dto) {
-        return ResponseEntity.ok(proceedingsService.updateProceeding(proceedingsId, dto));
+    @PutMapping("/{projectId}/proceedings/{proceedingsId}")
+    public ResponseEntity<Proceedings> updateProceeding(@PathVariable String proceedingsId, @RequestBody UpdateProceedingsDTO dto, @PathVariable String projectId) {
+        return ResponseEntity.ok(proceedingsService.updateProceeding(proceedingsId, dto, projectId));
     }
 
-    @DeleteMapping("/proceedings/{proceedingsId}")
-    public ResponseEntity<String> deleteProceeding(@PathVariable String proceedingsId) {
-        return ResponseEntity.ok(proceedingsService.deleteProceeding(proceedingsId));
+    @DeleteMapping("/{projectId}/proceedings/{proceedingsId}")
+    public ResponseEntity<String> deleteProceeding(@PathVariable String proceedingsId, @PathVariable String projectId) {
+        return ResponseEntity.ok(proceedingsService.deleteProceeding(proceedingsId, projectId));
     }
 }
