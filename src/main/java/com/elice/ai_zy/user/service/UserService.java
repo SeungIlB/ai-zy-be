@@ -1,8 +1,9 @@
 package com.elice.ai_zy.user.service;
 
+import com.auth0.json.mgmt.users.User;
 import com.auth0.client.mgmt.ManagementAPI;
 import com.auth0.exception.Auth0Exception;
-import com.elice.ai_zy.user.entity.User;
+//import com.elice.ai_zy.user.entity.User;
 import com.elice.ai_zy.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -18,28 +19,42 @@ public class UserService {
     private final UserRepository userRepository;
     private final ManagementAPI managementAPI;
 
-    @Transactional
-    public User getOrCreateUser(String auth0Id) {
-        return userRepository.findByAuth0Id(auth0Id)
-            .orElseGet(() -> createUserFromAuth0(auth0Id));
-    }
+//    @Transactional
+//    public User getOrCreateUser(String auth0Id) {
+//        return userRepository.findByAuth0Id(auth0Id)
+//            .orElseGet(() -> createUserFromAuth0(auth0Id));
+//    }
 
-    private User createUserFromAuth0(String auth0Id) {
+//    private User createUserFromAuth0(String auth0Id) {
+//        try {
+//            com.auth0.json.mgmt.users.User auth0User =
+//                managementAPI.users().get(auth0Id, null).execute().getBody();
+//
+//            log.info("Auth0 user info - name: {}, email: {}",
+//                auth0User.getName(),
+//                auth0User.getEmail());
+//
+//            User newUser = User.builder()
+//                .auth0Id(auth0Id)
+//                .email(auth0User.getEmail())
+//                .name(auth0User.getName())
+//                .build();
+//
+//            return userRepository.save(newUser);
+//
+//        } catch (Auth0Exception e) {
+//            log.error("Failed to fetch user info from Auth0", e);
+//            throw new RuntimeException("Failed to fetch user info from Auth0", e);
+//        }
+//    }
+
+    public User getUserInfo(String auth0Id) {
         try {
             com.auth0.json.mgmt.users.User auth0User =
                 managementAPI.users().get(auth0Id, null).execute().getBody();
 
-            log.info("Auth0 user info - name: {}, email: {}",
-                auth0User.getName(),
-                auth0User.getEmail());
-
-            User newUser = User.builder()
-                .auth0Id(auth0Id)
-                .email(auth0User.getEmail())
-                .name(auth0User.getName())
-                .build();
-
-            return userRepository.save(newUser);
+            log.info("Auth0 user info - name: {}", auth0User.getName());
+            return auth0User;
 
         } catch (Auth0Exception e) {
             log.error("Failed to fetch user info from Auth0", e);
