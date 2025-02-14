@@ -20,9 +20,7 @@ public class UpdateProceedingsDTO {
     private String contents;
     private ProceedingsTags tags;
     private User owner;
-    private Project project;
+    private String projectId;
     private List<String> attendees;
     private LocalDateTime updatedAt;
-
-
 }
