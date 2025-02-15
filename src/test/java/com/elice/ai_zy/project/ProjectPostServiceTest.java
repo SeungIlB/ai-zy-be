@@ -1,6 +1,6 @@
 package com.elice.ai_zy.project;
 
-import com.elice.ai_zy.global.eception.ProjectValidationException;
+import com.elice.ai_zy.global.exception.ProjectValidationException;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.repository.ProjectRepository;

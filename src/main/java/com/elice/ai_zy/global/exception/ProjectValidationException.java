@@ -1,4 +1,4 @@
-package com.elice.ai_zy.global.eception;
+package com.elice.ai_zy.global.exception;
 
 public class ProjectValidationException extends RuntimeException{
     public ProjectValidationException(String message) {
