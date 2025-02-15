@@ -45,7 +45,7 @@ public class ProjectServiceImpl implements ProjectService {
         project.setTag(projectPostDto.getTag());
         projectRepository.save(project);
         //유저 권한테이블에 데이터생성 할 자리
-        
+
         return ResponseEntity.ok(200);
     }
 
@@ -77,8 +77,8 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public ResponseEntity<?> deleteProject(String projectId) {
         try{
-        projectRepository.deleteById(projectId);
-        return ResponseEntity.ok(200);
+            projectRepository.deleteById(projectId);
+            return ResponseEntity.ok(200);
         }catch (Exception e){
             e.printStackTrace();
             return ResponseEntity.badRequest().body("프로젝트 삭제에 실패하였습니다.");
