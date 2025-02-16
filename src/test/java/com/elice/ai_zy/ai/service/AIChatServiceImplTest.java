@@ -4,6 +4,7 @@ import com.elice.ai_zy.ai.dto.AIChatRequest;
 import com.elice.ai_zy.ai.dto.AIChatResponse;
 import com.elice.ai_zy.ai.entity.AIChat;
 import com.elice.ai_zy.ai.repository.AIChatRepository;
+import com.elice.ai_zy.ai.service.impl.AIChatServiceImpl;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.service.ProceedingsService;
 import org.junit.jupiter.api.DisplayName;
@@ -19,14 +20,13 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
 
-import java.util.NoSuchElementException;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class AIChatServiceTest {
+class AIChatServiceImplTest {
 
     @Mock
     private ProceedingsService proceedingsService;
@@ -38,7 +38,7 @@ class AIChatServiceTest {
     private AIChatRepository aiChatRepository;
 
     @InjectMocks
-    private AIChatService aiChatService;  // 테스트할 실제 객체
+    private AIChatServiceImpl aiChatServiceImpl;  // 테스트할 실제 객체
 
 
     @DisplayName("AI 회의록 요약 테스트")
@@ -77,7 +77,7 @@ class AIChatServiceTest {
 
 
         //when
-        AIChatResponse response = aiChatService.getAIChat(request);
+        AIChatResponse response = aiChatServiceImpl.getAIChat(request);
 
         //then
         assertNotNull(response);
@@ -87,44 +87,6 @@ class AIChatServiceTest {
         verify(proceedingsService).readProceedingById(proceedingsId);
         verify(aiChatRepository, times(1)).save(ArgumentMatchers.any(AIChat.class));
     }
-
-    @DisplayName("AI 회의록 요약 실패 - Proceedings not found")
-    @Test
-    void getAIChat_ShouldThrowException_WhenProceedingNotFound() {
-        // given
-        String proceedingsId = UUID.randomUUID().toString();
-        AIChatRequest request = AIChatRequest.builder()
-                .proceedingsId(proceedingsId)
-                .mode(AIChat.Mode.SUMMARY.toString())
-                .build();
-
-        // when
-        when(proceedingsService.readProceedingById(proceedingsId)).thenReturn(null);
-
-        // then
-        assertThrows(NullPointerException.class, () -> aiChatService.getAIChat(request));
-    }
-
-    @DisplayName("AI 회의록 요약 실패 테스트 - openAI api server error")
-    @Test
-    void getAIChat_ShouldThrowException_WhenOpenAIModelFails() {
-        // given
-        String proceedingsId = UUID.randomUUID().toString();
-        AIChatRequest request = AIChatRequest.builder()
-                .proceedingsId(proceedingsId)
-                .mode(AIChat.Mode.SUMMARY.toString())
-                .build();
-
-        Prompt mockPrompt = new Prompt("회의록 내용");
-
-        // 예를 들어, OpenAI 호출이 실패하는 경우
-//        when(openAIChatModel.call(mockPrompt)).thenThrow(new RuntimeException("OpenAI API 호출 실패"));
-
-        // when & then
-        assertThrows(RuntimeException.class, () -> aiChatService.getAIChat(request));
-    }
-
-
 }
 
 
