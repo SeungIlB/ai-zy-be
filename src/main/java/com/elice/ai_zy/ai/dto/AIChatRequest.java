@@ -1,18 +1,29 @@
 package com.elice.ai_zy.ai.dto;
 
+import jakarta.validation.constraints.NotNull;
+import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
 @Data
 public class AIChatRequest {
-    private String model;
-    private List<Message> messages;
 
-    public AIChatRequest(String model, String prompt) {
-        this.model = model;
-        this.messages =  new ArrayList<>();
-        this.messages.add(new Message("user", prompt));
+    @NotNull
+    private String mode;
+
+    @NotNull
+    private String proceedingsId;
+
+    private String rawCommand;
+
+    @Builder
+    public AIChatRequest(String mode, String proceedingsId, String rawCommand) {
+        this.mode = mode;
+        this.proceedingsId = proceedingsId;
+        this.rawCommand = rawCommand;
     }
 }
