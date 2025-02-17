@@ -1,7 +1,10 @@
 package com.elice.ai_zy.projects.service.impl;
 
+import com.auth0.client.mgmt.ManagementAPI;
+import com.auth0.exception.Auth0Exception;
 import com.elice.ai_zy.global.exception.ProjectValidationException;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
+import com.elice.ai_zy.projects.dto.ProjectSelectAllResponseDto;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.repository.ProjectRepository;
 import com.elice.ai_zy.projects.service.ProjectService;
@@ -14,9 +17,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,14 +25,16 @@ public class ProjectServiceImpl implements ProjectService {
 
     private final ProjectRepository projectRepository;
     private final UserRoleRepository userRoleRepository;
+    private final ManagementAPI managementAPI;
 
-    public ProjectServiceImpl(ProjectRepository projectRepository, UserRoleRepository userRoleRepository) {
+    public ProjectServiceImpl(ProjectRepository projectRepository, UserRoleRepository userRoleRepository, ManagementAPI managementAPI) {
         this.projectRepository = projectRepository;
         this.userRoleRepository = userRoleRepository;
+        this.managementAPI = managementAPI;
     }
 
     @Override
-    public ResponseEntity<?> postProject(ProjectPostDto projectPostDto) {
+    public ResponseEntity<?> postProject(ProjectPostDto projectPostDto, Jwt jwt) {
 
         Project project = new Project();
 
@@ -42,7 +45,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         UserRole userRole = new UserRole();
         userRole.setProject(project);
-        userRole.setAuth0Id("123456789123456789");
+        userRole.setAuth0Id(jwt.getSubject());
         userRole.setRole(Role.MANAGER);
         userRoleRepository.save(userRole);
 
@@ -69,7 +72,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public Page<Project> selectAllProject(String userId, int page) {
+    public Page<ProjectSelectAllResponseDto> selectAllProject(String userId, int page) {
 
         List<UserRole> userRoles = userRoleRepository.findByAuth0Id(userId);
 
@@ -78,9 +81,41 @@ public class ProjectServiceImpl implements ProjectService {
                 .distinct()
                 .collect(Collectors.toList());
 
-        PageRequest pageRequest = PageRequest.of(page, 10, Sort.by(Sort.Order.desc("createdAt")));
+        PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Order.desc("createdAt")));
+        Page<Project> projects = projectRepository.findAllByIdIn(projectIds, pageRequest);
 
-        return projectRepository.findAllByIdIn(projectIds, pageRequest);
+        return projects.map(project -> {
+            ProjectSelectAllResponseDto dto = new ProjectSelectAllResponseDto();
+            dto.setId(project.getId());
+            dto.setTitle(project.getTitle());
+            dto.setDescription(project.getDescription());
+            dto.setTag(project.getTag());
+            dto.setCreatedAt(project.getCreatedAt());
+            dto.setUpdatedAt(project.getUpdatedAt());
+            dto.setDeletedAt(project.getDeletedAt());
+
+            // Owner ID 설정
+            String managerId = userRoleRepository.findAuth0IdByProjectIdAndRole(project.getId(), Role.MANAGER);
+            dto.setOwnerId(managerId);
+
+            // 참가자 ID 설정
+            Set<String> userIds = new HashSet<>(userRoleRepository.findAuth0IdByProjectId(project.getId()));
+            dto.setAttendeeIds(userIds);
+
+            // 참가자 이름 설정
+            Set<String> attendeeNames = userIds.stream().map(auth0Id -> {
+                try {
+                    com.auth0.json.mgmt.users.User auth0User =
+                            managementAPI.users().get(auth0Id, null).execute().getBody();
+                    return auth0User.getName();
+                } catch (Auth0Exception e) {
+                    throw new RuntimeException("Failed to fetch user info from Auth0", e);
+                }
+            }).collect(Collectors.toSet());
+            dto.setAttendeeNames(attendeeNames);
+
+            return dto;
+        });
     }
 
     @Override

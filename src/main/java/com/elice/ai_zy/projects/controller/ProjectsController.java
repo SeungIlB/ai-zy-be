@@ -1,6 +1,7 @@
 package com.elice.ai_zy.projects.controller;
 
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
+import com.elice.ai_zy.projects.dto.ProjectSelectAllResponseDto;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.service.ProjectService;
 import jakarta.validation.Valid;
@@ -26,8 +27,8 @@ public class ProjectsController {
     }
 
     @PostMapping
-    public ResponseEntity<?> postProject(@RequestBody @Valid ProjectPostDto projectPostDto){
-        return projectService.postProject(projectPostDto);
+    public ResponseEntity<?> postProject(@RequestBody @Valid ProjectPostDto projectPostDto, @AuthenticationPrincipal Jwt jwt){
+        return projectService.postProject(projectPostDto, jwt);
     }
 
     @PutMapping("/{projectId}/permissions")
@@ -36,8 +37,8 @@ public class ProjectsController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<Project>> selectAllProject(@RequestParam(defaultValue = "0") int page){
-        Page<Project> projects = projectService.selectAllProject("123456789123456789", page);
+    public ResponseEntity<Page<ProjectSelectAllResponseDto>> selectAllProject(@RequestParam(defaultValue = "0") int page, @AuthenticationPrincipal Jwt jwt){
+        Page<ProjectSelectAllResponseDto> projects = projectService.selectAllProject(jwt.getSubject(), page);
         return ResponseEntity.ok(projects);
     }
 
