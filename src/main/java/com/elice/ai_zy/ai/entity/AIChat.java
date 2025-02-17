@@ -10,6 +10,7 @@ import org.hibernate.annotations.UuidGenerator;
 
 import java.time.LocalDateTime;
 
+@Getter
 @Table(name = "ai")
 @Entity
 public class AIChat {
@@ -33,10 +34,15 @@ public class AIChat {
     private Mode mode;
 
     @Column
-    private LocalDateTime createAt;
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+    }
 
     public enum Mode {
-        SUMMARY,
+        SUMMARY, CREATE
     }
 
     @Builder
@@ -45,6 +51,5 @@ public class AIChat {
         this.rawCommand = rawCommand;
         this.response = response;
         this.mode = mode;
-        this.createAt = LocalDateTime.now();
     }
 }

@@ -22,8 +22,12 @@ public enum ErrorType {
 
     // Proceedings
     PROJECT_NOT_FOUND("404","프로젝트를 찾을 수 없습니다."),
-    PROCEEDINGS_NOT_FOUND("404", "회의록을 찾을 수 없습니다.");
+    PROCEEDINGS_NOT_FOUND("404", "회의록을 찾을 수 없습니다."),
 
+    //AI Chat
+    AI_CHAT_ERROR("503","AI 모델 호출 중 오류가 발생했습니다."),
+    AI_CHAT_INVALID_INPUT("400","유효하지 않은 입력값입니다."),
+    AI_CHAT_INTERNAL_SERVER_ERROR("500","데이터 저장 중 오류가 발생했습니다.");
 
 
     private final String code;
