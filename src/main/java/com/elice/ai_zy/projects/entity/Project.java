@@ -29,9 +29,6 @@ public class Project {
     @Enumerated(EnumType.STRING)
     private ProjectTag tag;
 
-    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<UserRole> userRoles = new ArrayList<>();
-
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

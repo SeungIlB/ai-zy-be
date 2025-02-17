@@ -1,12 +1,19 @@
 package com.elice.ai_zy.projects.controller;
 
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
+import com.elice.ai_zy.projects.dto.ProjectSelectAllResponseDto;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.service.ProjectService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.data.domain.Pageable;
 import java.util.Optional;
 
 @RestController
@@ -20,8 +27,8 @@ public class ProjectsController {
     }
 
     @PostMapping
-    public ResponseEntity<?> postProject(@RequestBody @Valid ProjectPostDto projectPostDto){
-        return projectService.postProject(projectPostDto);
+    public ResponseEntity<?> postProject(@RequestBody @Valid ProjectPostDto projectPostDto, @AuthenticationPrincipal Jwt jwt){
+        return projectService.postProject(projectPostDto, jwt);
     }
 
     @PutMapping("/{projectId}/permissions")
@@ -29,10 +36,11 @@ public class ProjectsController {
         return projectService.updateProject(projectPostDto, projectId);
     }
 
-//    @PostMapping
-//    public ResponseEntity<?> selectAllProject(@RequestBody @Valid ProjectPostDto projectPostDto){
-//        return projectService.postProject(projectPostDto);
-//    }
+    @GetMapping
+    public ResponseEntity<Page<ProjectSelectAllResponseDto>> selectAllProject(@RequestParam(defaultValue = "0") int page, @AuthenticationPrincipal Jwt jwt){
+        Page<ProjectSelectAllResponseDto> projects = projectService.selectAllProject(jwt.getSubject(), page);
+        return ResponseEntity.ok(projects);
+    }
 
     @GetMapping("/{projectId}")
     public Optional<Project> detailedViewProject(@PathVariable String projectId){
