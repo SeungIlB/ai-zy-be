@@ -17,11 +17,9 @@ public class ProjectServiceImpl implements ProjectService {
 
     private final ProjectRepository projectRepository;
 
-    private final ProjectValidationException projectValidationException;
 
-    public ProjectServiceImpl(ProjectRepository projectRepository, ProjectValidationException projectValidationException) {
+    public ProjectServiceImpl(ProjectRepository projectRepository) {
         this.projectRepository = projectRepository;
-        this.projectValidationException = projectValidationException;
     }
 
     @Override
