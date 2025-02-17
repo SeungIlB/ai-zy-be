@@ -1,20 +1,16 @@
 package com.elice.ai_zy.projects.controller;
 
+import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
-import com.elice.ai_zy.projects.dto.ProjectSelectAllResponseDto;
-import com.elice.ai_zy.projects.entity.Project;
+import com.elice.ai_zy.projects.dto.ProjectResponseDto;
 import com.elice.ai_zy.projects.service.ProjectService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
-import org.springframework.data.domain.Pageable;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/project")
@@ -37,13 +33,13 @@ public class ProjectsController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<ProjectSelectAllResponseDto>> selectAllProject(@RequestParam(defaultValue = "0") int page, @AuthenticationPrincipal Jwt jwt){
-        Page<ProjectSelectAllResponseDto> projects = projectService.selectAllProject(jwt.getSubject(), page);
+    public ResponseEntity<Page<ProjectResponseDto>> selectAllProject(@RequestParam(defaultValue = "0") int page, @AuthenticationPrincipal Jwt jwt){
+        Page<ProjectResponseDto> projects = projectService.selectAllProject(jwt.getSubject(), page);
         return ResponseEntity.ok(projects);
     }
 
     @GetMapping("/{projectId}")
-    public Optional<Project> detailedViewProject(@PathVariable String projectId){
+    public ProjectDetailResponseDto detailedViewProject(@PathVariable String projectId){
         return projectService.detailViewProject(projectId);
     }
 
