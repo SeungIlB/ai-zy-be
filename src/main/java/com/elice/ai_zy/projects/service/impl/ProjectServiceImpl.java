@@ -2,9 +2,9 @@ package com.elice.ai_zy.projects.service.impl;
 
 import com.auth0.client.mgmt.ManagementAPI;
 import com.auth0.exception.Auth0Exception;
-import com.elice.ai_zy.global.exception.ProjectValidationException;
+import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
-import com.elice.ai_zy.projects.dto.ProjectSelectAllResponseDto;
+import com.elice.ai_zy.projects.dto.ProjectResponseDto;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.repository.ProjectRepository;
 import com.elice.ai_zy.projects.service.ProjectService;
@@ -73,7 +73,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public Page<ProjectSelectAllResponseDto> selectAllProject(String userId, int page) {
+    public Page<ProjectResponseDto> selectAllProject(String userId, int page) {
 
         List<UserRole> userRoles = userRoleRepository.findByAuth0Id(userId);
 
@@ -86,7 +86,7 @@ public class ProjectServiceImpl implements ProjectService {
         Page<Project> projects = projectRepository.findAllByIdIn(projectIds, pageRequest);
 
         return projects.map(project -> {
-            ProjectSelectAllResponseDto dto = new ProjectSelectAllResponseDto();
+            ProjectResponseDto dto = new ProjectResponseDto();
             dto.setId(project.getId());
             dto.setTitle(project.getTitle());
             dto.setDescription(project.getDescription());
@@ -120,8 +120,32 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public Optional<Project> detailViewProject(String projectId) {
-        return projectRepository.findById(projectId);
+    public ProjectDetailResponseDto detailViewProject(String projectId) {
+        Optional<Project> project = projectRepository.findById(projectId);
+        String managerId = userRoleRepository.findAuth0IdByProjectIdAndRole(project.get().getId(), Role.MANAGER);
+        ProjectDetailResponseDto responseDto = new ProjectDetailResponseDto();
+        responseDto.setId(project.get().getId());
+        responseDto.setTitle(project.get().getTitle());
+        responseDto.setCreatedAt(project.get().getCreatedAt());
+        responseDto.setUpdatedAt(project.get().getUpdatedAt());
+        responseDto.setOwnerId(managerId);
+
+        Set<String> userIds = new HashSet<>(userRoleRepository.findAuth0IdByProjectId(project.get().getId()));
+        responseDto.setAttendeeIds(userIds);
+
+        // 참가자 이름 설정
+        Set<String> attendeeNames = userIds.stream().map(auth0Id -> {
+            try {
+                com.auth0.json.mgmt.users.User auth0User =
+                        managementAPI.users().get(auth0Id, null).execute().getBody();
+                return auth0User.getName();
+            } catch (Auth0Exception e) {
+                throw new RuntimeException("Failed to fetch user info from Auth0", e);
+            }
+        }).collect(Collectors.toSet());
+        responseDto.setAttendeeNames(attendeeNames);
+
+        return responseDto;
     }
 
     @Transactional
