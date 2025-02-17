@@ -35,7 +35,7 @@ public class AIChatServiceImpl implements AIChatService {
     @Transactional
     public AIChatResponse getAIChat(AIChatRequest aiChatRequest) {
 
-        Proceedings proceedings = proceeduresService.readProceedingById(aiChatRequest.getProceedingsId(), aiChatRequest.getProceedingsId());
+        Proceedings proceedings = proceeduresService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getProceedingsId());
         String promptText = "다음 회의록 내용을 요약해줘. \n\n" + proceedings.getContents();
         Prompt prompt = new Prompt(promptText);
 

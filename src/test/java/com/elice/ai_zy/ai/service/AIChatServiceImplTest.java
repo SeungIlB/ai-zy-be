@@ -7,6 +7,8 @@ import com.elice.ai_zy.ai.repository.AIChatRepository;
 import com.elice.ai_zy.ai.service.impl.AIChatServiceImpl;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.service.ProceedingsService;
+import com.elice.ai_zy.projects.entity.Project;
+import com.elice.ai_zy.projects.entity.ProjectTag;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,20 +47,28 @@ class AIChatServiceImplTest {
     @Test
     void getAIChat_ShouldReturnSummaryResponse() {
 
-        //given
-        String proceedingsId = UUID.randomUUID().toString();
-        String projectId = UUID.randomUUID().toString();
-        AIChatRequest request = AIChatRequest.builder()
-                .projectId(projectId)
-                .proceedingsId(proceedingsId)
-                .mode(AIChat.Mode.SUMMARY.toString())
-                .build();
+        // Given
 
+        //mock project setting
+        Project mockProject = new Project();
+        mockProject.setId(UUID.randomUUID().toString());
+        mockProject.setTitle("프로젝트 제목");
+        mockProject.setDescription("프로젝트 설명");
+        mockProject.setTag(ProjectTag.개발);
+
+        //mock proceeding setting
         Proceedings mockProceedings = Proceedings.builder()
-                .proceedingsId(request.getProceedingsId())
+                .project(mockProject)
+                .proceedingsId(UUID.randomUUID().toString())
                 .contents(
                         "2024년 2월 14일 오후 2시부터 3시 30분까지 온라인(Zoom)에서 개발팀 회의가 진행되었다. " +
                                 "참석자는 백엔드 개발을 담당하는 김민수, 프론트엔드 개발 담당 이지연, DevOps 담당 박정훈, 프로젝트 매니저(PM) 최윤아, 그리고 QA 담당 정우성이었다.")
+                .build();
+
+        AIChatRequest request = AIChatRequest.builder()
+                .projectId(mockProject.getId())
+                .proceedingsId(mockProceedings.getProceedingsId())
+                .mode(AIChat.Mode.SUMMARY.toString())
                 .build();
 
         Prompt mockPrompt = new Prompt("다음 회의록 내용을 요약해줘. \n\n" + mockProceedings.getContents());
@@ -75,18 +85,18 @@ class AIChatServiceImplTest {
         when(mockResult.getOutput()).thenReturn(mockMessage);
         when(mockMessage.getContent()).thenReturn("요약된 회의 내용");
 
-        when(proceedingsService.readProceedingById(projectId, proceedingsId)).thenReturn(mockProceedings);
+        when(proceedingsService.readProceedingById(mockProject.getId(), mockProceedings.getProceedingsId())).thenReturn(mockProceedings);
 
 
-        //when
+        // When
         AIChatResponse response = aiChatServiceImpl.getAIChat(request);
 
-        //then
+        // Then
         assertNotNull(response);
         assertEquals("요약된 회의 내용", response.getResponse());
 
         //mock 메서드가 호출되었는지 검증
-        verify(proceedingsService).readProceedingById(projectId, proceedingsId);
+        verify(proceedingsService).readProceedingById(mockProject.getId(), mockProceedings.getProceedingsId());
         verify(aiChatRepository, times(1)).save(ArgumentMatchers.any(AIChat.class));
     }
 }
