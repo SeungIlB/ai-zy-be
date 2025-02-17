@@ -42,7 +42,7 @@ public class ProjectServiceImpl implements ProjectService {
         project.setTitle(projectPostDto.getTitle());
         project.setDescription(projectPostDto.getDescription());
         project.setTag(projectPostDto.getTag());
-        projectRepository.save(project);
+        project = projectRepository.save(project);
 
         UserRole userRole = new UserRole();
         userRole.setProject(project);
