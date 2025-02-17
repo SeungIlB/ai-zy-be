@@ -4,9 +4,15 @@ import com.elice.ai_zy.projects.dto.ProjectPostDto;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.service.ProjectService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.data.domain.Pageable;
 import java.util.Optional;
 
 @RestController
@@ -29,10 +35,11 @@ public class ProjectsController {
         return projectService.updateProject(projectPostDto, projectId);
     }
 
-//    @PostMapping
-//    public ResponseEntity<?> selectAllProject(@RequestBody @Valid ProjectPostDto projectPostDto){
-//        return projectService.postProject(projectPostDto);
-//    }
+    @GetMapping
+    public ResponseEntity<Page<Project>> selectAllProject(@RequestParam(defaultValue = "0") int page){
+        Page<Project> projects = projectService.selectAllProject("123456789123456789", page);
+        return ResponseEntity.ok(projects);
+    }
 
     @GetMapping("/{projectId}")
     public Optional<Project> detailedViewProject(@PathVariable String projectId){

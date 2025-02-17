@@ -1,16 +1,15 @@
 package com.elice.ai_zy.user.entity;
 import com.elice.ai_zy.projects.entity.Project;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
+
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
 @Entity
 @Table(name = "users_role")
 @Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -28,7 +27,6 @@ public class UserRole {
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
-
-    @Column(length = 16)
-    private String role;
+    @Enumerated(EnumType.STRING)
+    private Role role;
 }
