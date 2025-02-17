@@ -1,10 +1,8 @@
 package com.elice.ai_zy.proceedings.entity;
 
-import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.proceedings.dto.ProceedingsTags;
 import com.elice.ai_zy.projects.entity.Project;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.UuidGenerator;

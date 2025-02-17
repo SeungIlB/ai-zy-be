@@ -1,6 +1,5 @@
 package com.elice.ai_zy.proceedings.dto;
 
-import com.auth0.json.mgmt.users.User;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
