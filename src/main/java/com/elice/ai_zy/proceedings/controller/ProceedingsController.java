@@ -1,6 +1,5 @@
 package com.elice.ai_zy.proceedings.controller;
 
-import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorResponseDTO;
 import com.elice.ai_zy.proceedings.dto.CreateProceedingsDTO;
 import com.elice.ai_zy.proceedings.dto.UpdateProceedingsDTO;
@@ -9,6 +8,8 @@ import com.elice.ai_zy.proceedings.service.ProceedingsService;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,8 +39,8 @@ public class ProceedingsController {
     @PostMapping("/{projectId}/proceedings")
     public ResponseEntity<Proceedings> createProceeding(
             @RequestBody CreateProceedingsDTO dto,
-            @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId) {
-        return ResponseEntity.ok(proceedingsService.createProceedings(dto, projectId));
+            @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,  @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(proceedingsService.createProceedings(dto, projectId, jwt));
     }
 
     @Operation(summary = "회의록 조회", description = "특정 프로젝트의 회의록을 ID를 통해 조회합니다.")
@@ -77,8 +78,9 @@ public class ProceedingsController {
     public ResponseEntity<Proceedings> updateProceeding(
             @Parameter(description = "회의록 ID", required = true) @PathVariable String proceedingsId,
             @RequestBody UpdateProceedingsDTO dto,
-            @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId) {
-        return ResponseEntity.ok(proceedingsService.updateProceeding(proceedingsId, dto, projectId));
+            @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,
+            @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(proceedingsService.updateProceeding(proceedingsId, dto, projectId, jwt));
     }
 
     @Operation(summary = "회의록 삭제", description = "특정 프로젝트의 특정 회의록을 삭제합니다.")

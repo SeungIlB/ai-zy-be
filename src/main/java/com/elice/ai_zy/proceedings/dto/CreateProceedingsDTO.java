@@ -1,14 +1,10 @@
 package com.elice.ai_zy.proceedings.dto;
 
-import com.elice.ai_zy.projects.entity.Project;
-import com.elice.ai_zy.user.entity.User;
+import com.auth0.json.mgmt.users.User;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Getter
 @Setter
@@ -21,12 +17,10 @@ public class CreateProceedingsDTO {
     private String contents;
     @Schema(description = "회의록 태그", example = "개발")
     private ProceedingsTags tags;
+    @Schema(description = "")
+    private String ownerName;
     @Schema(description = "참석자 목록", example = "[윤석열, 이재명, 안철수]")
     private List<String> attendees;
-    @Schema(description = "회의록 생성자", example = "윤석열")
-    private User owner;
-    @Schema(description = "프로젝트 ID", example = "UUID값")
-    private String projectId;
     @Schema(description = "회의록 생성일", example = "2025-02-18T14:00:00")
     private LocalDateTime createdAt;
 }
