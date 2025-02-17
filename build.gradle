@@ -47,6 +47,8 @@ dependencies {
 	//live reload
 	implementation 'org.springframework.boot:spring-boot-devtools'
 
+	// Swagger (Springdoc OpenAPI)
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0'
 }
 
 tasks.named('test') {
@@ -56,5 +58,4 @@ tasks.named('test') {
         // set options for log level LIFECYCLE
         events "failed", "passed"
     }
-
 }
