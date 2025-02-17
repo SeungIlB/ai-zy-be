@@ -47,7 +47,9 @@ class AIChatServiceImplTest {
 
         //given
         String proceedingsId = UUID.randomUUID().toString();
+        String projectId = UUID.randomUUID().toString();
         AIChatRequest request = AIChatRequest.builder()
+                .projectId(projectId)
                 .proceedingsId(proceedingsId)
                 .mode(AIChat.Mode.SUMMARY.toString())
                 .build();
@@ -73,7 +75,7 @@ class AIChatServiceImplTest {
         when(mockResult.getOutput()).thenReturn(mockMessage);
         when(mockMessage.getContent()).thenReturn("요약된 회의 내용");
 
-        when(proceedingsService.readProceedingById(proceedingsId)).thenReturn(mockProceedings);
+        when(proceedingsService.readProceedingById(projectId, proceedingsId)).thenReturn(mockProceedings);
 
 
         //when
@@ -84,7 +86,7 @@ class AIChatServiceImplTest {
         assertEquals("요약된 회의 내용", response.getResponse());
 
         //mock 메서드가 호출되었는지 검증
-        verify(proceedingsService).readProceedingById(proceedingsId);
+        verify(proceedingsService).readProceedingById(projectId, proceedingsId);
         verify(aiChatRepository, times(1)).save(ArgumentMatchers.any(AIChat.class));
     }
 }

@@ -16,13 +16,17 @@ public class AIChatRequest {
     private String mode;
 
     @NotNull
+    private String projectId;
+
+    @NotNull
     private String proceedingsId;
 
     private String rawCommand;
 
     @Builder
-    public AIChatRequest(String mode, String proceedingsId, String rawCommand) {
+    public AIChatRequest(String mode, String projectId, String proceedingsId, String rawCommand) {
         this.mode = mode;
+        this.projectId = projectId;
         this.proceedingsId = proceedingsId;
         this.rawCommand = rawCommand;
     }
