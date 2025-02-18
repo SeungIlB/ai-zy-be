@@ -31,7 +31,17 @@ public class ProceedingsService {
     @Transactional
     public Proceedings createProceedings(CreateProceedingsDTO dto, String projectId, Jwt jwt) {
         User owner = userService.findUserByAuth0Id(jwt.getSubject());
+        if (owner == null) {
+            log.error("유저 정보를 찾을 수 없음: auth0Id={}", jwt.getSubject());
+            throw new CustomException(ErrorType.UNAUTHORIZED); // CustomException 던지기
+        }
+
         String username = owner.getName();
+
+        if(projectId == null){
+            log.error("프로젝트 정보를 찾을 수 없음: projectId={}", projectId);
+            throw new CustomException(ErrorType.PROJECT_NOT_FOUND);
+        }
 
         log.info("Proceedings 생성 요청: projectId={}, username={}", projectId, username);
 
@@ -101,7 +111,17 @@ public class ProceedingsService {
     @Transactional
     public Proceedings updateProceeding(String proceedingId, UpdateProceedingsDTO dto, String projectId, Jwt jwt) {
         User owner = userService.findUserByAuth0Id(jwt.getSubject());
+        if (owner == null) {
+            log.error("유저 정보를 찾을 수 없음: auth0Id={}", jwt.getSubject());
+            throw new CustomException(ErrorType.UNAUTHORIZED); // CustomException 던지기
+        }
+
         String username = owner.getName();
+
+        if(projectId == null){
+            log.error("프로젝트 정보를 찾을 수 없음: projectId={}", projectId);
+            throw new CustomException(ErrorType.PROJECT_NOT_FOUND);
+        }
 
         log.info("Proceedings 수정 요청: proceedingId={}, projectId={}, username={}", proceedingId, projectId, username);
 
@@ -161,4 +181,5 @@ public class ProceedingsService {
 
         return proceedingId;
     }
+
 }
