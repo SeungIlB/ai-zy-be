@@ -17,10 +17,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import lombok.extern.slf4j.Slf4j;
 import java.time.LocalDateTime;
 
-
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProceedingsService {
@@ -28,14 +28,18 @@ public class ProceedingsService {
     private final ProjectRepository projectRepository;
     private final UserService userService;
 
-
     @Transactional
     public Proceedings createProceedings(CreateProceedingsDTO dto, String projectId, Jwt jwt) {
         User owner = userService.findUserByAuth0Id(jwt.getSubject());
         String username = owner.getName();
 
+        log.info("Proceedings 생성 요청: projectId={}, username={}", projectId, username);
+
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
+                .orElseThrow(() -> {
+                    log.error("프로젝트를 찾을 수 없음: projectId={}", projectId);
+                    return new CustomException(ErrorType.PROJECT_NOT_FOUND);
+                });
 
         Proceedings proceedings = Proceedings.builder()
                 .title(dto.getTitle())
@@ -47,45 +51,76 @@ public class ProceedingsService {
                 .createdAt(LocalDateTime.now())
                 .build();
 
-        return proceedingsRepository.save(proceedings);
+        Proceedings savedProceedings = proceedingsRepository.save(proceedings);
+        log.info("Proceedings 생성 완료: proceedingsId={}", savedProceedings.getProceedingsId());
+
+        return savedProceedings;
     }
 
     @Transactional(readOnly = true)
     public Proceedings readProceedingById(String projectId, String proceedingsId) {
+        log.info("Proceedings 조회 요청: projectId={}, proceedingsId={}", projectId, proceedingsId);
+
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
+                .orElseThrow(() -> {
+                    log.error("프로젝트를 찾을 수 없음: projectId={}", projectId);
+                    return new CustomException(ErrorType.PROJECT_NOT_FOUND);
+                });
 
         return proceedingsRepository.findById(proceedingsId)
-                .filter(proceedings -> proceedings.getProject().equals(project))
-                .orElseThrow(() -> new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND));
+                .filter(proceedings -> {
+                    boolean isSameProject = proceedings.getProject().equals(project);
+                    if (!isSameProject) {
+                        log.warn("해당 프로젝트의 회의록이 아님: proceedingsId={}, projectId={}", proceedingsId, projectId);
+                    }
+                    return isSameProject;
+                })
+                .orElseThrow(() -> {
+                    log.error("회의록을 찾을 수 없음: proceedingsId={}", proceedingsId);
+                    return new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND);
+                });
     }
 
-    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    @Transactional(readOnly = true)
     public Page<Proceedings> readAllProceedings(String projectId, int page) {
+        log.info("전체 Proceedings 조회 요청: projectId={}, page={}", projectId, page);
+
         projectRepository.findById(projectId)
-                .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
+                .orElseThrow(() -> {
+                    log.error("프로젝트를 찾을 수 없음: projectId={}", projectId);
+                    return new CustomException(ErrorType.PROJECT_NOT_FOUND);
+                });
 
         PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.ASC, "createdAt"));
+        Page<Proceedings> proceedingsPage = proceedingsRepository.findByProjectId(projectId, pageRequest);
 
-        return proceedingsRepository.findByProjectId(projectId, pageRequest);
+        log.info("조회된 Proceedings 개수: {}", proceedingsPage.getNumberOfElements());
+        return proceedingsPage;
     }
-
 
     @Transactional
     public Proceedings updateProceeding(String proceedingId, UpdateProceedingsDTO dto, String projectId, Jwt jwt) {
         User owner = userService.findUserByAuth0Id(jwt.getSubject());
         String username = owner.getName();
 
+        log.info("Proceedings 수정 요청: proceedingId={}, projectId={}, username={}", proceedingId, projectId, username);
+
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
+                .orElseThrow(() -> {
+                    log.error("프로젝트를 찾을 수 없음: projectId={}", projectId);
+                    return new CustomException(ErrorType.PROJECT_NOT_FOUND);
+                });
 
         Proceedings proceedings = proceedingsRepository.findById(proceedingId)
-                .orElseThrow(() -> new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND));
+                .orElseThrow(() -> {
+                    log.error("회의록을 찾을 수 없음: proceedingId={}", proceedingId);
+                    return new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND);
+                });
 
         if (!proceedings.getProject().getId().equals(projectId)) {
+            log.warn("수정 권한 없음: proceedingId={}, 요청한 projectId={}, 실제 projectId={}", proceedingId, projectId, proceedings.getProject().getId());
             throw new CustomException(ErrorType.FORBIDDEN);
         }
-
 
         proceedings = Proceedings.builder()
                 .proceedingsId(proceedings.getProceedingsId())
@@ -99,18 +134,31 @@ public class ProceedingsService {
                 .updatedAt(LocalDateTime.now())
                 .build();
 
-        return proceedingsRepository.save(proceedings);
+        Proceedings updatedProceedings = proceedingsRepository.save(proceedings);
+        log.info("Proceedings 수정 완료: proceedingsId={}", updatedProceedings.getProceedingsId());
+
+        return updatedProceedings;
     }
 
     @Transactional
     public String deleteProceeding(String proceedingId, String projectId) {
+        log.info("Proceedings 삭제 요청: proceedingId={}, projectId={}", proceedingId, projectId);
+
         projectRepository.findById(projectId)
-                .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
+                .orElseThrow(() -> {
+                    log.error("프로젝트를 찾을 수 없음: projectId={}", projectId);
+                    return new CustomException(ErrorType.PROJECT_NOT_FOUND);
+                });
 
         Proceedings proceedings = proceedingsRepository.findById(proceedingId)
-                .orElseThrow(() -> new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND));
+                .orElseThrow(() -> {
+                    log.error("회의록을 찾을 수 없음: proceedingId={}", proceedingId);
+                    return new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND);
+                });
 
         proceedingsRepository.delete(proceedings);
+        log.info("Proceedings 삭제 완료: proceedingId={}", proceedingId);
+
         return proceedingId;
     }
 }
