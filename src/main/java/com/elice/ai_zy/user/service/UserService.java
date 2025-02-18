@@ -80,6 +80,9 @@ public class UserService {
                 .getBody();
 
             List<User> users = usersPage.getItems();
+            if (users.isEmpty()) {
+                return null;
+            }
             User auth0User = users.get(0);
             log.info("Auth0 user info by email - name: {}", auth0User.getName());
             return auth0User;
