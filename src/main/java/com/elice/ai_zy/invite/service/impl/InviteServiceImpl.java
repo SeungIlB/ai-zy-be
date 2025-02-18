@@ -116,13 +116,16 @@ public class InviteServiceImpl implements InviteService {
 
     @Override
     public ResponseEntity<?> acceptRequest(String token) {
+        try{
 
         String email = getEmailFromToken(token);
         String projectId = getProjectIdFromToken(token);
 
         User user = userService.findUserByEmail(email);
 
-        if (user != null){
+        if (user == null){
+            return ResponseEntity.ok("해당 이메일은 가입이 되어있지 않은 메일입니다. 가입후에 다시 진행해 주세요");
+        }
             UserRole userRole = new UserRole();
             Optional<Project> optionalProject = projectRepository.findById(projectId);
             Project project = optionalProject.get();
@@ -131,9 +134,9 @@ public class InviteServiceImpl implements InviteService {
             userRole.setRole(Role.MEMBER);
             userRoleRepository.save(userRole);
             return ResponseEntity.ok("환영합니다");
+        }catch (Exception e) {
+            return ResponseEntity.ok("해당 이메일은 가입이 되어있지 않은 메일입니다. 가입후에 다시 진행해 주세요");
         }
-
-        return ResponseEntity.ok("해당 이메일은 가입이 되어있지 않은 메일입니다. 가입후에 다시 진행해 주세요");
     }
 
     private String getEmailFromToken(String token) {
