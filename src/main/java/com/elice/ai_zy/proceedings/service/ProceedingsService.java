@@ -10,13 +10,14 @@ import com.elice.ai_zy.proceedings.repository.ProceedingsRepository;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.repository.ProjectRepository;
 import com.elice.ai_zy.user.service.UserService;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
 
 
@@ -49,7 +50,7 @@ public class ProceedingsService {
         return proceedingsRepository.save(proceedings);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Proceedings readProceedingById(String projectId, String proceedingsId) {
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
@@ -59,7 +60,7 @@ public class ProceedingsService {
                 .orElseThrow(() -> new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND));
     }
 
-    @Transactional
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public Page<Proceedings> readAllProceedings(String projectId, int page) {
         projectRepository.findById(projectId)
                 .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
