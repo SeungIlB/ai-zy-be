@@ -7,12 +7,12 @@ import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.service.ProceedingsService;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -62,9 +62,10 @@ public class ProceedingsController {
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     @GetMapping("/{projectId}/proceedings")
-    public ResponseEntity<List<Proceedings>> getAllProceedings(
-            @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId) {
-        return ResponseEntity.ok(proceedingsService.readAllProceedings(projectId));
+    public ResponseEntity<Page<Proceedings>> getAllProceedings(
+            @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,
+            @Parameter(description = "페이지 번호", required = true, example = "?page=0") @RequestParam int page) {
+        return ResponseEntity.ok(proceedingsService.readAllProceedings(projectId, page));
     }
 
     @Operation(summary = "회의록 수정", description = "특정 프로젝트의 특정 회의록을 수정합니다.")

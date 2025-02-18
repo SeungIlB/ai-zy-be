@@ -12,10 +12,13 @@ import com.elice.ai_zy.projects.repository.ProjectRepository;
 import com.elice.ai_zy.user.service.UserService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
-import java.util.List;
+
 
 @Service
 @RequiredArgsConstructor
@@ -57,12 +60,15 @@ public class ProceedingsService {
     }
 
     @Transactional
-    public List<Proceedings> readAllProceedings(String projectId) {
+    public Page<Proceedings> readAllProceedings(String projectId, int page) {
         projectRepository.findById(projectId)
                 .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
 
-        return proceedingsRepository.findByProjectId(projectId);
+        PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.ASC, "createdAt"));
+
+        return proceedingsRepository.findByProjectId(projectId, pageRequest);
     }
+
 
     @Transactional
     public Proceedings updateProceeding(String proceedingId, UpdateProceedingsDTO dto, String projectId, Jwt jwt) {
