@@ -3,6 +3,7 @@ package com.elice.ai_zy.user.repository;
 import com.elice.ai_zy.user.entity.Role;
 import com.elice.ai_zy.user.entity.UserRole;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -19,4 +20,8 @@ public interface UserRoleRepository extends JpaRepository<UserRole, String> {
 
     @Query("SELECT u.auth0Id FROM UserRole u WHERE u.project.id = :projectId")
     Set<String> findAuth0IdByProjectId(String projectId);
+
+    @Modifying
+    @Query("DELETE FROM UserRole u WHERE u.auth0Id = :auth0Id AND u.project.id = :projectId")
+    int deleteByAuth0IdAndProjectId(String auth0Id, String projectId);
 }
