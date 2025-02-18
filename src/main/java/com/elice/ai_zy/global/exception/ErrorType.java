@@ -19,6 +19,7 @@ public enum ErrorType {
     INVALID_TOKEN("401","유효하지 않은 토큰입니다."),
     ALREADY_EXISTS("409","이미 존재하는 데이터입니다."),
     INVALID_INPUT("400","유효하지 않은 입력값입니다."),
+    NULL_POINT_EXCEPTION("500", "null값 입니다."),
 
     // Proceedings
     PROJECT_NOT_FOUND("404","프로젝트를 찾을 수 없습니다."),

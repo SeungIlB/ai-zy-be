@@ -16,7 +16,7 @@ public class CreateProceedingsDTO {
     private String contents;
     @Schema(description = "회의록 태그", example = "개발")
     private ProceedingsTags tags;
-    @Schema(description = "")
+    @Schema(description = "회의록 생성자", example = "윤석열")
     private String ownerName;
     @Schema(description = "참석자 목록", example = "[윤석열, 이재명, 안철수]")
     private List<String> attendees;
