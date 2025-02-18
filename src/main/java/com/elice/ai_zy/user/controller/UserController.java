@@ -20,6 +20,8 @@
     public class UserController {
 
         private final UserService userService;
+
+        private static final String AUTH0_EMAIL_CLAIM = "https://my-app.example.com/email";
     //
     //    @PostMapping("/login")
     //    public ResponseEntity<?> login(@AuthenticationPrincipal Jwt jwt) {
@@ -45,7 +47,7 @@
         @GetMapping("email")
         public ResponseEntity<User> getUserInfoByEmail(@AuthenticationPrincipal Jwt jwt) {
             // 커스텀 클레임에서 이메일 추출
-            String email = (String) jwt.getClaims().get("https://my-app.example.com/email");
+            String email = (String) jwt.getClaims().get(AUTH0_EMAIL_CLAIM);
             User user = userService.findUserByEmail(email);
             return ResponseEntity.ok(user);
         }

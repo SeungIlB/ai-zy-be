@@ -6,6 +6,8 @@ import com.auth0.client.mgmt.ManagementAPI;
 import com.auth0.exception.Auth0Exception;
 //import com.elice.ai_zy.user.entity.User;
 import com.auth0.json.mgmt.users.UsersPage;
+import com.elice.ai_zy.global.exception.CustomException;
+import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.user.repository.UserRepository;
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +15,7 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +26,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final ManagementAPI managementAPI;
+
 
 //    @Transactional
 //    public User getOrCreateUser(String auth0Id) {
@@ -53,17 +57,22 @@ public class UserService {
 //        }
 //    }
 
+    @Cacheable(value = "auth0Users", key = "#auth0Id", unless = "#result == null")
     public User findUserByAuth0Id(String auth0Id) {
         try {
-            com.auth0.json.mgmt.users.User auth0User =
-                managementAPI.users().get(auth0Id, null).execute().getBody();
+            User auth0User = managementAPI.users().get(auth0Id, null).execute().getBody();
 
-            log.info("Auth0 user info by auth0Id - name: {}", auth0User.getName());
+            if (auth0User == null) {
+                log.error("No user found with auth0Id: {}", auth0Id);
+                throw new CustomException(ErrorType.USER_NOT_FOUND);
+            }
+
+            log.info("Auth0 API called for auth0Id: {}", auth0Id);
             return auth0User;
 
         } catch (Auth0Exception e) {
             log.error("Failed to fetch user info from Auth0", e);
-            throw new RuntimeException("Failed to fetch user info from Auth0", e);
+            throw new CustomException(ErrorType.AUTH0_API_ERROR);
         }
     }
 
@@ -80,16 +89,19 @@ public class UserService {
                 .getBody();
 
             List<User> users = usersPage.getItems();
-            if (users.isEmpty()) {
-                return null;
+
+            if (users == null || users.isEmpty()) {
+                log.error("No user found with email: {}", email);
+                throw new CustomException(ErrorType.USER_NOT_FOUND);
             }
+
             User auth0User = users.get(0);
             log.info("Auth0 user info by email - name: {}", auth0User.getName());
             return auth0User;
 
         } catch (Auth0Exception e) {
             log.error("Failed to fetch user info from Auth0", e);
-            throw new RuntimeException("Failed to fetch user info from Auth0", e);
+            throw new CustomException(ErrorType.AUTH0_API_ERROR);
         }
     }
 }
