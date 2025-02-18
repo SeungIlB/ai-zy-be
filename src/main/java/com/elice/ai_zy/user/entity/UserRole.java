@@ -3,7 +3,6 @@ import com.elice.ai_zy.projects.entity.Project;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
 @Entity
@@ -27,6 +26,6 @@ public class UserRole {
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.ORDINAL)
     private Role role;
 }
