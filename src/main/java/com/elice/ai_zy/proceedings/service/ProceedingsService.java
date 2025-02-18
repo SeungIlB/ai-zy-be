@@ -1,5 +1,6 @@
 package com.elice.ai_zy.proceedings.service;
 
+import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.proceedings.dto.CreateProceedingsDTO;
@@ -8,31 +9,29 @@ import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.repository.ProceedingsRepository;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.repository.ProjectRepository;
-import com.elice.ai_zy.user.entity.User;
-import com.elice.ai_zy.user.repository.UserRepository;
+import com.elice.ai_zy.user.service.UserService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
-import java.util.List;
+
 
 @Service
 @RequiredArgsConstructor
 public class ProceedingsService {
     private final ProceedingsRepository proceedingsRepository;
-    private final UserRepository userRepository;
     private final ProjectRepository projectRepository;
+    private final UserService userService;
+
 
     @Transactional
-    public Proceedings createProceedings(CreateProceedingsDTO dto, String projectId) {
-        User owner = getCurrentUser();
-
-        if (owner == null) {
-            throw new CustomException(ErrorType.UNAUTHORIZED);
-        }
+    public Proceedings createProceedings(CreateProceedingsDTO dto, String projectId, Jwt jwt) {
+        User owner = userService.findUserByAuth0Id(jwt.getSubject());
+        String username = owner.getName();
 
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
@@ -41,26 +40,13 @@ public class ProceedingsService {
                 .title(dto.getTitle())
                 .contents(dto.getContents())
                 .tags(dto.getTags())
+                .owner(username)
                 .attendeeNames(dto.getAttendees())
-                .ownerUser(owner)
                 .project(project)
                 .createdAt(LocalDateTime.now())
                 .build();
 
         return proceedingsRepository.save(proceedings);
-    }
-
-    private User getCurrentUser() {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-        if (principal instanceof Jwt jwt) {
-            String userId = jwt.getClaim("sub");
-
-            return userRepository.findByAuth0Id(userId)
-                    .orElseThrow(() -> new CustomException(ErrorType.USER_NOT_FOUND));
-        }
-
-        throw new CustomException(ErrorType.UNAUTHORIZED);
     }
 
     @Transactional
@@ -74,15 +60,21 @@ public class ProceedingsService {
     }
 
     @Transactional
-    public List<Proceedings> readAllProceedings(String projectId) {
+    public Page<Proceedings> readAllProceedings(String projectId, int page) {
         projectRepository.findById(projectId)
                 .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
 
-        return proceedingsRepository.findByProjectId(projectId);
+        PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.ASC, "createdAt"));
+
+        return proceedingsRepository.findByProjectId(projectId, pageRequest);
     }
 
+
     @Transactional
-    public Proceedings updateProceeding(String proceedingId, UpdateProceedingsDTO dto, String projectId) {
+    public Proceedings updateProceeding(String proceedingId, UpdateProceedingsDTO dto, String projectId, Jwt jwt) {
+        User owner = userService.findUserByAuth0Id(jwt.getSubject());
+        String username = owner.getName();
+
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
 
@@ -93,7 +85,6 @@ public class ProceedingsService {
             throw new CustomException(ErrorType.FORBIDDEN);
         }
 
-        User ownerUser = getCurrentUser();
 
         proceedings = Proceedings.builder()
                 .proceedingsId(proceedings.getProceedingsId())
@@ -101,8 +92,8 @@ public class ProceedingsService {
                 .contents(dto.getContents() != null ? dto.getContents() : proceedings.getContents())
                 .tags(dto.getTags() != null ? dto.getTags() : proceedings.getTags())
                 .attendeeNames(dto.getAttendees())
+                .owner(username)
                 .project(project)
-                .ownerUser(ownerUser)
                 .createdAt(proceedings.getCreatedAt())
                 .updatedAt(LocalDateTime.now())
                 .build();
