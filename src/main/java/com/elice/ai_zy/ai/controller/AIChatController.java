@@ -2,6 +2,7 @@ package com.elice.ai_zy.ai.controller;
 
 import com.elice.ai_zy.ai.dto.AIChatRequest;
 import com.elice.ai_zy.ai.dto.AIChatResponse;
+import com.elice.ai_zy.ai.service.AIChatService;
 import com.elice.ai_zy.ai.service.impl.AIChatServiceImpl;
 import com.elice.ai_zy.global.exception.ErrorResponseDTO;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
@@ -24,10 +25,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 public class AIChatController {
 
-    private final AIChatServiceImpl aiChatServiceImpl;
-
-    public AIChatController(AIChatServiceImpl aiChatServiceImpl) {
-        this.aiChatServiceImpl = aiChatServiceImpl;
+    private final AIChatService aiChatService;
+    public AIChatController(AIChatService aiChatService) {
+        this.aiChatService = aiChatService;
     }
 
 
@@ -44,7 +44,7 @@ public class AIChatController {
     ){
         log.info("AI Chat Request : {}", aiChatRequest);
         log.info("JWT : {}", jwt);
-        AIChatResponse aiChatResponse = aiChatServiceImpl.getAIChat(aiChatRequest);
+        AIChatResponse aiChatResponse = aiChatService.getAIChat(aiChatRequest);
         return ResponseEntity.ok(aiChatResponse);
     }
 }
