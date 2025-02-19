@@ -1,0 +1,28 @@
+stages:
+  - build
+  - deploy
+
+build_job:
+  stage: build
+  tags:
+    - build
+  script:
+    - echo "Building application..."
+    - sudo chmod +x ./gradlew
+    - ./gradlew clean
+    - ./gradlew build -x test
+  artifacts:
+    paths:
+      - build/libs/*.jar
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev-test"'
+
+deploy_job:
+  stage: deploy
+  tags:
+    - deploy
+  script:
+    - echo "Deploying application..."
+    - dotenv -- sh -c 'java -jar build/libs/*.jar'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev-test"'
