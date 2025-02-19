@@ -1,0 +1,25 @@
+package com.elice.ai_zy.todo.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class UpdateTodoDTO {
+    @Schema(description = "Todo 제목", example = "2025년 2월 18일 일감")
+    private String title;
+
+    @Schema(description = "상태", example = "프로젝트")
+    private State state;
+
+    @Schema(description = "담당자", example = "윤석열")
+    private String assigneeName;
+
+    @Schema(description = "회의록 생성일", example = "2025-02-18T14:00:00")
+    private LocalDateTime updateAt;
+}
