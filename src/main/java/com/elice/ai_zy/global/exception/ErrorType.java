@@ -31,8 +31,10 @@ public enum ErrorType {
     AI_CHAT_INTERNAL_SERVER_ERROR("500","데이터 저장 중 오류가 발생했습니다."),
 
     // Auth0
-    AUTH0_API_ERROR("500", "인증 서비스 연동 중 오류가 발생했습니다.");
+    AUTH0_API_ERROR("500", "인증 서비스 연동 중 오류가 발생했습니다."),
 
+    // Todo error
+    TODO_NOT_FOUND("404", "Todo 목록을 찾을 수 없습니다.");
 
     private final String code;
     private final String message;
