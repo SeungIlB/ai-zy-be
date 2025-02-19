@@ -14,9 +14,6 @@ public class UpdateTodoDTO {
     @Schema(description = "Todo 제목", example = "2025년 2월 18일 일감")
     private String title;
 
-    @Schema(description = "Todo 내용", example = "CRUD 구현")
-    private String content;
-
     @Schema(description = "상태", example = "프로젝트")
     private State state;
 

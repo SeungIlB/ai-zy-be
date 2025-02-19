@@ -54,7 +54,6 @@ public class TodoService {
 
         Todo todo = Todo.builder()
                 .title(dto.getTitle())
-                .content(dto.getContent())
                 .state(dto.getState())
                 .assigneeName(username)
                 .project(project)
@@ -146,7 +145,6 @@ public class TodoService {
         todo = Todo.builder()
                 .id(todo.getId()) // 기존 id 유지
                 .title(dto.getTitle() != null ? dto.getTitle() : todo.getTitle())
-                .content(dto.getContent() != null ? dto.getContent() : todo.getContent())
                 .state(dto.getState())
                 .assigneeName(username)
                 .project(project)

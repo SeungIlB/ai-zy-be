@@ -26,9 +26,6 @@ public class Todo {
     private String title;
 
     @Column(nullable = false)
-    private String content;
-
-    @Column(nullable = false)
     private State state;
 
     @ManyToOne(fetch = FetchType.LAZY)
