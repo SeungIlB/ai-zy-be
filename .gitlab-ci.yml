@@ -23,6 +23,8 @@ deploy_job:
     - deploy
   script:
     - echo "Deploying application..."
-    - dotenv -- sh -c 'java -jar build/libs/*.jar'
+    - echo "$ENV_FILE" > .env  # ENV_FILE의 내용을 .env 파일로 저장
+    - export $(cat .env | xargs)  # .env 파일의 환경변수들을 export
+    - java -jar build/libs/*.jar --spring.profiles.active=prod
   rules:
     - if: '$CI_COMMIT_BRANCH == "test/deploy"'
