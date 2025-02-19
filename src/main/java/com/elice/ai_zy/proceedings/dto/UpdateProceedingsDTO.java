@@ -17,9 +17,9 @@ public class UpdateProceedingsDTO {
     private String contents;
     @Schema(description = "회의록 태그", example = "개발")
     private ProceedingsTags tags;
-    @Schema(description = "작성자 이름", example = "윤석열")
+    @Schema(description = "작성자 이름", example = "김민수")
     private String ownerName;
-    @Schema(description = "참석자", example = "[윤석열, 이재명, 안철수, 박근혜]")
+    @Schema(description = "참석자", example = "[김민수, 박수빈]")
     private List<String> attendees;
     @Schema(description = "회의록 수정일", example = "2025-02-18T14:00:00")
     private LocalDateTime updatedAt;
