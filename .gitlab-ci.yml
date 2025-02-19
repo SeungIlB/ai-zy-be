@@ -8,7 +8,7 @@ build_job:
     - build
   script:
     - echo "Building application..."
-    - sudo chmod +x ./gradlew
+    - chmod +x ./gradlew
     - ./gradlew clean
     - ./gradlew build -x test
   artifacts:
