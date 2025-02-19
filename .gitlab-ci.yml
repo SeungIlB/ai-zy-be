@@ -2,6 +2,9 @@ stages:
   - build
   - deploy
 
+default:
+  interruptible: true  # 새로운 push 발생 시 이전 파이프라인 자동 취소
+
 build_job:
   stage: build
   tags:
@@ -16,18 +19,21 @@ build_job:
       - build/libs/*.jar
   rules:
     - if: '$CI_COMMIT_BRANCH == "test/deploy"'
+      when: always  # 항상 실행되도록 설정
 
 deploy_job:
   stage: deploy
   tags:
     - deploy
   script:
-    - - echo "Stopping existing application..."
+    - echo "Stopping existing application..."
     - pkill -f 'ai_zy-0.0.1-SNAPSHOT.jar' || true
     - sleep 5
     - echo "Deploying application..."
     - echo "$ENV_FILE" > .env  # ENV_FILE의 내용을 .env 파일로 저장
     - export $(cat .env | xargs)  # .env 파일의 환경변수들을 export
-    - nohup java -jar build/libs/ai_zy-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod &
+    - nohup java -jar build/libs/ai_zy-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod > app.log 2>&1 &
+    - echo "Application deployed successfully!"
   rules:
     - if: '$CI_COMMIT_BRANCH == "test/deploy"'
+      when: always  # 항상 실행되도록 설정
