@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 
@@ -24,4 +25,7 @@ public interface UserRoleRepository extends JpaRepository<UserRole, String> {
     @Modifying
     @Query("DELETE FROM UserRole u WHERE u.auth0Id = :auth0Id AND u.project.id = :projectId")
     int deleteByAuth0IdAndProjectId(String auth0Id, String projectId);
+
+    @Query("SELECT u FROM UserRole u WHERE u.auth0Id = :auth0Id AND u.project.id = :projectId")
+    Optional<UserRole> findByAuth0IdAndProjectId(String auth0Id, String projectId);
 }
