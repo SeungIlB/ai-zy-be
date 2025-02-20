@@ -64,20 +64,25 @@ public class AIModelServicImpl implements AIModelService {
     }
 
     public String generateTodo(AIChatRequest aiChatRequest, Jwt jwt) {
+        try {
+            String response = ChatClient.create(openAiChatModel)
+                    .prompt("다음 입력에서 할일(todo)을 추출해줘." + aiChatRequest.getRawCommand() +
+                            " (출력 형식: 할 일만 간단하게, 예시: 디자인 회의)")
+                    .call()
+                    .chatResponse()
+                    .getResult()
+                    .getOutput()
+                    .getText();
 
-        String response = ChatClient.create(openAiChatModel)
-                .prompt("다음 입력에서 할일(todo)을 추출해줘." + aiChatRequest.getRawCommand() +
-                        " (출력 형식: 할 일만 간단하게, 예시: 디자인 회의)")
-                .call()
-                .chatResponse()
-                .getResult()
-                .getOutput()
-                .getText();
+            log.info("chat response {}", response);
+            saveTodoFromAIResponse(aiChatRequest, response, jwt);
 
-        log.info("chat response {}", response);
-        saveTodoFromAIResponse(aiChatRequest, response, jwt);
+            return response;
+        } catch (CustomException e) {
+            log.error("AI Chat Error : {}", e.getMessage());
+            throw new CustomException(ErrorType.AI_CHAT_ERROR);
+        }
 
-        return response;
     }
 
     private void saveTodoFromAIResponse(AIChatRequest aiChatRequest, String response, Jwt jwt) {
