@@ -3,25 +3,38 @@ stages:
   - deploy
 
 default:
-  interruptible: true  # 새로운 push 발생 시 이전 파이프라인 자동 취소
+  interruptible: true  # 새로운 파이프라인 트리거 시(push, MR 등) 이전 파이프라인 자동 취소
 
-build_job:
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+# 캐시 설정
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .gradle
+    - build
+
+# 빌드 작업 (테스트 포함)
+build:
   stage: build
   tags:
     - build
   script:
     - echo "Building application..."
     - chmod +x ./gradlew
-    - ./gradlew clean
-    - ./gradlew build -x test
+    - ./gradlew clean build
   artifacts:
     paths:
       - build/libs/*.jar
+    reports:
+      junit: build/test-results/test/**/TEST-*.xml
   rules:
-    - if: '$CI_COMMIT_BRANCH == "test/deploy"'
-      when: always  # 항상 실행되도록 설정
+    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+      when: always
 
-deploy_job:
+# 배포 작업
+deploy:
   stage: deploy
   tags:
     - deploy
@@ -30,10 +43,10 @@ deploy_job:
     - pkill -f 'ai_zy-0.0.1-SNAPSHOT.jar' || true
     - sleep 5
     - echo "Deploying application..."
-    - echo "$ENV_FILE" > .env  # ENV_FILE의 내용을 .env 파일로 저장
-    - export $(cat .env | xargs)  # .env 파일의 환경변수들을 export
+    - echo "$ENV_FILE" > .env
+    - export $(cat .env | xargs)
     - nohup java -jar build/libs/ai_zy-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod > app.log 2>&1 &
     - echo "Application deployed successfully!"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "test/deploy"'
-      when: always  # 항상 실행되도록 설정
+    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+      when: always
