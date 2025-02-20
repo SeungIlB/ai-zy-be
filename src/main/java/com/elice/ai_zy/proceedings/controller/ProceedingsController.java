@@ -40,6 +40,7 @@ public class ProceedingsController {
     public ResponseEntity<Proceedings> createProceeding(
             @RequestBody CreateProceedingsDTO dto,
             @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,  @AuthenticationPrincipal Jwt jwt) {
+        System.out.println("jwt: " + jwt);
         return ResponseEntity.ok(proceedingsService.createProceedings(dto, projectId, jwt));
     }
 
