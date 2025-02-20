@@ -4,6 +4,5 @@ import com.elice.ai_zy.ai.dto.AIChatRequest;
 import com.elice.ai_zy.ai.entity.AIChat;
 
 public interface AIChatCommand {
-
-    AIChat execute(AIChatRequest aiChatRequest);
+    String execute(AIChatRequest aiChatRequest);
 }

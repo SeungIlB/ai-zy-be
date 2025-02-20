@@ -1,21 +1,20 @@
 package com.elice.ai_zy.ai.command;
 
 import com.elice.ai_zy.ai.dto.AIChatRequest;
-import com.elice.ai_zy.ai.entity.AIChat;
-import com.elice.ai_zy.ai.service.AIChatService;
-import com.elice.ai_zy.ai.service.impl.AIChatServiceImpl;
+import com.elice.ai_zy.ai.service.AIModelService;
+import org.springframework.stereotype.Component;
 
+@Component
 public class SummaryProceedingsCommand implements AIChatCommand {
 
-    private final AIChatService aiChatService;
+    private final AIModelService aiModelService;
 
-    public SummaryProceedingsCommand(AIChatServiceImpl aiChatService) {
-        this.aiChatService = aiChatService;
+    public SummaryProceedingsCommand(AIModelService aiModelService) {
+        this.aiModelService = aiModelService;
     }
 
     @Override
-    public AIChat execute(AIChatRequest aiChatRequest) {
-        String result = aiChatService.generateSummaryFromProceedings(aiChatRequest);
-        return aiChatService.saveAIChat(aiChatRequest, AIChat.Mode.SUMMARY, result);
+    public String execute(AIChatRequest aiChatRequest) {
+        return aiModelService.generateSummaryFromProceedings(aiChatRequest);
     }
 }

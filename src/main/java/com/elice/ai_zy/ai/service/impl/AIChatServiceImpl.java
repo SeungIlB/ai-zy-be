@@ -13,45 +13,54 @@ import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.service.ProceedingsService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 
 @Slf4j
 @Service
 public class AIChatServiceImpl implements AIChatService {
 
-    private final OpenAiChatModel openAiChatModel;
     private final AIChatRepository aiChatRepository;
-    private final ProceedingsService proceeduresService;
     private final AIChatCommandFactory aiChatCommandFactory;
 
 
     public AIChatServiceImpl(
-            OpenAiChatModel openAiChatModel,
             AIChatRepository aiChatRepository,
-            ProceedingsService proceeduresService,
             AIChatCommandFactory aiChatCommandFactory
     ) {
-        this.openAiChatModel = openAiChatModel;
         this.aiChatRepository = aiChatRepository;
-        this.proceeduresService = proceeduresService;
         this.aiChatCommandFactory = aiChatCommandFactory;
     }
 
 
     public AIChatResponse getAIChat(AIChatRequest aiChatRequest) {
 
-        AIChat.Mode mode = AIChat.Mode.valueOf(aiChatRequest.getMode().toUpperCase());
+        AIChat.Mode mode;
+
+        try {
+            mode = AIChat.Mode.valueOf(aiChatRequest.getMode().toUpperCase());
+        } catch (CustomException e) {
+            log.error("Invalid mode : {}", aiChatRequest.getMode());
+            throw new CustomException(ErrorType.AI_CHAT_INVALID_MODE);
+        }
+
         AIChatCommand command = aiChatCommandFactory.getCommand(mode);
         if(command == null){
             log.error("Invalid mode : {}", aiChatRequest.getMode());
             throw new CustomException(ErrorType.AI_CHAT_INVALID_MODE);
         }
 
-        AIChat savedAIChat = command.execute(aiChatRequest);
+        String result = command.execute(aiChatRequest);
+
+        AIChat savedAIChat = saveAIChat(aiChatRequest, mode, result);
 
         return AIChatResponse.builder()
                 .response(savedAIChat.getResponse())
@@ -59,27 +68,6 @@ public class AIChatServiceImpl implements AIChatService {
                 .build();
     }
 
-
-    public String generateSummaryFromProceedings(AIChatRequest aiChatRequest){
-
-        try {
-            Proceedings proceedings = proceeduresService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getProceedingsId());
-            String promptText = "다음 회의록 내용을 요약해줘. \n\n" + proceedings.getContents();
-            Prompt prompt = new Prompt(promptText);
-
-            return openAiChatModel.call(prompt).getResult().getOutput().getContent();
-        } catch (CustomException e) {
-            log.error("AI Chat Error : {}", e.getMessage());
-            throw new CustomException(ErrorType.AI_CHAT_ERROR);
-        }
-    }
-
-    public String generateTodo(AIChatRequest aiChatRequest){
-
-        //Todo : 투두 리스트 자동 생성 메서드 구현
-
-        return null;
-    }
 
     @Transactional
     public AIChat saveAIChat(AIChatRequest aiChatRequest, AIChat.Mode mode, String result){

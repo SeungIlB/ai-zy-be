@@ -8,6 +8,4 @@ public interface AIChatService {
 
     AIChatResponse getAIChat(AIChatRequest aiChatRequest);
     AIChat saveAIChat(AIChatRequest aiChatRequest, AIChat.Mode mode, String result);
-    String generateSummaryFromProceedings(AIChatRequest aiChatRequest);
-    String generateTodo(AIChatRequest aiChatRequest);
 }
