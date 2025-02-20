@@ -32,13 +32,10 @@ class AIChatServiceImplTest {
 
     @Mock
     private ProceedingsService proceedingsService;
-
     @Mock
     private OpenAiChatModel openAIChatModel;
-
     @Mock
     private AIChatRepository aiChatRepository;
-
     @InjectMocks
     private AIChatServiceImpl aiChatServiceImpl;  // 테스트할 실제 객체
 
@@ -70,7 +67,7 @@ class AIChatServiceImplTest {
 
         AIChatRequest request = AIChatRequest.builder()
                 .projectId(projectId)
-                .proceedingsId(proceedingsId)
+                .info(proceedingsId)
                 .mode(AIChat.Mode.SUMMARY.toString())
                 .build();
 
@@ -86,7 +83,7 @@ class AIChatServiceImplTest {
         when(openAIChatModel.call(mockPrompt)).thenReturn(mockChatResponse);
         when(mockChatResponse.getResult()).thenReturn(mockResult);
         when(mockResult.getOutput()).thenReturn(mockMessage);
-        when(mockMessage.getContent()).thenReturn(expectedSummaryResponse);
+        when(mockMessage.getText()).thenReturn(expectedSummaryResponse);
 
 
         //서비스 & DB 관련 Mock setting

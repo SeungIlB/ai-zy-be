@@ -21,18 +21,18 @@ public class AIChatRequest {
     @NotNull
     private String projectId;
 
-    @Schema(description = "회의록 아이디")
+    @Schema(description = "회의록의 id 혹은 투두 태그", example = "{docId} or 미팅")
     @NotNull
-    private String proceedingsId;
+    private String info;
 
     @Schema(description = "구제척인 코멘트")
     private String rawCommand;
 
     @Builder
-    public AIChatRequest(String mode, String projectId, String proceedingsId, String rawCommand) {
+    public AIChatRequest(String mode, String projectId, String info, String rawCommand) {
         this.mode = mode;
         this.projectId = projectId;
-        this.proceedingsId = proceedingsId;
+        this.info = info;
         this.rawCommand = rawCommand;
     }
 }

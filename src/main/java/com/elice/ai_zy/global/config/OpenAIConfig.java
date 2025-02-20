@@ -1,5 +1,9 @@
 package com.elice.ai_zy.global.config;
 
+import com.elice.ai_zy.ai.command.AIChatCommandFactory;
+import com.elice.ai_zy.ai.command.CreateTodoCommand;
+import com.elice.ai_zy.ai.command.SummaryProceedingsCommand;
+import com.elice.ai_zy.ai.service.AIChatService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.api.OpenAiApi;
@@ -14,15 +18,6 @@ public class OpenAIConfig {
 
     @Value("${spring.ai.openai.api-key}")
     private String openAiKey;
-    @Bean
-    public RestTemplate template(){
-        RestTemplate restTemplate = new RestTemplate();
-        restTemplate.getInterceptors().add((request, body, execution) -> {
-            request.getHeaders().add("Authorization", "Bearer " + openAiKey);
-            return execution.execute(request, body);
-        });
-        return restTemplate;
-    }
 
     @Bean
     public OpenAiChatModel chatClient() {
