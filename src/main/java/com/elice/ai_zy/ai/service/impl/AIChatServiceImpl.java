@@ -12,12 +12,14 @@ import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.service.ProceedingsService;
+import com.nimbusds.jwt.JWT;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,7 +43,7 @@ public class AIChatServiceImpl implements AIChatService {
     }
 
 
-    public AIChatResponse getAIChat(AIChatRequest aiChatRequest) {
+    public AIChatResponse getAIChat(AIChatRequest aiChatRequest, Jwt jwt) {
 
         AIChat.Mode mode;
 
@@ -58,7 +60,7 @@ public class AIChatServiceImpl implements AIChatService {
             throw new CustomException(ErrorType.AI_CHAT_INVALID_MODE);
         }
 
-        String result = command.execute(aiChatRequest);
+        String result = command.execute(aiChatRequest, jwt);
 
         AIChat savedAIChat = saveAIChat(aiChatRequest, mode, result);
 

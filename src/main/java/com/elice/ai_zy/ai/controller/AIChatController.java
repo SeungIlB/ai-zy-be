@@ -3,10 +3,7 @@ package com.elice.ai_zy.ai.controller;
 import com.elice.ai_zy.ai.dto.AIChatRequest;
 import com.elice.ai_zy.ai.dto.AIChatResponse;
 import com.elice.ai_zy.ai.service.AIChatService;
-import com.elice.ai_zy.ai.service.impl.AIChatServiceImpl;
 import com.elice.ai_zy.global.exception.ErrorResponseDTO;
-import com.elice.ai_zy.proceedings.entity.Proceedings;
-import com.nimbusds.jwt.JWT;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -17,6 +14,7 @@ import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @Slf4j
@@ -40,11 +38,11 @@ public class AIChatController {
     @PostMapping("/ai")
     public ResponseEntity<AIChatResponse> getAIChat(
             @Valid @RequestBody AIChatRequest aiChatRequest,
-            @AuthenticationPrincipal JWT jwt
+            @AuthenticationPrincipal Jwt jwt
     ){
         log.info("AI Chat Request : {}", aiChatRequest);
         log.info("JWT : {}", jwt);
-        AIChatResponse aiChatResponse = aiChatService.getAIChat(aiChatRequest);
+        AIChatResponse aiChatResponse = aiChatService.getAIChat(aiChatRequest, jwt);
         return ResponseEntity.ok(aiChatResponse);
     }
 }

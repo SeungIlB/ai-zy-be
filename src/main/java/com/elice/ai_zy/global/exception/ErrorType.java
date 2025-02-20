@@ -34,7 +34,8 @@ public enum ErrorType {
     AUTH0_API_ERROR("500", "인증 서비스 연동 중 오류가 발생했습니다."),
 
     // Todo error
-    TODO_NOT_FOUND("404", "Todo 목록을 찾을 수 없습니다.");
+    TODO_NOT_FOUND("404", "Todo 목록을 찾을 수 없습니다."),
+    TODO_SAVE_FAILED("503", "Todo 저장에 실패했습니다.");
 
     private final String code;
     private final String message;
