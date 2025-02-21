@@ -26,7 +26,7 @@ public class Project {
     @Column(length = 300)
     private String description;
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.ORDINAL)
     private ProjectTag tag;
 
     @Column(name = "created_at", updatable = false)

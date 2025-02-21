@@ -6,6 +6,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 public class ProjectPostDto {
@@ -17,6 +19,7 @@ public class ProjectPostDto {
     @Size(max = 1000, message = "설명은 1000자를 넘을 수 없습니다")
     private String description;
     private ProjectTag tag;
+    private List<String> invitedTeamMembers;
 
     public ProjectPostDto() {
     }
