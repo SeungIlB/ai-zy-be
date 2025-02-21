@@ -13,6 +13,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -67,6 +68,7 @@ public class InviteServiceTest {
     }
 
     @Test
+    @DisplayName("✅ 토큰생성 성공")
     void testProvideToken() {
         // When
         String token = inviteService.provideToken(testEmail, testProjectId);
@@ -87,6 +89,7 @@ public class InviteServiceTest {
     }
 
     @Test
+    @DisplayName("✅ 이메일 보내기 성공")
     void testSendEmail() throws Exception {
         // Given
         when(emailSender.createMimeMessage()).thenReturn(mimeMessage);
@@ -103,6 +106,7 @@ public class InviteServiceTest {
     }
 
     @Test
+    @DisplayName("✅ 이메일 폼 생성 테스트")
     void testCreateEmailForm() throws Exception {
         // Given
         String token = "testToken123";
@@ -118,6 +122,7 @@ public class InviteServiceTest {
     }
 
     @Test
+    @DisplayName("✅ 초대 수락 성공")
     void testAcceptRequest_Success() {
         // Given
         String token = inviteService.provideToken(testEmail, testProjectId);
@@ -147,6 +152,7 @@ public class InviteServiceTest {
     }
 
     @Test
+    @DisplayName("❌ 초대 수락 실패 - 사용자 없음")
     void testAcceptRequest_UserNotFound() {
         // Given
         String token = inviteService.provideToken(testEmail, testProjectId);
@@ -164,6 +170,7 @@ public class InviteServiceTest {
     }
 
     @Test
+    @DisplayName("✅ 멤버 삭제 성공")
     void testDeleteMember_Success() {
         // Given
         Jwt jwt = createMockJwt("auth0_123");
@@ -178,6 +185,7 @@ public class InviteServiceTest {
     }
 
     @Test
+    @DisplayName("❌ 멤버 삭제 실패 - 찾을 수 없음")
     void testDeleteMember_NotFound() {
         // Given
         Jwt jwt = createMockJwt("auth0_123");
@@ -192,6 +200,7 @@ public class InviteServiceTest {
     }
 
     @Test
+    @DisplayName("✅ 역할 업데이트 성공")
     void testUpdateRole_Success() {
         // Given
         Jwt jwt = createMockJwt("old_pm_id");
@@ -231,6 +240,7 @@ public class InviteServiceTest {
     }
 
     @Test
+    @DisplayName("❌ 역할 업데이트 실패 - 기존 PM 없음")
     void testUpdateRole_OldPmNotFound() {
         // Given
         Jwt jwt = createMockJwt("old_pm_id");
@@ -252,6 +262,7 @@ public class InviteServiceTest {
     }
 
     @Test
+    @DisplayName("❌ 역할 업데이트 실패 - 새 PM 없음")
     void testUpdateRole_NewPmNotFound() {
         // Given
         Jwt jwt = createMockJwt("old_pm_id");
