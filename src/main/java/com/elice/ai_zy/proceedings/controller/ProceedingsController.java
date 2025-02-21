@@ -53,8 +53,9 @@ public class ProceedingsController {
     @GetMapping("/{projectId}/proceedings/{proceedingsId}")
     public ResponseEntity<Proceedings> getProceedingById(
             @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,
-            @Parameter(description = "회의록 ID", required = true) @PathVariable String proceedingsId) {
-        return ResponseEntity.ok(proceedingsService.readProceedingById(projectId, proceedingsId));
+            @Parameter(description = "회의록 ID", required = true) @PathVariable String proceedingsId,
+            @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(proceedingsService.readProceedingById(projectId, proceedingsId, jwt));
     }
 
     @Operation(summary = "회의록 목록 조회", description = "특정 프로젝트의 모든 회의록을 조회합니다.")
@@ -65,8 +66,9 @@ public class ProceedingsController {
     @GetMapping("/{projectId}/proceedings")
     public ResponseEntity<Page<Proceedings>> getAllProceedings(
             @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,
-            @Parameter(description = "페이지 번호", required = true, example = "?page=0") @RequestParam int page) {
-        return ResponseEntity.ok(proceedingsService.readAllProceedings(projectId, page));
+            @Parameter(description = "페이지 번호", required = true, example = "?page=0") @RequestParam int page,
+            @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(proceedingsService.readAllProceedings(projectId, page, jwt));
     }
 
     @Operation(summary = "회의록 수정", description = "특정 프로젝트의 특정 회의록을 수정합니다.")
@@ -94,7 +96,8 @@ public class ProceedingsController {
     @DeleteMapping("/{projectId}/proceedings/{proceedingsId}")
     public ResponseEntity<String> deleteProceeding(
             @Parameter(description = "회의록 ID", required = true) @PathVariable String proceedingsId,
-            @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId) {
-        return ResponseEntity.ok(proceedingsService.deleteProceeding(proceedingsId, projectId));
+            @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,
+            @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(proceedingsService.deleteProceeding(proceedingsId, projectId, jwt));
     }
 }
