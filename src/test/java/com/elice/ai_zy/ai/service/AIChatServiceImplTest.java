@@ -1,5 +1,6 @@
 package com.elice.ai_zy.ai.service;
 
+import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.ai.dto.AIChatRequest;
 import com.elice.ai_zy.ai.dto.AIChatResponse;
 import com.elice.ai_zy.ai.entity.AIChat;
@@ -9,6 +10,7 @@ import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.service.ProceedingsService;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.entity.ProjectTag;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,9 +23,14 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.security.oauth2.jwt.Jwt;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
+import static com.elice.ai_zy.proceedings.dto.ProceedingsTags.일반;
+import static com.elice.ai_zy.projects.entity.ProjectTag.개발;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -32,15 +39,19 @@ class AIChatServiceImplTest {
 
     @Mock
     private ProceedingsService proceedingsService;
-
     @Mock
     private OpenAiChatModel openAIChatModel;
-
     @Mock
     private AIChatRepository aiChatRepository;
-
     @InjectMocks
     private AIChatServiceImpl aiChatServiceImpl;  // 테스트할 실제 객체
+
+    private Jwt jwt;
+
+    @BeforeEach
+    void setUp() {
+        jwt = mock(Jwt.class);
+    }
 
 
     @DisplayName("AI 회의록 요약 테스트")
@@ -70,7 +81,7 @@ class AIChatServiceImplTest {
 
         AIChatRequest request = AIChatRequest.builder()
                 .projectId(projectId)
-                .proceedingsId(proceedingsId)
+                .info(proceedingsId)
                 .mode(AIChat.Mode.SUMMARY.toString())
                 .build();
 
@@ -86,7 +97,7 @@ class AIChatServiceImplTest {
         when(openAIChatModel.call(mockPrompt)).thenReturn(mockChatResponse);
         when(mockChatResponse.getResult()).thenReturn(mockResult);
         when(mockResult.getOutput()).thenReturn(mockMessage);
-        when(mockMessage.getContent()).thenReturn(expectedSummaryResponse);
+        when(mockMessage.getText()).thenReturn(expectedSummaryResponse);
 
 
         //서비스 & DB 관련 Mock setting
@@ -103,7 +114,7 @@ class AIChatServiceImplTest {
 
 
         // When
-        AIChatResponse response = aiChatServiceImpl.getAIChat(request);
+        AIChatResponse response = aiChatServiceImpl.getAIChat(request, jwt);
 
         // Then
         assertNotNull(response);

@@ -1,6 +1,7 @@
 package com.elice.ai_zy.invite.service.impl;
 
 import com.auth0.json.mgmt.users.User;
+import com.elice.ai_zy.invite.dto.ChangeRequestDto;
 import com.elice.ai_zy.invite.service.InviteService;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.repository.ProjectRepository;
@@ -166,5 +167,31 @@ public class InviteServiceImpl implements InviteService {
 
         // 삭제 성공 시 OK 반환
         return ResponseEntity.status(HttpStatus.OK).body("성공적으로 삭제 하였습니다");
+    }
+
+    @Override
+    public ResponseEntity<?> updateRole(ChangeRequestDto changeRequestDto, Jwt jwt) {
+        Optional<UserRole> oldPmOpt = userRoleRepository.findByAuth0IdAndProjectId(jwt.getSubject(), changeRequestDto.getProjectId());
+        if (oldPmOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("현재 PM을 찾을 수 없습니다.");
+        }
+
+        Optional<UserRole> newPmOpt = userRoleRepository.findByAuth0IdAndProjectId(userService.findUserByEmail(changeRequestDto.getEmail()).getId(), changeRequestDto.getProjectId());
+        if (newPmOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("새로운 PM으로 지정할 사용자를 찾을 수 없습니다.");
+        }
+
+        UserRole oldPm = oldPmOpt.get();
+        UserRole newPm = newPmOpt.get();
+
+        oldPm.setRole(Role.MEMBER);
+        newPm.setRole(Role.MANAGER);
+
+        userRoleRepository.save(oldPm);
+        userRoleRepository.save(newPm);
+
+        return ResponseEntity.ok("권한이 성공적으로 위임되었습니다.");
     }
 }

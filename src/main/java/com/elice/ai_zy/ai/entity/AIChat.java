@@ -27,7 +27,7 @@ public class AIChat {
     @Column
     private String rawCommand;
 
-    @Column
+    @Column(nullable = false, length = 30000)
     private String response;
 
     @Column

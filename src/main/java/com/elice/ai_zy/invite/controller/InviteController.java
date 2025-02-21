@@ -1,5 +1,6 @@
 package com.elice.ai_zy.invite.controller;
 
+import com.elice.ai_zy.invite.dto.ChangeRequestDto;
 import com.elice.ai_zy.invite.dto.EmailRequestDto;
 import com.elice.ai_zy.invite.service.InviteService;
 import jakarta.mail.MessagingException;
@@ -33,5 +34,10 @@ public class InviteController {
     @DeleteMapping("/delete-{projectId}")
     public ResponseEntity<?>  deleteMember(@PathVariable String projectId, @AuthenticationPrincipal Jwt jwt){
         return inviteService.deleteMember(projectId, jwt);
+    }
+
+    @PutMapping("/change-permissions")
+    public ResponseEntity<?>  changePermissions(@AuthenticationPrincipal Jwt jwt, @RequestBody ChangeRequestDto changeRequestDto){
+        return inviteService.updateRole(changeRequestDto, jwt);
     }
 }

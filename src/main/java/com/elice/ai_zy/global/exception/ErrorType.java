@@ -27,14 +27,15 @@ public enum ErrorType {
 
     //AI Chat
     AI_CHAT_ERROR("503","AI 모델 호출 중 오류가 발생했습니다."),
-    AI_CHAT_INVALID_INPUT("400","유효하지 않은 입력값입니다."),
+    AI_CHAT_INVALID_MODE("400","유효하지 않은 입력값입니다."),
     AI_CHAT_INTERNAL_SERVER_ERROR("500","데이터 저장 중 오류가 발생했습니다."),
 
     // Auth0
     AUTH0_API_ERROR("500", "인증 서비스 연동 중 오류가 발생했습니다."),
 
     // Todo error
-    TODO_NOT_FOUND("404", "Todo 목록을 찾을 수 없습니다.");
+    TODO_NOT_FOUND("404", "Todo 목록을 찾을 수 없습니다."),
+    TODO_SAVE_FAILED("503", "Todo 저장에 실패했습니다.");
 
     private final String code;
     private final String message;
