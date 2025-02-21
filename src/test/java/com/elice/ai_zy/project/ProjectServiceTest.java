@@ -104,18 +104,18 @@ public class ProjectServiceTest {
         when(jwt.getSubject()).thenReturn(AUTH0_ID);
     }
 
-//    @Test
-//    @DisplayName("✅ 프로젝트 생성 성공")
-//    void testPostProject() throws MessagingException, UnsupportedEncodingException {
-//        when(projectRepository.save(any(Project.class))).thenReturn(project);
-//        when(userRoleRepository.save(any(UserRole.class))).thenReturn(userRole);
-//
-//        ResponseEntity<?> response = projectService.postProject(projectPostDto, jwt);
-//
-//        assertEquals(200, response.getStatusCodeValue());
-//        verify(projectRepository, times(1)).save(any(Project.class));
-//        verify(userRoleRepository, times(1)).save(any(UserRole.class));
-//    }
+    @Test
+    @DisplayName("✅ 프로젝트 생성 성공")
+    void testPostProject() throws MessagingException, UnsupportedEncodingException {
+        when(projectRepository.save(any(Project.class))).thenReturn(project);
+        when(userRoleRepository.save(any(UserRole.class))).thenReturn(userRole);
+
+        ResponseEntity<?> response = projectService.postProject(projectPostDto, jwt);
+
+        assertEquals(200, response.getStatusCodeValue());
+        verify(projectRepository, times(1)).save(any(Project.class));
+        verify(userRoleRepository, times(1)).save(any(UserRole.class));
+    }
 
     @Test
     @DisplayName("✅ 프로젝트 조회 성공")
