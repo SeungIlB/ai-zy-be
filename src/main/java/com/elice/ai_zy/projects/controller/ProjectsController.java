@@ -4,12 +4,15 @@ import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
 import com.elice.ai_zy.projects.dto.ProjectResponseDto;
 import com.elice.ai_zy.projects.service.ProjectService;
+import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.UnsupportedEncodingException;
 
 
 @RestController
@@ -23,7 +26,7 @@ public class ProjectsController {
     }
 
     @PostMapping
-    public ResponseEntity<?> postProject(@RequestBody @Valid ProjectPostDto projectPostDto, @AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<?> postProject(@RequestBody @Valid ProjectPostDto projectPostDto, @AuthenticationPrincipal Jwt jwt) throws MessagingException, UnsupportedEncodingException {
         return projectService.postProject(projectPostDto, jwt);
     }
 
