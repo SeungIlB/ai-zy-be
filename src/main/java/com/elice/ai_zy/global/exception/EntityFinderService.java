@@ -72,4 +72,13 @@ public class EntityFinderService {
                     return new CustomException(ErrorType.TODO_NOT_FOUND);
                 });
     }
+
+
+    public void checkTodoBelongsToProject(Todo todo, String projectId) {
+        if (!todo.getProject().getId().equals(projectId)) {
+            log.warn("Todo가 프로젝트에 속하지 않음. todoId={}, projectId={}", todo.getId(), projectId);
+            throw new CustomException(ErrorType.FORBIDDEN);
+        }
+    }
+
 }
