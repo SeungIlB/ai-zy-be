@@ -23,19 +23,35 @@ public class EntityFinderService {
     private final UserService userService;
     private final TodoRepository todoRepository;
 
-
     public Project findProjectById(String projectId) {
+        if (projectId == null) {
+            log.warn("프로젝트 ID가 null입니다.");
+            throw new CustomException(ErrorType.NULL_POINT_EXCEPTION);
+        }
         return projectRepository.findById(projectId)
-                .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
+                .orElseThrow(() -> {
+                    log.warn("프로젝트를 찾을 수 없음. projectId={}", projectId);
+                    return new CustomException(ErrorType.PROJECT_NOT_FOUND);
+                });
     }
 
-
     public Proceedings findProceedingsById(String proceedingsId) {
+        if (proceedingsId == null) {
+            log.warn("회의록 ID가 null입니다.");
+            throw new CustomException(ErrorType.NULL_POINT_EXCEPTION);
+        }
         return proceedingsRepository.findById(proceedingsId)
-                .orElseThrow(() -> new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND));
+                .orElseThrow(() -> {
+                    log.warn("회의록을 찾을 수 없음. proceedingsId={}", proceedingsId);
+                    return new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND);
+                });
     }
 
     public User findUserByJwt(Jwt jwt) {
+        if (jwt == null) {
+            throw new CustomException(ErrorType.UNAUTHORIZED);
+        }
+
         User user = userService.findUserByAuth0Id(jwt.getSubject());
         if (user == null) {
             throw new CustomException(ErrorType.UNAUTHORIZED);
@@ -43,8 +59,17 @@ public class EntityFinderService {
         return user;
     }
 
+
+
     public Todo findTodoById(String todoId) {
+        if (todoId == null) {
+            log.warn("할 일(Todo) ID가 null입니다.");
+            throw new CustomException(ErrorType.NULL_POINT_EXCEPTION);
+        }
         return todoRepository.findById(todoId)
-                .orElseThrow(() -> new CustomException(ErrorType.TODO_NOT_FOUND));
+                .orElseThrow(() -> {
+                    log.warn("할 일을 찾을 수 없음. todoId={}", todoId);
+                    return new CustomException(ErrorType.TODO_NOT_FOUND);
+                });
     }
 }
