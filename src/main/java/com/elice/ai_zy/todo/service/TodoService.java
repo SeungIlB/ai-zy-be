@@ -1,9 +1,9 @@
 package com.elice.ai_zy.todo.service;
 
 import com.auth0.json.mgmt.users.User;
+import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.EntityFinderService;
 import com.elice.ai_zy.global.exception.ErrorType;
-import com.elice.ai_zy.global.exception.ExceptionHandlerUtil;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.todo.dto.CreateTodoDTO;
 import com.elice.ai_zy.todo.dto.UpdateTodoDTO;
@@ -49,24 +49,23 @@ public class TodoService {
     }
 
     @Transactional(readOnly = true)
-    public Todo readTodoById(String projectId, String todoId) {
-        log.info("Todo 조회 요청: projectId={}, todoId={}", projectId, todoId);
+    public Todo readTodoById(String projectId, String todoId, Jwt jwt) {
+        User owner = entityFinderService.findUserByJwt(jwt);
+        log.info("Todo 조회 요청: projectId={}, todoId={}, username={}", projectId, todoId, owner);
         Project project = entityFinderService.findProjectById(projectId);
         Todo todo = entityFinderService.findTodoById(todoId);
 
         if (!todo.getProject().equals(project)) {
-            throw ExceptionHandlerUtil.logAndThrow(
-                    "해당 프로젝트의 Todo가 아님: todoId=" + todoId + ", projectId=" + projectId,
-                    ErrorType.FORBIDDEN
-            );
+            throw new CustomException(ErrorType.PROJECT_NOT_FOUND);
         }
 
         return todo;
     }
 
     @Transactional(readOnly = true)
-    public Page<Todo> readAllTodos(String projectId, int page) {
-        log.info("전체 Todo 조회 요청: projectId={}, page={}", projectId, page);
+    public Page<Todo> readAllTodos(String projectId, int page, Jwt jwt) {
+        User owner = entityFinderService.findUserByJwt(jwt);
+        log.info("전체 Todo 조회 요청: projectId={}, page={}, username={}", projectId, page, owner);
         entityFinderService.findProjectById(projectId);
 
         PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.ASC, "createdAt"));
@@ -83,10 +82,7 @@ public class TodoService {
         Todo todo = entityFinderService.findTodoById(todoId);
 
         if (!todo.getProject().getId().equals(projectId)) {
-            throw ExceptionHandlerUtil.logAndThrow(
-                    "수정 권한 없음: todoId=" + todoId + ", 요청한 projectId=" + projectId,
-                    ErrorType.FORBIDDEN
-            );
+            throw new CustomException(ErrorType.FORBIDDEN);
         }
 
         todo = Todo.builder()
@@ -106,8 +102,9 @@ public class TodoService {
     }
 
     @Transactional
-    public String deleteTodo(String todoId, String projectId) {
-        log.info("Todo 삭제 요청: todoId={}, projectId={}", todoId, projectId);
+    public String deleteTodo(String todoId, String projectId, Jwt jwt) {
+        User owner = entityFinderService.findUserByJwt(jwt);
+        log.info("Todo 삭제 요청: todoId={}, projectId={}, username={}", todoId, projectId, owner);
         entityFinderService.findProjectById(projectId);
         Todo todo = entityFinderService.findTodoById(todoId);
 
