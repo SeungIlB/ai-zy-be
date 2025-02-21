@@ -43,4 +43,15 @@ public class GlobalExceptionHandler {
         CustomException errorResponse = new CustomException(ErrorType.AI_CHAT_ERROR);
         return ResponseEntity.status(503).body(errorResponse);
     }
+
+    // CustomException을 처리하는 메서드
+    @ExceptionHandler(CustomException.class)
+    public ResponseEntity<ErrorResponseDTO> handleCustomException(CustomException ex) {
+        // CustomException에서 ErrorType을 가져와 ErrorResponseDTO로 변환
+        ErrorResponseDTO errorResponse = ex.toErrorResponse();
+
+        // ResponseEntity에 HttpStatus와 함께 반환
+        HttpStatus status = HttpStatus.valueOf(Integer.parseInt(errorResponse.getErrorType()));
+        return new ResponseEntity<>(errorResponse, status);
+    }
 }
