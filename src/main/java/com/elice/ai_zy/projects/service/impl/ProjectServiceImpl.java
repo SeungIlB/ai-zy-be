@@ -1,6 +1,7 @@
 package com.elice.ai_zy.projects.service.impl;
 
 import com.auth0.json.mgmt.users.User;
+import com.elice.ai_zy.invite.service.InviteService;
 import com.elice.ai_zy.projects.converter.ProjectDtoConverter;
 import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
@@ -12,12 +13,14 @@ import com.elice.ai_zy.user.entity.Role;
 import com.elice.ai_zy.user.entity.UserRole;
 import com.elice.ai_zy.user.repository.UserRoleRepository;
 import com.elice.ai_zy.user.service.UserService;
+import jakarta.mail.MessagingException;
 import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.UnsupportedEncodingException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -28,17 +31,19 @@ public class ProjectServiceImpl implements ProjectService {
     private final UserRoleRepository userRoleRepository;
     private final UserService userService;
     private final ProjectDtoConverter projectDtoConverter;
+    private final InviteService inviteService;
 
-    public ProjectServiceImpl(ProjectRepository projectRepository, UserRoleRepository userRoleRepository, UserService userService, ProjectDtoConverter projectDtoConverter) {
+    public ProjectServiceImpl(ProjectRepository projectRepository, UserRoleRepository userRoleRepository, UserService userService, ProjectDtoConverter projectDtoConverter, InviteService inviteService) {
         this.projectRepository = projectRepository;
         this.userRoleRepository = userRoleRepository;
         this.userService = userService;
         this.projectDtoConverter = projectDtoConverter;
+        this.inviteService = inviteService;
     }
 
     @Transactional
     @Override
-    public ResponseEntity<?> postProject(ProjectPostDto projectPostDto, Jwt jwt) {
+    public ResponseEntity<?> postProject(ProjectPostDto projectPostDto, Jwt jwt) throws MessagingException, UnsupportedEncodingException {
 
         Project project = new Project();
 
@@ -53,7 +58,12 @@ public class ProjectServiceImpl implements ProjectService {
         userRole.setAuth0Id(jwt.getSubject());
         userRole.setRole(Role.MANAGER);
         userRoleRepository.save(userRole);
-
+        
+        if (projectPostDto.getInvitedTeamMembers() != null && !projectPostDto.getInvitedTeamMembers().isEmpty()) {
+            for (String email : projectPostDto.getInvitedTeamMembers()) {
+                inviteService.sendEmail(email, project.getId());
+            }
+        }
         return ResponseEntity.ok(200);
     }
 
