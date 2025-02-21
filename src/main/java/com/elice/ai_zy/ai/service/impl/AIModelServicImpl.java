@@ -6,17 +6,29 @@ import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.service.ProceedingsService;
+import com.elice.ai_zy.todo.dto.CreateTodoDTO;
+import com.elice.ai_zy.todo.dto.State;
+import com.elice.ai_zy.todo.entity.Todo;
+import com.elice.ai_zy.todo.service.TodoService;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nimbusds.jwt.JWT;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -24,10 +36,16 @@ public class AIModelServicImpl implements AIModelService {
 
     private final OpenAiChatModel openAiChatModel;
     private final ProceedingsService proceeduresService;
+    private final TodoService todoService;
 
-    public AIModelServicImpl(OpenAiChatModel openAiChatModel, ProceedingsService proceeduresService) {
+    public AIModelServicImpl(
+            OpenAiChatModel openAiChatModel,
+            ProceedingsService proceeduresService,
+            TodoService todoService
+    ) {
         this.openAiChatModel = openAiChatModel;
         this.proceeduresService = proceeduresService;
+        this.todoService = todoService;
     }
 
 
@@ -45,26 +63,42 @@ public class AIModelServicImpl implements AIModelService {
         }
     }
 
-    public String generateTodo(AIChatRequest aiChatRequest) {
-//        String response = ChatClient.create(aiChatRequest)
-//                .prompt("다음 입력에서 할 일과 날짜를 추출하세요." + aiChatRequest.getRawCommand())
-//                .tools(new TodoTools())  // 수정된 Tool 적용
-//                .call()
-//                .content();
+    public String generateTodo(AIChatRequest aiChatRequest, Jwt jwt) {
+        try {
+            String response = ChatClient.create(openAiChatModel)
+                    .prompt("다음 입력에서 할일(todo)을 추출해줘." + aiChatRequest.getRawCommand() +
+                            " (출력 형식: 할 일만 간단하게, 예시: 디자인 회의)")
+                    .call()
+                    .chatResponse()
+                    .getResult()
+                    .getOutput()
+                    .getText();
 
-        return "";
+            log.info("chat response {}", response);
+            saveTodoFromAIResponse(aiChatRequest, response, jwt);
+
+            return response;
+        } catch (CustomException e) {
+            log.error("AI Chat Error : {}", e.getMessage());
+            throw new CustomException(ErrorType.AI_CHAT_ERROR);
+        }
+
     }
 
-//    class TodoTools {
-//
-//        @Tool(description = "주어진 문장에서 할 일의 내용과 날짜를 추출하여 데이터베이스에 저장하세요.")
-//        public void saveTodo(
-//                @Param("task") String task,
-//                @Param("date") String date) {
-//
-//            Todo todo = new Todo(task, LocalDate.parse(date));
-//            todoService.save(todo);  // 저장 로직 실행
-//        }
-//    }
+    private void saveTodoFromAIResponse(AIChatRequest aiChatRequest, String response, Jwt jwt) {
+        try {
+            CreateTodoDTO createTodoDTO = CreateTodoDTO.builder()
+                    .state(State.valueOf(aiChatRequest.getInfo()))
+                    .title(response)
+                    .build();
+
+            // Todo 저장 로직 실행
+            todoService.createTodo(createTodoDTO, aiChatRequest.getProjectId(), jwt);
+
+        } catch (Exception e) {
+            log.error("할 일 저장 중 오류 발생", e);
+            throw new CustomException(ErrorType.TODO_SAVE_FAILED);
+        }
+    }
 
 }
