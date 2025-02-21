@@ -7,10 +7,10 @@ public class CustomException extends RuntimeException {
     private final ErrorType errorType;
 
     public CustomException(ErrorType errorType) {
+        super(errorType.getMessage());
         this.errorType = errorType;
     }
 
-    // ErrorResponseDTO 생성
     public ErrorResponseDTO toErrorResponse() {
         return new ErrorResponseDTO(this.errorType.getCode(), this.errorType.getMessage());
     }

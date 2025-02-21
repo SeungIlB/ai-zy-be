@@ -47,8 +47,8 @@ public class TodoController {
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     @GetMapping("/{projectId}/todo/{todoId}")
-    public ResponseEntity<Todo> readTodoById(@PathVariable String projectId, @PathVariable String todoId) {
-        Todo todo = todoService.readTodoById(projectId, todoId);
+    public ResponseEntity<Todo> readTodoById(@PathVariable String projectId, @PathVariable String todoId, @AuthenticationPrincipal Jwt jwt) {
+        Todo todo = todoService.readTodoById(projectId, todoId, jwt);
         return new ResponseEntity<>(todo, HttpStatus.OK);
     }
 
@@ -58,8 +58,8 @@ public class TodoController {
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     @GetMapping("/{projectId}/todos")
-    public ResponseEntity<Page<Todo>> readAllTodos(@PathVariable String projectId, @RequestParam int page) {
-        Page<Todo> todos = todoService.readAllTodos(projectId, page);
+    public ResponseEntity<Page<Todo>> readAllTodos(@PathVariable String projectId, @RequestParam int page, @AuthenticationPrincipal Jwt jwt) {
+        Page<Todo> todos = todoService.readAllTodos(projectId, page, jwt);
         return new ResponseEntity<>(todos, HttpStatus.OK);
     }
 
@@ -84,8 +84,8 @@ public class TodoController {
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     @DeleteMapping("/{projectId}/todo/{todoId}")
-    public ResponseEntity<String> deleteTodo(@PathVariable String projectId, @PathVariable String todoId) {
-        String deletedTodoId = todoService.deleteTodo(todoId, projectId);
+    public ResponseEntity<String> deleteTodo(@PathVariable String projectId, @PathVariable String todoId, @AuthenticationPrincipal Jwt jwt) {
+        String deletedTodoId = todoService.deleteTodo(todoId, projectId, jwt);
         return new ResponseEntity<>(deletedTodoId, HttpStatus.NO_CONTENT);
     }
 }

@@ -6,7 +6,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 public interface AIModelService {
 
-    String generateSummaryFromProceedings(AIChatRequest aiChatRequest);
+    String generateSummaryFromProceedings(AIChatRequest aiChatRequest, Jwt jwt);
     String generateTodo(AIChatRequest aiChatRequest, Jwt jwt);
 
 }
