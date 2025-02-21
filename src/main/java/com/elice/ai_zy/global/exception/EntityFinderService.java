@@ -26,24 +26,25 @@ public class EntityFinderService {
 
     public Project findProjectById(String projectId) {
         return projectRepository.findById(projectId)
-                .orElseThrow(() -> ExceptionHandlerUtil.logAndThrow("프로젝트를 찾을 수 없음: projectId=" + projectId, ErrorType.PROJECT_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
     }
+
 
     public Proceedings findProceedingsById(String proceedingsId) {
         return proceedingsRepository.findById(proceedingsId)
-                .orElseThrow(() -> ExceptionHandlerUtil.logAndThrow("회의록을 찾을 수 없음: proceedingsId=" + proceedingsId, ErrorType.PROCEEDINGS_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND));
     }
 
     public User findUserByJwt(Jwt jwt) {
         User user = userService.findUserByAuth0Id(jwt.getSubject());
         if (user == null) {
-            throw ExceptionHandlerUtil.logAndThrow("유저 정보를 찾을 수 없음: auth0Id=" + jwt.getSubject(), ErrorType.UNAUTHORIZED);
+            throw new CustomException(ErrorType.UNAUTHORIZED);
         }
         return user;
     }
+
     public Todo findTodoById(String todoId) {
         return todoRepository.findById(todoId)
-                .orElseThrow(() -> ExceptionHandlerUtil.logAndThrow("Todo를 찾을 수 없음: todoId=" + todoId, ErrorType.TODO_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorType.TODO_NOT_FOUND));
     }
-
 }
