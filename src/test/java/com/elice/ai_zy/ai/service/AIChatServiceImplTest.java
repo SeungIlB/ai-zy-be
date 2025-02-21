@@ -37,23 +37,23 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class AIChatServiceImplTest {
 
-//    @Mock
-//    private ProceedingsService proceedingsService;
-//    @Mock
-//    private OpenAiChatModel openAIChatModel;
-//    @Mock
-//    private AIChatRepository aiChatRepository;
-//    @InjectMocks
-//    private AIChatServiceImpl aiChatServiceImpl;  // 테스트할 실제 객체
-//
-//    private Jwt jwt;
-//
-//    @BeforeEach
-//    void setUp() {
-//        jwt = mock(Jwt.class);
-//    }
-//
-//
+    @Mock
+    private ProceedingsService proceedingsService;
+    @Mock
+    private OpenAiChatModel openAIChatModel;
+    @Mock
+    private AIChatRepository aiChatRepository;
+    @InjectMocks
+    private AIChatServiceImpl aiChatServiceImpl;  // 테스트할 실제 객체
+
+    private Jwt jwt;
+
+    @BeforeEach
+    void setUp() {
+        jwt = mock(Jwt.class);
+    }
+
+
 //    @DisplayName("AI 회의록 요약 테스트")
 //    @Test
 //    void getAIChat_ShouldReturnSummaryResponse() {
@@ -81,8 +81,8 @@ class AIChatServiceImplTest {
 //
 //        AIChatRequest request = AIChatRequest.builder()
 //                .projectId(projectId)
-//                .info(proceedingsId)
-//                .mode(AIChat.Mode.SUMMARY.toString())
+//                .tag(proceedingsId)
+//                .action(AIChat.Mode.SUMMARY.toString())
 //                .build();
 //
 //        //AI 응답 관련 Mock setting

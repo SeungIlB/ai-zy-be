@@ -52,7 +52,7 @@ public class AIModelServicImpl implements AIModelService {
     public String generateSummaryFromProceedings(AIChatRequest aiChatRequest, Jwt jwt){
 
         try {
-            Proceedings proceedings = proceeduresService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getInfo(), jwt);
+            Proceedings proceedings = proceeduresService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getTag(), jwt);
             String promptText = "다음 회의록 내용을 요약해줘. \n\n" + proceedings.getContents();
             Prompt prompt = new Prompt(promptText);
 
@@ -88,7 +88,7 @@ public class AIModelServicImpl implements AIModelService {
     private void saveTodoFromAIResponse(AIChatRequest aiChatRequest, String response, Jwt jwt) {
         try {
             CreateTodoDTO createTodoDTO = CreateTodoDTO.builder()
-                    .state(State.valueOf(aiChatRequest.getInfo()))
+                    .state(State.valueOf(aiChatRequest.getTag()))
                     .title(response)
                     .build();
 
@@ -100,5 +100,4 @@ public class AIModelServicImpl implements AIModelService {
             throw new CustomException(ErrorType.TODO_SAVE_FAILED);
         }
     }
-
 }
