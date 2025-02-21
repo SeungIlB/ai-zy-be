@@ -17,6 +17,6 @@ public class SummaryProceedingsCommand implements AIChatCommand {
 
     @Override
     public String execute(AIChatRequest aiChatRequest, Jwt jwt) {
-        return aiModelService.generateSummaryFromProceedings(aiChatRequest);
+        return aiModelService.generateSummaryFromProceedings(aiChatRequest, jwt);
     }
 }
