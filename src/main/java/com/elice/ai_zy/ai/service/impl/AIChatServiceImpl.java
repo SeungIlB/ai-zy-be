@@ -10,20 +10,10 @@ import com.elice.ai_zy.ai.repository.AIChatRepository;
 import com.elice.ai_zy.ai.service.AIChatService;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
-import com.elice.ai_zy.proceedings.entity.Proceedings;
-import com.elice.ai_zy.proceedings.service.ProceedingsService;
-import com.nimbusds.jwt.JWT;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.openai.OpenAiChatModel;
-import org.springframework.ai.tool.annotation.Tool;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 
 @Slf4j
@@ -48,15 +38,15 @@ public class AIChatServiceImpl implements AIChatService {
         AIChat.Mode mode;
 
         try {
-            mode = AIChat.Mode.valueOf(aiChatRequest.getMode().toUpperCase());
+            mode = AIChat.Mode.valueOf(aiChatRequest.getAction().toUpperCase());
         } catch (CustomException e) {
-            log.error("Invalid mode : {}", aiChatRequest.getMode());
+            log.error("Invalid action : {}", aiChatRequest.getAction());
             throw new CustomException(ErrorType.AI_CHAT_INVALID_MODE);
         }
 
         AIChatCommand command = aiChatCommandFactory.getCommand(mode);
         if(command == null){
-            log.error("Invalid mode : {}", aiChatRequest.getMode());
+            log.error("Invalid action : {}", aiChatRequest.getAction());
             throw new CustomException(ErrorType.AI_CHAT_INVALID_MODE);
         }
 
@@ -65,8 +55,8 @@ public class AIChatServiceImpl implements AIChatService {
         AIChat savedAIChat = saveAIChat(aiChatRequest, mode, result);
 
         return AIChatResponse.builder()
-                .response(savedAIChat.getResponse())
                 .createdAt(savedAIChat.getCreatedAt())
+                .response(savedAIChat.getResponse())
                 .build();
     }
 
