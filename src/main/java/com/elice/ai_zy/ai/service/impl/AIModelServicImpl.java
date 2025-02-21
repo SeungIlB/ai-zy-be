@@ -49,10 +49,10 @@ public class AIModelServicImpl implements AIModelService {
     }
 
 
-    public String generateSummaryFromProceedings(AIChatRequest aiChatRequest){
+    public String generateSummaryFromProceedings(AIChatRequest aiChatRequest, Jwt jwt){
 
         try {
-            Proceedings proceedings = proceeduresService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getInfo());
+            Proceedings proceedings = proceeduresService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getInfo(), jwt);
             String promptText = "다음 회의록 내용을 요약해줘. \n\n" + proceedings.getContents();
             Prompt prompt = new Prompt(promptText);
 

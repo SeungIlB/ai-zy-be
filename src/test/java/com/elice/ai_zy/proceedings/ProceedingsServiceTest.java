@@ -7,14 +7,13 @@ import static org.mockito.Mockito.*;
 
 import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.global.exception.CustomException;
+import com.elice.ai_zy.global.exception.EntityFinderService;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.proceedings.dto.CreateProceedingsDTO;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.repository.ProceedingsRepository;
 import com.elice.ai_zy.proceedings.service.ProceedingsService;
 import com.elice.ai_zy.projects.entity.Project;
-import com.elice.ai_zy.projects.repository.ProjectRepository;
-import com.elice.ai_zy.user.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,6 +24,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
 class ProceedingsServiceTest {
@@ -33,10 +33,7 @@ class ProceedingsServiceTest {
     private ProceedingsRepository proceedingsRepository;
 
     @Mock
-    private ProjectRepository projectRepository;
-
-    @Mock
-    private UserService userService;
+    private EntityFinderService entityFinderService;
 
     @InjectMocks
     private ProceedingsService proceedingsService;
@@ -71,37 +68,55 @@ class ProceedingsServiceTest {
 
     @Test
     void createProceedings_Success() {
-        CreateProceedingsDTO dto = new CreateProceedingsDTO("New Meeting", "Details", 일반, "testUser", List.of("user1", "user2"), LocalDateTime.now());
+        CreateProceedingsDTO dto = new CreateProceedingsDTO(
+                "New Meeting", "Details", 일반, "testUser", List.of("user1", "user2"), LocalDateTime.now()
+        );
 
-        when(jwt.getSubject()).thenReturn("auth0|123");
-        when(userService.findUserByAuth0Id("auth0|123")).thenReturn(user);
-        when(user.getName()).thenReturn("testUser");
-        when(projectRepository.findById("1")).thenReturn(Optional.of(project));
-        when(proceedingsRepository.save(any(Proceedings.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        lenient().when(jwt.getSubject()).thenReturn("auth0|123");
+        lenient().when(entityFinderService.findUserByJwt(jwt)).thenReturn(user);
+        lenient().when(user.getName()).thenReturn("testUser");
+        lenient().when(entityFinderService.findProjectById("1")).thenReturn(project);
 
+        lenient().when(proceedingsRepository.save(any(Proceedings.class))).thenAnswer(invocation -> {
+            Proceedings proceedings = invocation.getArgument(0);
+
+            return Proceedings.builder()
+                    .proceedingsId(UUID.randomUUID().toString())  // 임의의 UUID 설정
+                    .title(proceedings.getTitle())
+                    .contents(proceedings.getContents())
+                    .tags(proceedings.getTags())
+                    .project(proceedings.getProject())
+                    .owner(proceedings.getOwner())
+                    .attendeeNames(proceedings.getAttendeeNames())
+                    .createdAt(proceedings.getCreatedAt())
+                    .build();
+        });
+
+        // createProceedings 메서드 호출
         Proceedings result = proceedingsService.createProceedings(dto, "1", jwt);
 
+        // 결과 검증
         assertNotNull(result);
         assertEquals("New Meeting", result.getTitle());
+        assertNotNull(result.getProceedingsId());
         verify(proceedingsRepository).save(any(Proceedings.class));
     }
 
-
     @Test
     void readProceedingById_NotFound() {
-        when(projectRepository.findById("1")).thenReturn(Optional.of(project));
-        when(proceedingsRepository.findById("101")).thenReturn(Optional.empty());
+        when(entityFinderService.findProjectById("1")).thenReturn(project);
+        when(entityFinderService.findProceedingsById("101")).thenThrow(new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND));
 
-        assertThrows(CustomException.class, () -> proceedingsService.readProceedingById("1", "101"));
+        assertThrows(CustomException.class, () -> proceedingsService.readProceedingById("1", "101", jwt));
     }
 
     @Test
     void deleteProceeding_Success() {
-        when(projectRepository.findById("1")).thenReturn(Optional.of(project));
-        when(proceedingsRepository.findById("101")).thenReturn(Optional.of(proceedings));
+        when(entityFinderService.findProjectById("1")).thenReturn(project);
+        when(entityFinderService.findProceedingsById("101")).thenReturn(proceedings);
         doNothing().when(proceedingsRepository).delete(proceedings);
 
-        String result = proceedingsService.deleteProceeding("101", "1");
+        String result = proceedingsService.deleteProceeding("101", "1", jwt);
         assertEquals("101", result);
         verify(proceedingsRepository).delete(proceedings);
     }
@@ -110,26 +125,32 @@ class ProceedingsServiceTest {
     void createProceedings_Fail_ProjectIdNull() {
         CreateProceedingsDTO dto = new CreateProceedingsDTO("New Meeting", "Details", 일반, "testUser", List.of("user1", "user2"), LocalDateTime.now());
 
-        when(jwt.getSubject()).thenReturn("auth0|123");
+        lenient().when(jwt.getSubject()).thenReturn("auth0|123");
 
-        CustomException  exception = assertThrows(CustomException.class, () ->
+        User mockUser = mock(User.class);
+        lenient().when(entityFinderService.findUserByJwt(jwt)).thenReturn(mockUser);
+        lenient().when(mockUser.getName()).thenReturn("testUser");
+
+        when(entityFinderService.findProjectById(null)).thenThrow(new CustomException(ErrorType.NULL_POINT_EXCEPTION));
+
+        CustomException exception = assertThrows(CustomException.class, () ->
                 proceedingsService.createProceedings(dto, null, jwt)
         );
 
-        assertEquals(ErrorType.UNAUTHORIZED, exception.getErrorType());
+        assertEquals(ErrorType.NULL_POINT_EXCEPTION, exception.getErrorType());
     }
 
     @Test
     void createProceedings_Fail_UserNotFound() {
         CreateProceedingsDTO dto = new CreateProceedingsDTO("New Meeting", "Details", 일반, null, List.of("user1", "user2"), LocalDateTime.now());
 
-        when(jwt.getSubject()).thenReturn("auth0|123");
-        when(userService.findUserByAuth0Id("auth0|123")).thenReturn(null);
+        lenient().when(jwt.getSubject()).thenReturn("auth0|123");
+        lenient().when(entityFinderService.findUserByJwt(jwt)).thenThrow(new CustomException(ErrorType.NULL_POINT_EXCEPTION));
 
         Exception exception = assertThrows(CustomException.class, () ->
                 proceedingsService.createProceedings(dto, "1", jwt)
         );
 
-        assertEquals(ErrorType.UNAUTHORIZED, ((CustomException) exception).getErrorType());
+        assertEquals(ErrorType.NULL_POINT_EXCEPTION, ((CustomException) exception).getErrorType());
     }
 }
