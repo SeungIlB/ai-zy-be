@@ -1,7 +1,7 @@
 package com.elice.ai_zy.global.handler;
 
 import com.elice.ai_zy.global.exception.CustomException;
-import com.elice.ai_zy.global.exception.ErrorResponseDTO;
+import com.elice.ai_zy.global.dto.ErrorResponseDTO;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.global.exception.ProjectValidationException;
 import org.springframework.http.HttpStatus;

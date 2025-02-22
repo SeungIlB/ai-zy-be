@@ -1,6 +1,6 @@
 package com.elice.ai_zy.todo.controller;
 
-import com.elice.ai_zy.global.exception.ErrorResponseDTO;
+import com.elice.ai_zy.global.dto.ErrorResponseDTO;
 import com.elice.ai_zy.todo.dto.CreateTodoDTO;
 import com.elice.ai_zy.todo.dto.UpdateTodoDTO;
 import com.elice.ai_zy.todo.entity.Todo;

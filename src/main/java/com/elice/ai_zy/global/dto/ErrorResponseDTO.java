@@ -1,4 +1,4 @@
-package com.elice.ai_zy.global.exception;
+package com.elice.ai_zy.global.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
