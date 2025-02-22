@@ -23,7 +23,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.oauth2.jwt.Jwt;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
@@ -81,7 +80,7 @@ class ProceedingsServiceTest {
             Proceedings proceedings = invocation.getArgument(0);
 
             return Proceedings.builder()
-                    .proceedingsId(UUID.randomUUID().toString())  // 임의의 UUID 설정
+                    .proceedingsId(UUID.randomUUID().toString())
                     .title(proceedings.getTitle())
                     .contents(proceedings.getContents())
                     .tags(proceedings.getTags())
@@ -92,10 +91,8 @@ class ProceedingsServiceTest {
                     .build();
         });
 
-        // createProceedings 메서드 호출
         Proceedings result = proceedingsService.createProceedings(dto, "1", jwt);
 
-        // 결과 검증
         assertNotNull(result);
         assertEquals("New Meeting", result.getTitle());
         assertNotNull(result.getProceedingsId());
