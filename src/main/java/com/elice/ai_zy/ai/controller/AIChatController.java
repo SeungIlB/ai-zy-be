@@ -3,7 +3,7 @@ package com.elice.ai_zy.ai.controller;
 import com.elice.ai_zy.ai.dto.AIChatRequest;
 import com.elice.ai_zy.ai.dto.AIChatResponse;
 import com.elice.ai_zy.ai.service.AIChatService;
-import com.elice.ai_zy.global.exception.ErrorResponseDTO;
+import com.elice.ai_zy.global.dto.ErrorResponseDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;

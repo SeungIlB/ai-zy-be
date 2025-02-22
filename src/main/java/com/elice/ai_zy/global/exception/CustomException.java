@@ -1,5 +1,6 @@
 package com.elice.ai_zy.global.exception;
 
+import com.elice.ai_zy.global.dto.ErrorResponseDTO;
 import lombok.Getter;
 
 @Getter

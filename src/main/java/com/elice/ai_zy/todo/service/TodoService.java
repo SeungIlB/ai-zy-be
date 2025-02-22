@@ -1,9 +1,7 @@
 package com.elice.ai_zy.todo.service;
 
 import com.auth0.json.mgmt.users.User;
-import com.elice.ai_zy.global.exception.CustomException;
-import com.elice.ai_zy.global.exception.EntityFinderService;
-import com.elice.ai_zy.global.exception.ErrorType;
+import com.elice.ai_zy.global.service.EntityFinderService;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.todo.dto.CreateTodoDTO;
 import com.elice.ai_zy.todo.dto.UpdateTodoDTO;
@@ -54,10 +52,7 @@ public class TodoService {
         log.info("Todo 조회 요청: projectId={}, todoId={}, username={}", projectId, todoId, owner);
         Project project = entityFinderService.findProjectById(projectId);
         Todo todo = entityFinderService.findTodoById(todoId);
-
-        if (!todo.getProject().equals(project)) {
-            throw new CustomException(ErrorType.PROJECT_NOT_FOUND);
-        }
+        entityFinderService.checkTodoBelongsToProject(todo, projectId);
 
         return todo;
     }
@@ -81,9 +76,7 @@ public class TodoService {
         Project project = entityFinderService.findProjectById(projectId);
         Todo todo = entityFinderService.findTodoById(todoId);
 
-        if (!todo.getProject().getId().equals(projectId)) {
-            throw new CustomException(ErrorType.FORBIDDEN);
-        }
+        entityFinderService.checkTodoBelongsToProject(todo, projectId);
 
         todo = Todo.builder()
                 .id(todo.getId())

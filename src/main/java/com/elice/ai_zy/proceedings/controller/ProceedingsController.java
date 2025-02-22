@@ -1,6 +1,6 @@
 package com.elice.ai_zy.proceedings.controller;
 
-import com.elice.ai_zy.global.exception.ErrorResponseDTO;
+import com.elice.ai_zy.global.dto.ErrorResponseDTO;
 import com.elice.ai_zy.proceedings.dto.CreateProceedingsDTO;
 import com.elice.ai_zy.proceedings.dto.UpdateProceedingsDTO;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
