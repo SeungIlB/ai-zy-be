@@ -1,6 +1,8 @@
-package com.elice.ai_zy.global.exception;
+package com.elice.ai_zy.global.service;
 
 import com.auth0.json.mgmt.users.User;
+import com.elice.ai_zy.global.exception.CustomException;
+import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.repository.ProceedingsRepository;
 import com.elice.ai_zy.projects.entity.Project;

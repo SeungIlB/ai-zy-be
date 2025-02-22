@@ -2,7 +2,7 @@ package com.elice.ai_zy.todo;
 
 import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.global.exception.CustomException;
-import com.elice.ai_zy.global.exception.EntityFinderService;
+import com.elice.ai_zy.global.service.EntityFinderService;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.repository.ProjectRepository;
