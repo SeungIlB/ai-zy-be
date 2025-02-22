@@ -21,5 +21,5 @@ public class UpdateTodoDTO {
     private String assigneeName;
 
     @Schema(description = "회의록 생성일", example = "2025-02-18T14:00:00")
-    private LocalDateTime updateAt;
+    private LocalDateTime updatedAt;
 }
