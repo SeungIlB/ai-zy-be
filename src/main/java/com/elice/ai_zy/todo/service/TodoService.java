@@ -54,10 +54,7 @@ public class TodoService {
         log.info("Todo 조회 요청: projectId={}, todoId={}, username={}", projectId, todoId, owner);
         Project project = entityFinderService.findProjectById(projectId);
         Todo todo = entityFinderService.findTodoById(todoId);
-
-        if (!todo.getProject().equals(project)) {
-            throw new CustomException(ErrorType.PROJECT_NOT_FOUND);
-        }
+        entityFinderService.checkTodoBelongsToProject(todo, projectId);
 
         return todo;
     }
@@ -81,9 +78,7 @@ public class TodoService {
         Project project = entityFinderService.findProjectById(projectId);
         Todo todo = entityFinderService.findTodoById(todoId);
 
-        if (!todo.getProject().getId().equals(projectId)) {
-            throw new CustomException(ErrorType.FORBIDDEN);
-        }
+        entityFinderService.checkTodoBelongsToProject(todo, projectId);
 
         todo = Todo.builder()
                 .id(todo.getId())
