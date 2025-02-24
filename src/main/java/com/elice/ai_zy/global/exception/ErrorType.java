@@ -22,11 +22,11 @@ public enum ErrorType {
     NULL_POINT_EXCEPTION("500", "null값 입니다."),
 
     // Proceedings
-    // Proceedings
     PROJECT_NOT_FOUND("404","프로젝트를 찾을 수 없습니다."),
     PROCEEDINGS_NOT_FOUND("404", "회의록을 찾을 수 없습니다."),
     ALREADY_DELETED("404", "이미 삭제된 회의록입니다."),
     NOT_DELETED("400", "회의록이 삭제되지 않았습니다."),
+    ALREADY_PROCEEDINGS_RESTORED("409", "이미 복구된 회의록입니다."),
     NOT_ELIGIBLE_FOR_HARD_DELETE("400", "회의록은 7일 이상 삭제되지 않아 하드 삭제할 수 없습니다."),
 
     //AI Chat
@@ -39,7 +39,8 @@ public enum ErrorType {
 
     // Todo error
     TODO_NOT_FOUND("404", "Todo 목록을 찾을 수 없습니다."),
-    TODO_SAVE_FAILED("503", "Todo 저장에 실패했습니다.");
+    TODO_SAVE_FAILED("503", "Todo 저장에 실패했습니다."),
+    ALREADY_TODO_RESTORED("400", "이미 복구된 Todo입니다.");
 
     private final String code;
     private final String message;
