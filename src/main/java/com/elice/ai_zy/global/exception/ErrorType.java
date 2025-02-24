@@ -22,8 +22,12 @@ public enum ErrorType {
     NULL_POINT_EXCEPTION("500", "null값 입니다."),
 
     // Proceedings
+    // Proceedings
     PROJECT_NOT_FOUND("404","프로젝트를 찾을 수 없습니다."),
     PROCEEDINGS_NOT_FOUND("404", "회의록을 찾을 수 없습니다."),
+    ALREADY_DELETED("404", "이미 삭제된 회의록입니다."),
+    NOT_DELETED("400", "회의록이 삭제되지 않았습니다."),
+    NOT_ELIGIBLE_FOR_HARD_DELETE("400", "회의록은 7일 이상 삭제되지 않아 하드 삭제할 수 없습니다."),
 
     //AI Chat
     AI_CHAT_ERROR("503","AI 모델 호출 중 오류가 발생했습니다."),
