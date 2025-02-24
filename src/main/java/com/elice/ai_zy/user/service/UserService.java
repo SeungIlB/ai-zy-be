@@ -54,7 +54,7 @@ public class UserService {
 //        }
 //    }
 
-    @Cacheable(value = "auth0Users", key = "#auth0Id", unless = "#result == null")
+    @Cacheable(value = "auth0Users", key = "#p0", unless = "#result == null")
     public User findUserByAuth0Id(String auth0Id) {
         try {
             User auth0User = managementAPI.users().get(auth0Id, null).execute().getBody();

@@ -49,9 +49,8 @@ public class ProjectsController {
         return ResponseEntity.ok(projects);
     }
 
-
     @GetMapping("/{projectId}")
-    public ProjectDetailResponseDto detailedViewProject(@PathVariable String projectId){
+    public ProjectDetailResponseDto detailedViewProject(@PathVariable(name = "projectId") String projectId){
         return projectService.detailViewProject(projectId);
     }
 

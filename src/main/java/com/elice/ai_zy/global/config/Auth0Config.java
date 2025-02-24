@@ -5,14 +5,11 @@ import com.auth0.client.mgmt.ManagementAPI;
 import com.auth0.exception.Auth0Exception;
 import com.auth0.json.auth.TokenHolder;
 import com.auth0.net.TokenRequest;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@EnableCaching
 public class Auth0Config {
     @Value("${auth0.management.domain}")
     private String domain;
@@ -29,8 +26,7 @@ public class Auth0Config {
         return ManagementAPI.newBuilder(domain, token).build();
     }
 
-    @Cacheable(value = "auth0ManagementToken", unless = "#result == null", key = "'managementToken'")
-    public String getManagementApiToken() throws Auth0Exception {
+    private String getManagementApiToken() throws Auth0Exception {
         AuthAPI authAPI = new AuthAPI(domain, clientId, clientSecret);
         TokenRequest request = authAPI.requestToken("https://" + domain + "/api/v2/");
         TokenHolder holder = request.execute().getBody();
