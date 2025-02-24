@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.UnsupportedEncodingException;
 
 @RestController
-@RequestMapping("/api/invite")
+@RequestMapping("/api/invitations")
 public class InviteController {
 
     private final InviteService inviteService;
@@ -21,7 +21,7 @@ public class InviteController {
         this.inviteService = inviteService;
     }
 
-    @PostMapping("/send-email")
+    @PostMapping
     public ResponseEntity<?> sendEmail(@RequestBody EmailRequestDto emailRequestDto)throws MessagingException, UnsupportedEncodingException {
         return ResponseEntity.ok(inviteService.sendEmail(emailRequestDto.getEmail(), emailRequestDto.getProjectId()));
     }
@@ -31,13 +31,13 @@ public class InviteController {
         return ResponseEntity.ok(inviteService.acceptRequest(token));
     }
 
-    @DeleteMapping("/delete-{projectId}")
+    @DeleteMapping("/{projectId}/member")
     public ResponseEntity<?>  deleteMember(@PathVariable String projectId, @AuthenticationPrincipal Jwt jwt){
         return inviteService.deleteMember(projectId, jwt);
     }
 
-    @PutMapping("/change-permissions")
-    public ResponseEntity<?>  changePermissions(@AuthenticationPrincipal Jwt jwt, @RequestBody ChangeRequestDto changeRequestDto){
+    @PutMapping("/permissions/member")
+    public ResponseEntity<?> changePermissions(@AuthenticationPrincipal Jwt jwt, @RequestBody ChangeRequestDto changeRequestDto){
         return inviteService.updateRole(changeRequestDto, jwt);
     }
 }

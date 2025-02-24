@@ -1,6 +1,5 @@
 package com.elice.ai_zy.projects.service.impl;
 
-import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.invite.service.InviteService;
 import com.elice.ai_zy.projects.converter.ProjectDtoConverter;
 import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
@@ -12,7 +11,6 @@ import com.elice.ai_zy.projects.service.ProjectService;
 import com.elice.ai_zy.user.entity.Role;
 import com.elice.ai_zy.user.entity.UserRole;
 import com.elice.ai_zy.user.repository.UserRoleRepository;
-import com.elice.ai_zy.user.service.UserService;
 import jakarta.mail.MessagingException;
 import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
@@ -29,14 +27,12 @@ public class ProjectServiceImpl implements ProjectService {
 
     private final ProjectRepository projectRepository;
     private final UserRoleRepository userRoleRepository;
-    private final UserService userService;
     private final ProjectDtoConverter projectDtoConverter;
     private final InviteService inviteService;
 
-    public ProjectServiceImpl(ProjectRepository projectRepository, UserRoleRepository userRoleRepository, UserService userService, ProjectDtoConverter projectDtoConverter, InviteService inviteService) {
+    public ProjectServiceImpl(ProjectRepository projectRepository, UserRoleRepository userRoleRepository, ProjectDtoConverter projectDtoConverter, InviteService inviteService) {
         this.projectRepository = projectRepository;
         this.userRoleRepository = userRoleRepository;
-        this.userService = userService;
         this.projectDtoConverter = projectDtoConverter;
         this.inviteService = inviteService;
     }
@@ -58,7 +54,7 @@ public class ProjectServiceImpl implements ProjectService {
         userRole.setAuth0Id(jwt.getSubject());
         userRole.setRole(Role.MANAGER);
         userRoleRepository.save(userRole);
-        
+
         if (projectPostDto.getInvitedTeamMembers() != null && !projectPostDto.getInvitedTeamMembers().isEmpty()) {
             for (String email : projectPostDto.getInvitedTeamMembers()) {
                 inviteService.sendEmail(email, project.getId());
@@ -87,8 +83,25 @@ public class ProjectServiceImpl implements ProjectService {
         }
     }
 
+//    @Override
+//    public Page<ProjectResponseDto> selectAllProject(String userId, int page) {
+//
+//        List<UserRole> userRoles = userRoleRepository.findByAuth0Id(userId);
+//
+//        List<String> projectIds = userRoles.stream()
+//                .map(userRole -> userRole.getProject().getId())
+//                .distinct()
+//                .collect(Collectors.toList());
+//
+//        PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Order.desc("createdAt")));
+//        Page<Project> projects = projectRepository.findAllByIdIn(projectIds, pageRequest);
+//
+//        return projects.map(projectDtoConverter::convertToAllDto);
+//
+//    }
+
     @Override
-    public Page<ProjectResponseDto> selectAllProject(String userId, int page) {
+    public List<ProjectResponseDto> selectAllProject(String userId) {
 
         List<UserRole> userRoles = userRoleRepository.findByAuth0Id(userId);
 
@@ -97,44 +110,20 @@ public class ProjectServiceImpl implements ProjectService {
                 .distinct()
                 .collect(Collectors.toList());
 
-        PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Order.desc("createdAt")));
-        Page<Project> projects = projectRepository.findAllByIdIn(projectIds, pageRequest);
+        List<Project> projects = projectRepository.findAllById(projectIds);
 
-        return projects.map(project -> {
-            ProjectResponseDto dto = projectDtoConverter.convertToBasicDto(project);
-
-            String managerId = userRoleRepository.findAuth0IdByProjectIdAndRole(project.getId(), Role.MANAGER);
-            dto.setOwnerId(managerId);
-
-            Set<String> userIds = new HashSet<>(userRoleRepository.findAuth0IdByProjectId(project.getId()));
-            dto.setAttendeeIds(userIds);
-
-            Set<String> attendeeNames = userIds.stream().map(auth0Id -> {
-                User auth0User = userService.findUserByAuth0Id(auth0Id);
-                return auth0User.getName();
-            }).collect(Collectors.toSet());
-            dto.setAttendeeNames(attendeeNames);
-
-            return dto;
-        });
+        return projects.stream()
+                .map(projectDtoConverter::convertToAllDto)
+                .collect(Collectors.toList());
     }
 
     @Override
     public ProjectDetailResponseDto detailViewProject(String projectId) {
-        Optional<Project> project = projectRepository.findById(projectId);
-        String managerId = userRoleRepository.findAuth0IdByProjectIdAndRole(project.get().getId(), Role.MANAGER);
+
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new IllegalArgumentException("프로젝트를 찾지 못하였습니다."));
 
         ProjectDetailResponseDto responseDto = projectDtoConverter.convertToDetailDto(project);
-        responseDto.setOwnerId(managerId);
-
-        Set<String> userIds = new HashSet<>(userRoleRepository.findAuth0IdByProjectId(project.get().getId()));
-        responseDto.setAttendeeIds(userIds);
-
-        Set<String> attendeeNames = userIds.stream().map(auth0Id -> {
-            User auth0User = userService.findUserByAuth0Id(auth0Id);
-            return auth0User.getName();
-        }).collect(Collectors.toSet());
-        responseDto.setAttendeeNames(attendeeNames);
 
         return responseDto;
     }
