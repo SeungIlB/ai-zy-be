@@ -9,15 +9,12 @@ import com.auth0.json.mgmt.users.UsersPage;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.user.repository.UserRepository;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -57,7 +54,7 @@ public class UserService {
 //        }
 //    }
 
-    @Cacheable(value = "auth0Users", key = "#auth0Id", unless = "#result == null")
+    @Cacheable(value = "auth0Users", key = "#p0", unless = "#result == null")
     public User findUserByAuth0Id(String auth0Id) {
         try {
             User auth0User = managementAPI.users().get(auth0Id, null).execute().getBody();
