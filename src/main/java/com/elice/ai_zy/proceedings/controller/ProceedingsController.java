@@ -7,6 +7,7 @@ import com.elice.ai_zy.proceedings.dto.UpdateProceedingsDTO;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.service.ProceedingsService;
 import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -40,7 +41,7 @@ public class ProceedingsController {
     })
     @PostMapping("/{projectId}/proceedings")
     public ResponseEntity<Proceedings> createProceeding(
-            @RequestBody CreateProceedingsDTO dto,
+            @RequestBody @Valid CreateProceedingsDTO dto,
             @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,  @AuthenticationPrincipal Jwt jwt) {
         System.out.println("jwt: " + jwt);
         return ResponseEntity.ok(proceedingsService.createProceedings(dto, projectId, jwt));
@@ -83,7 +84,7 @@ public class ProceedingsController {
     @PutMapping("/{projectId}/proceedings/{proceedingsId}")
     public ResponseEntity<Proceedings> updateProceeding(
             @Parameter(description = "회의록 ID", required = true) @PathVariable String proceedingsId,
-            @RequestBody UpdateProceedingsDTO dto,
+            @RequestBody @Valid UpdateProceedingsDTO dto,
             @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,
             @AuthenticationPrincipal Jwt jwt) {
         return ResponseEntity.ok(proceedingsService.updateProceeding(proceedingsId, dto, projectId, jwt));
@@ -109,7 +110,7 @@ public class ProceedingsController {
             @ApiResponse(responseCode = "400", description = "잘못된 요청", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })    @PutMapping("/{projectId}/proceedings/{proceedingId}/restore")
-    public ResponseEntity<Proceedings> restoreProceedings(@PathVariable String projectId, @PathVariable String proceedingId,   @AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<Proceedings> restoreProceedings(@PathVariable String projectId, @PathVariable String proceedingId,  @AuthenticationPrincipal Jwt jwt) {
         try {
             Proceedings restoredProceeding = proceedingsService.restoreProceedings(proceedingId, projectId, jwt);
             return ResponseEntity.ok(restoredProceeding);
