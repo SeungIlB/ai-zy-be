@@ -19,6 +19,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -112,14 +113,77 @@ public class ProceedingsService {
     }
 
     @Transactional
-    public String deleteProceeding(String proceedingId, String projectId,Jwt jwt) {
+    public String deleteProceeding(String proceedingId, String projectId, Jwt jwt) {
         User owner = entityFinderService.findUserByJwt(jwt);
         Project project = entityFinderService.findProjectById(projectId);
         Proceedings proceedings = entityFinderService.findProceedingsById(proceedingId);
-        log.info("Proceedings 삭제: projectId={}, proceedingsId={}, username={}", project, proceedingId, owner);
 
-        proceedingsRepository.delete(proceedings);
-        return proceedingId;
+        entityFinderService.alreadyDeleted(proceedings);
+
+        log.info("Proceedings 삭제: projectId={}, proceedingsId={}, username={}", projectId, proceedingId, owner);
+
+        // 소프트 삭제 처리
+        Proceedings updatedProceedings = Proceedings.builder()
+                .proceedingsId(proceedings.getProceedingsId())
+                .title(proceedings.getTitle())
+                .contents(proceedings.getContents())
+                .tags(proceedings.getTags())
+                .attendeeNames(proceedings.getAttendeeNames())
+                .owner(proceedings.getOwner())
+                .project(proceedings.getProject())
+                .createdAt(proceedings.getCreatedAt())
+                .updatedAt(proceedings.getUpdatedAt())
+                .deletedAt(LocalDateTime.now()) // 소프트 삭제
+                .build();
+
+        proceedingsRepository.save(updatedProceedings);
+
+        // 자동 하드 삭제
+        autoHardDeleteProceeding(proceedingId, projectId, jwt);
+
+        return proceedingId; // 삭제 후 ID 반환
+    }
+
+    @Transactional
+    public void autoHardDeleteProceeding(String proceedingId, String projectId, Jwt jwt) {
+        Proceedings proceedings = entityFinderService.findProceedingsById(proceedingId);
+
+        // 삭제된 지 7일이 지났는지 확인
+        if (proceedings.getDeletedAt() != null) {
+            long daysSinceDeleted = Duration.between(proceedings.getDeletedAt(), LocalDateTime.now()).toDays();
+            if (daysSinceDeleted >= 7) {
+                // 하드 삭제 수행
+                log.info("Proceedings 하드 삭제 자동 수행: projectId={}, proceedingsId={}", projectId, proceedingId);
+                proceedingsRepository.delete(proceedings);
+            }
+        }
+    }
+
+    @Transactional
+    public Proceedings restoreProceedings(String proceedingId, String projectId, Jwt jwt) {
+        User owner = entityFinderService.findUserByJwt(jwt);
+        Project project = entityFinderService.findProjectById(projectId);
+        Proceedings proceedings = entityFinderService.findProceedingsById(proceedingId);
+        entityFinderService.alreadyDeleted(proceedings);
+
+        // 복구
+        log.info("Proceedings 복구: projectId={}, proceedingsId={}, username={}", projectId, proceedingId, owner);
+
+        Proceedings updatedProceedings = Proceedings.builder()
+                .proceedingsId(proceedings.getProceedingsId())
+                .title(proceedings.getTitle())
+                .contents(proceedings.getContents())
+                .tags(proceedings.getTags())
+                .attendeeNames(proceedings.getAttendeeNames())
+                .owner(proceedings.getOwner())
+                .project(proceedings.getProject())
+                .createdAt(proceedings.getCreatedAt())
+                .updatedAt(proceedings.getUpdatedAt())
+                .deletedAt(null)
+                .build();
+
+        proceedingsRepository.save(updatedProceedings);
+        return proceedings;
     }
 
 }
