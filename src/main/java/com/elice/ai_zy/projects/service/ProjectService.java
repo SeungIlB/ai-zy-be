@@ -11,12 +11,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.io.UnsupportedEncodingException;
+import java.util.List;
 import java.util.Optional;
 
 public interface ProjectService {
     ResponseEntity<?> postProject(ProjectPostDto projectPostDto, Jwt jwt) throws MessagingException, UnsupportedEncodingException;
     ResponseEntity<?> updateProject(ProjectPostDto projectPostDto, String projectId);
-    Page<ProjectResponseDto> selectAllProject(String userId, int page);
+    //Page<ProjectResponseDto> selectAllProject(String userId, int page);
+    List<ProjectResponseDto> selectAllProject(String userId);
     ProjectDetailResponseDto detailViewProject(String projectId);
     ResponseEntity<?> deleteProject(String projectId);
 }

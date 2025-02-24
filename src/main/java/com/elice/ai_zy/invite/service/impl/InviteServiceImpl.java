@@ -62,7 +62,7 @@ public class InviteServiceImpl implements InviteService {
         String token = provideToken(email, projectId);
         MimeMessage emailForm = createEmailForm(email, token);
         emailSender.send(emailForm);
-        return ResponseEntity.ok("Email successfully sent to " + email);
+        return ResponseEntity.ok("이메일이 정상적으로 전송이 되었습니다. " + email);
     }
 
     public String provideToken(String email, String projectId) {
@@ -119,8 +119,8 @@ public class InviteServiceImpl implements InviteService {
     public ResponseEntity<?> acceptRequest(String token) {
         try{
 
-        String email = getEmailFromToken(token);
-        String projectId = getProjectIdFromToken(token);
+        String email = getClaimFromToken(token, "email", String.class);
+        String projectId = getClaimFromToken(token, "projectId", String.class);
 
         User user = userService.findUserByEmail(email);
 
@@ -140,20 +140,12 @@ public class InviteServiceImpl implements InviteService {
         }
     }
 
-    private String getEmailFromToken(String token) {
-        return Jwts.parser()
-                .setSigningKey(secretKey)  // 시크릿 키로 서명 검증
-                .parseClaimsJws(token)
-                .getBody()
-                .getSubject();  // 토큰에서 이메일 정보 가져오기
-    }
-
-    private String getProjectIdFromToken(String token) {
+    private <T> T getClaimFromToken(String token, String claimName, Class<T> claimType) {
         return Jwts.parser()
                 .setSigningKey(secretKey)
                 .parseClaimsJws(token)
                 .getBody()
-                .get("projectId", String.class);  // 토큰에서 프로젝트 ID 가져오기
+                .get(claimName, claimType);
     }
 
     @Transactional
@@ -166,7 +158,7 @@ public class InviteServiceImpl implements InviteService {
         }
 
         // 삭제 성공 시 OK 반환
-        return ResponseEntity.status(HttpStatus.OK).body("성공적으로 삭제 하였습니다");
+        return ResponseEntity.status(HttpStatus.OK).body("200");
     }
 
     @Override

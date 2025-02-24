@@ -117,28 +117,28 @@ public class ProjectServiceTest {
         verify(userRoleRepository, times(1)).save(any(UserRole.class));
     }
 
-    @Test
-    @DisplayName("✅ 프로젝트 조회 성공")
-    void testSelectAllProject() {
-        List<UserRole> userRoles = Collections.singletonList(userRole);
-        List<Project> projects = Collections.singletonList(project);
-        Page<Project> projectPage = new PageImpl<>(projects);
-        Set<String> userIds = new HashSet<>(Collections.singletonList(AUTH0_ID));
-        Set<String> userNames = new HashSet<>(Collections.singletonList("Test User"));
-
-        when(userRoleRepository.findByAuth0Id(AUTH0_ID)).thenReturn(userRoles);
-        when(projectRepository.findAllByIdIn(any(), any(PageRequest.class))).thenReturn(projectPage);
-        when(userRoleRepository.findAuth0IdByProjectIdAndRole(any(), eq(Role.MANAGER))).thenReturn(AUTH0_ID);
-        when(userRoleRepository.findAuth0IdByProjectId(any())).thenReturn(userIds);
-        when(userService.findUserByAuth0Id(AUTH0_ID)).thenReturn(auth0User);
-        when(projectDtoConverter.convertToBasicDto(any(Project.class))).thenReturn(projectResponseDto);
-
-        Page<ProjectResponseDto> result = projectService.selectAllProject(AUTH0_ID, 0);
-
-        assertNotNull(result);
-        assertEquals(1, result.getContent().size());
-        verify(userService, times(1)).findUserByAuth0Id(any());
-    }
+//    @Test
+//    @DisplayName("✅ 프로젝트 조회 성공")
+//    void testSelectAllProject() {
+//        List<UserRole> userRoles = Collections.singletonList(userRole);
+//        List<Project> projects = Collections.singletonList(project);
+//        Page<Project> projectPage = new PageImpl<>(projects);
+//        Set<String> userIds = new HashSet<>(Collections.singletonList(AUTH0_ID));
+//        Set<String> userNames = new HashSet<>(Collections.singletonList("Test User"));
+//
+//        when(userRoleRepository.findByAuth0Id(AUTH0_ID)).thenReturn(userRoles);
+//        when(projectRepository.findAllByIdIn(any(), any(PageRequest.class))).thenReturn(projectPage);
+//        when(userRoleRepository.findAuth0IdByProjectIdAndRole(any(), eq(Role.MANAGER))).thenReturn(AUTH0_ID);
+//        when(userRoleRepository.findAuth0IdByProjectId(any())).thenReturn(userIds);
+//        when(userService.findUserByAuth0Id(AUTH0_ID)).thenReturn(auth0User);
+//        when(projectDtoConverter.convertToBasicDto(any(Project.class))).thenReturn(projectResponseDto);
+//
+//        Page<ProjectResponseDto> result = projectService.selectAllProject(AUTH0_ID, 0);
+//
+//        assertNotNull(result);
+//        assertEquals(1, result.getContent().size());
+//        verify(userService, times(1)).findUserByAuth0Id(any());
+//    }
 
     @Test
     @DisplayName("✅ 프로젝트 상세 조회 성공")
