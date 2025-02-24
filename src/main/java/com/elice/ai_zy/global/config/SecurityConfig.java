@@ -28,12 +28,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)  // csrf 비활성화
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/**", "/swagger-resources/**", "/webjars/**").permitAll()
-                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**")
-                .access((authentication, context) ->
-                    new AuthorizationDecision(
-                        context.getRequest().getRemoteAddr().equals("127.0.0.1")
-                    ))
+                .requestMatchers("/api/**", "/swagger-resources/**", "/webjars/**", "/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**").permitAll()
                 .anyRequest().authenticated())
             .oauth2ResourceServer(oauth2 -> oauth2
                 .jwt(withDefaults()));
