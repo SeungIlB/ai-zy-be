@@ -16,10 +16,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -133,30 +133,12 @@ public class ProceedingsService {
                 .project(proceedings.getProject())
                 .createdAt(proceedings.getCreatedAt())
                 .updatedAt(proceedings.getUpdatedAt())
-                .deletedAt(LocalDateTime.now()) // 소프트 삭제
+                .deletedAt(LocalDateTime.now())
                 .build();
 
         proceedingsRepository.save(updatedProceedings);
 
-        // 자동 하드 삭제
-        autoHardDeleteProceeding(proceedingId, projectId, jwt);
-
-        return proceedingId; // 삭제 후 ID 반환
-    }
-
-    @Transactional
-    public void autoHardDeleteProceeding(String proceedingId, String projectId, Jwt jwt) {
-        Proceedings proceedings = entityFinderService.findProceedingsById(proceedingId);
-
-        // 삭제된 지 7일이 지났는지 확인
-        if (proceedings.getDeletedAt() != null) {
-            long daysSinceDeleted = Duration.between(proceedings.getDeletedAt(), LocalDateTime.now()).toDays();
-            if (daysSinceDeleted >= 7) {
-                // 하드 삭제 수행
-                log.info("Proceedings 하드 삭제 자동 수행: projectId={}, proceedingsId={}", projectId, proceedingId);
-                proceedingsRepository.delete(proceedings);
-            }
-        }
+        return proceedingId;
     }
 
     @Transactional
@@ -185,5 +167,15 @@ public class ProceedingsService {
         proceedingsRepository.save(updatedProceedings);
         return proceedings;
     }
+    @Scheduled(cron = "0 0 3 * * ?") // 매일 새벽 3시 실행
+    @Transactional
+    public void autoHardDeleteProceedings() {
+        LocalDateTime cutoffDate = LocalDateTime.now().minusDays(7);
+        List<Proceedings> expiredProceedings = proceedingsRepository.findAllByDeletedAtBefore(cutoffDate);
 
+        if (!expiredProceedings.isEmpty()) {
+            log.info("하드 삭제할 회의록 개수: {}", expiredProceedings.size());
+            proceedingsRepository.deleteAll(expiredProceedings);
+        }
+    }
 }
