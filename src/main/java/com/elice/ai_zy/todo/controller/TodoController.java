@@ -46,7 +46,7 @@ public class TodoController {
             @ApiResponse(responseCode = "404", description = "할 일을 찾을 수 없음", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
-    @GetMapping("/{projectId}/todo/{todoId}")
+    @GetMapping("/{projectId}/todos/{todoId}")
     public ResponseEntity<Todo> readTodoById(@PathVariable String projectId, @PathVariable String todoId, @AuthenticationPrincipal Jwt jwt) {
         Todo todo = todoService.readTodoById(projectId, todoId, jwt);
         return new ResponseEntity<>(todo, HttpStatus.OK);
@@ -70,7 +70,7 @@ public class TodoController {
             @ApiResponse(responseCode = "403", description = "권한 없음", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
-    @PutMapping("/{projectId}/todo/{todoId}")
+    @PutMapping("/{projectId}/todos/{todoId}")
     public ResponseEntity<Todo> updateTodo(@PathVariable String projectId, @PathVariable String todoId, @RequestBody @Valid UpdateTodoDTO updateTodoDTO, @AuthenticationPrincipal Jwt jwt) {
         Todo updatedTodo = todoService.updateTodo(todoId, updateTodoDTO, projectId, jwt);
         return new ResponseEntity<>(updatedTodo, HttpStatus.OK);
@@ -98,7 +98,7 @@ public class TodoController {
             @ApiResponse(responseCode = "404", description = "할 일 또는 프로젝트를 찾을 수 없음", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
-    @PutMapping("/{projectId}/todo/{todoId}/restore")
+    @PutMapping("/{projectId}/todos/{todoId}/restore")
     public ResponseEntity<Todo> restoreTodo(@PathVariable String todoId, @PathVariable String projectId, @AuthenticationPrincipal Jwt jwt) {
 
         Todo restoredTodo = todoService.restoreTodo(todoId, projectId, jwt);
