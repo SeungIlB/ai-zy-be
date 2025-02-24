@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -25,6 +26,7 @@ public class EntityFinderService {
     private final UserService userService;
     private final TodoRepository todoRepository;
 
+    @Transactional(readOnly = true)
     public Project findProjectById(String projectId) {
         if (projectId == null) {
             log.warn("프로젝트 ID가 null입니다.");
@@ -37,6 +39,7 @@ public class EntityFinderService {
                 });
     }
 
+    @Transactional(readOnly = true)
     public Proceedings findProceedingsById(String proceedingsId) {
         if (proceedingsId == null) {
             log.warn("회의록 ID가 null입니다.");
@@ -49,6 +52,20 @@ public class EntityFinderService {
                 });
     }
 
+    @Transactional(readOnly = true)
+    public void alreadyDeleted(Proceedings proceedings) {
+        if (proceedings == null) {
+            log.warn("회의록 객체가 null입니다.");
+            throw new CustomException(ErrorType.NULL_POINT_EXCEPTION);
+        }
+
+        if (proceedings.getDeletedAt() == null) {
+            log.warn("이미 삭제된 Proceedings: proceedingsId={}", proceedings.getProceedingsId());
+            throw new CustomException(ErrorType.ALREADY_DELETED);
+        }
+    }
+
+    @Transactional(readOnly = true)
     public User findUserByJwt(Jwt jwt) {
         if (jwt == null) {
             throw new CustomException(ErrorType.UNAUTHORIZED);
@@ -62,7 +79,7 @@ public class EntityFinderService {
     }
 
 
-
+    @Transactional(readOnly = true)
     public Todo findTodoById(String todoId) {
         if (todoId == null) {
             log.warn("할 일(Todo) ID가 null입니다.");
@@ -75,12 +92,11 @@ public class EntityFinderService {
                 });
     }
 
-
+    @Transactional(readOnly = true)
     public void checkTodoBelongsToProject(Todo todo, String projectId) {
         if (!todo.getProject().getId().equals(projectId)) {
             log.warn("Todo가 프로젝트에 속하지 않음. todoId={}, projectId={}", todo.getId(), projectId);
             throw new CustomException(ErrorType.FORBIDDEN);
         }
     }
-
 }
