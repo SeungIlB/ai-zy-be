@@ -1,15 +1,47 @@
 package com.elice.ai_zy.projects.converter;
 
+import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectResponseDto;
 import com.elice.ai_zy.projects.entity.Project;
+import com.elice.ai_zy.user.repository.UserRoleRepository;
+import com.elice.ai_zy.user.service.UserService;
+import com.elice.ai_zy.user.entity.Role;
 import org.springframework.stereotype.Component;
 
-import java.util.Optional;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class ProjectDtoConverter {
-    public ProjectResponseDto convertToBasicDto(Project project) {
+
+    private final UserRoleRepository userRoleRepository;
+    private final UserService userService;
+
+    public ProjectDtoConverter(UserRoleRepository userRoleRepository, UserService userService) {
+        this.userRoleRepository = userRoleRepository;
+        this.userService = userService;
+    }
+
+    public ProjectResponseDto convertToAllDto(Project project) {
+        ProjectResponseDto dto = convertToBasicDto(project);
+
+        String managerId = userRoleRepository.findAuth0IdByProjectIdAndRole(project.getId(), Role.MANAGER);
+        dto.setOwnerId(managerId);
+
+        Set<String> userIds = new HashSet<>(userRoleRepository.findAuth0IdByProjectId(project.getId()));
+        dto.setAttendeeIds(userIds);
+
+        Set<String> attendeeNames = userIds.stream()
+                .map(auth0Id -> userService.findUserByAuth0Id(auth0Id).getName())
+                .collect(Collectors.toSet());
+        dto.setAttendeeNames(attendeeNames);
+
+        return dto;
+    }
+
+    private ProjectResponseDto convertToBasicDto(Project project) {
         ProjectResponseDto dto = new ProjectResponseDto();
         dto.setId(project.getId());
         dto.setTitle(project.getTitle());
@@ -21,12 +53,30 @@ public class ProjectDtoConverter {
         return dto;
     }
 
-    public ProjectDetailResponseDto convertToDetailDto(Optional<Project> project) {
+    public ProjectDetailResponseDto convertToDetailDto(Project project) {
+        ProjectDetailResponseDto dto = convertToDetailBasicDto(project);
+
+        String managerId = userRoleRepository.findAuth0IdByProjectIdAndRole(project.getId(), Role.MANAGER);
+        dto.setOwnerId(managerId);
+
+        Set<String> userIds = new HashSet<>(userRoleRepository.findAuth0IdByProjectId(project.getId()));
+        dto.setAttendeeIds(userIds);
+
+        Set<String> attendeeNames = userIds.stream().map(auth0Id -> {
+            User auth0User = userService.findUserByAuth0Id(auth0Id);
+            return auth0User.getName();
+        }).collect(Collectors.toSet());
+        dto.setAttendeeNames(attendeeNames);
+
+        return dto;
+    }
+
+    public ProjectDetailResponseDto convertToDetailBasicDto(Project project) {
         ProjectDetailResponseDto dto = new ProjectDetailResponseDto();
-        dto.setId(project.get().getId());
-        dto.setTitle(project.get().getTitle());
-        dto.setCreatedAt(project.get().getCreatedAt());
-        dto.setUpdatedAt(project.get().getUpdatedAt());
+        dto.setId(project.getId());
+        dto.setTitle(project.getTitle());
+        dto.setCreatedAt(project.getCreatedAt());
+        dto.setUpdatedAt(project.getUpdatedAt());
         return dto;
     }
 }

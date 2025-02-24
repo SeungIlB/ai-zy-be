@@ -3,6 +3,7 @@ package com.elice.ai_zy.projects.controller;
 import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
 import com.elice.ai_zy.projects.dto.ProjectResponseDto;
+import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.service.ProjectService;
 import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
@@ -13,6 +14,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.UnsupportedEncodingException;
+import java.util.List;
 
 
 @RestController
@@ -35,11 +37,18 @@ public class ProjectsController {
         return projectService.updateProject(projectPostDto, projectId);
     }
 
+//    @GetMapping
+//    public ResponseEntity<Page<ProjectResponseDto>> selectAllProject(@RequestParam(defaultValue = "0") int page, @AuthenticationPrincipal Jwt jwt){
+//        Page<ProjectResponseDto> projects = projectService.selectAllProject(jwt.getSubject(), page);
+//        return ResponseEntity.ok(projects);
+//    }
+
     @GetMapping
-    public ResponseEntity<Page<ProjectResponseDto>> selectAllProject(@RequestParam(defaultValue = "0") int page, @AuthenticationPrincipal Jwt jwt){
-        Page<ProjectResponseDto> projects = projectService.selectAllProject(jwt.getSubject(), page);
+    public ResponseEntity<List<ProjectResponseDto>> selectAllProject(@AuthenticationPrincipal Jwt jwt){
+        List<ProjectResponseDto> projects = projectService.selectAllProject(jwt.getSubject());
         return ResponseEntity.ok(projects);
     }
+
 
     @GetMapping("/{projectId}")
     public ProjectDetailResponseDto detailedViewProject(@PathVariable String projectId){
