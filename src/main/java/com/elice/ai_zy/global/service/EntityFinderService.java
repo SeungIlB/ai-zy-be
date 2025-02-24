@@ -99,4 +99,11 @@ public class EntityFinderService {
             throw new CustomException(ErrorType.FORBIDDEN);
         }
     }
+
+    @Transactional(readOnly = true)
+    public void validateTodoRestoration(Todo todo) {
+        if (todo.getDeletedAt() == null) {
+            throw new CustomException(ErrorType.ALREADY_TODO_RESTORED);
+        }
+    }
 }
