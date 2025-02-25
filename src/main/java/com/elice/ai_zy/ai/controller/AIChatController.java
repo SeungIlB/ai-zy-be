@@ -29,7 +29,7 @@ public class AIChatController {
     }
 
 
-    @Operation(summary = "AI Chat 비서", description = "AI Chat 비서 API입니다. (요약 : summary, 생성 : create)")
+    @Operation(summary = "AI Chat 비서", description = "AI Chat 비서 API입니다. (action 값 \n 요약 : SUMMARY_PROCEEDINGS, 생성 : CREATE_TODO)")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "AI 비서 응답 성공", content = @Content(schema = @Schema(implementation = AIChatResponse.class))),
             @ApiResponse(responseCode = "404", description = "회의록을 찾을 수 없음", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
