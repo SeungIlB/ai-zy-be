@@ -76,20 +76,20 @@ class ProceedingsServiceTest {
         lenient().when(user.getName()).thenReturn("testUser");
         lenient().when(entityFinderService.findProjectById("1")).thenReturn(project);
 
-        lenient().when(proceedingsRepository.save(any(Proceedings.class))).thenAnswer(invocation -> {
-            Proceedings proceedings = invocation.getArgument(0);
-
-            return Proceedings.builder()
-                    .proceedingsId(UUID.randomUUID().toString())
-                    .title(proceedings.getTitle())
-                    .contents(proceedings.getContents())
-                    .tags(proceedings.getTags())
-                    .project(proceedings.getProject())
-                    .owner(proceedings.getOwner())
-                    .attendeeNames(proceedings.getAttendeeNames())
-                    .createdAt(proceedings.getCreatedAt())
-                    .build();
-        });
+        lenient().when(proceedingsRepository.save(any(Proceedings.class)))
+                .thenAnswer(invocation -> {
+                    Proceedings proceedings = invocation.getArgument(0);
+                    return Proceedings.builder()
+                            .proceedingsId(UUID.randomUUID().toString())
+                            .title(proceedings.getTitle())  // 🔹 title 설정 확인
+                            .contents(proceedings.getContents())
+                            .tags(proceedings.getTags())
+                            .project(proceedings.getProject())
+                            .owner(proceedings.getOwner())
+                            .attendeeNames(proceedings.getAttendeeNames())
+                            .createdAt(proceedings.getCreatedAt())
+                            .build();
+                });
 
         Proceedings result = proceedingsService.createProceedings(dto, "1", jwt);
 

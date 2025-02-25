@@ -88,9 +88,11 @@ public class AIModelServicImpl implements AIModelService {
     private void saveTodoFromAIResponse(AIChatRequest aiChatRequest, String response, Jwt jwt) {
         try {
             CreateTodoDTO createTodoDTO = CreateTodoDTO.builder()
-                    .state(State.valueOf(aiChatRequest.getTag()))
                     .title(response)
+                    .state(State.valueOf(aiChatRequest.getTag()))
+                    .createdAt(LocalDateTime.now())
                     .build();
+
 
             // Todo 저장 로직 실행
             todoService.createTodo(createTodoDTO, aiChatRequest.getProjectId(), jwt);

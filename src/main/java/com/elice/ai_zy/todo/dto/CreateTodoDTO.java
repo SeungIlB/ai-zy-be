@@ -1,29 +1,26 @@
 package com.elice.ai_zy.todo.dto;
 
-import com.elice.ai_zy.projects.entity.Project;
-import com.elice.ai_zy.todo.entity.Todo;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.time.LocalDateTime;
+
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class CreateTodoDTO {
-    @Schema(description = "Todo 제목", example = "2025년 2월 18일 일감")
-    private String title;
-
-    @Schema(description = "상태", example = "프로젝트")
-    private State state;
-
-    @Schema(description = "담당자", example = "김민수")
-    private String assigneeName;
-
+@SuperBuilder
+public class CreateTodoDTO extends BaseTodoDTO {
+    @NotNull(message = "생성일은 필수입니다.")
     @Schema(description = "회의록 생성일", example = "2025-02-18T14:00:00")
     private LocalDateTime createdAt;
+
+    public CreateTodoDTO(String title, State state, String assigneeName, LocalDateTime now) {
+        super(title, state, assigneeName);
+        this.createdAt = now;
+    }
 }
+
