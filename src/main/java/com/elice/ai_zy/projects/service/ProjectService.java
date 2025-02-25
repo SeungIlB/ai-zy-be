@@ -13,8 +13,7 @@ import java.io.UnsupportedEncodingException;
 public interface ProjectService {
     ResponseEntity<?> postProject(ProjectPostDto projectPostDto, Jwt jwt) throws MessagingException, UnsupportedEncodingException;
     ResponseEntity<?> updateProject(ProjectPostDto projectPostDto, String projectId);
-    //Page<ProjectResponseDto> selectAllProject(String userId, int page);
     ProjectResponseDto selectAllProject(String userId, int page);
-    ProjectDetailResponseDto detailViewProject(String projectId);
+    //ProjectDetailResponseDto detailViewProject(String projectId);
     ResponseEntity<?> deleteProject(String projectId);
 }
