@@ -1,6 +1,6 @@
 package com.elice.ai_zy.projects.dto;
 
-import com.elice.ai_zy.projects.entity.ProjectTag;
+import com.elice.ai_zy.global.tag.GlobalTag;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,7 +16,7 @@ public class ProjectSelectAllDto {
 
     private String description;
 
-    private ProjectTag tag;
+    private GlobalTag tag;
 
     private LocalDateTime createdAt;
 

@@ -1,15 +1,12 @@
 package com.elice.ai_zy.projects.entity;
 
-import com.elice.ai_zy.user.entity.UserRole;
+import com.elice.ai_zy.global.tag.GlobalTag;
 import jakarta.persistence.*;
-import java.util.ArrayList;
-import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import jakarta.persistence.Id;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Entity
 @Getter
@@ -27,7 +24,7 @@ public class Project {
     private String description;
 
     @Enumerated(EnumType.ORDINAL)
-    private ProjectTag tag;
+    private GlobalTag tag;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

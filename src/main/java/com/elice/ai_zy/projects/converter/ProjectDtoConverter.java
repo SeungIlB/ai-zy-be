@@ -53,7 +53,7 @@ public class ProjectDtoConverter {
         dto.setDeletedAt(project.getDeletedAt());
         return dto;
     }
-
+/*
     public ProjectDetailResponseDto convertToDetailDto(Project project) {
         ProjectDetailResponseDto dto = convertToDetailBasicDto(project);
 
@@ -80,4 +80,5 @@ public class ProjectDtoConverter {
         dto.setUpdatedAt(project.getUpdatedAt());
         return dto;
     }
+*/
 }
