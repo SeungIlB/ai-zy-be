@@ -40,6 +40,8 @@ public enum ErrorType {
 
     // Auth0
     AUTH0_API_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "인증 서비스 연동 중 오류가 발생했습니다."),
+    AUTH0_TOKEN_REFRESH_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "인증 토큰 갱신에 실패했습니다."),
+    AUTH0_TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED, "인증 토큰이 만료되었습니다."),
 
     // Todo error
     TODO_NOT_FOUND(HttpStatus.NOT_FOUND, "Todo 목록을 찾을 수 없습니다."),

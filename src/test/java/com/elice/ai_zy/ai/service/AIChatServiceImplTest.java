@@ -9,7 +9,6 @@ import com.elice.ai_zy.ai.service.impl.AIChatServiceImpl;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.service.ProceedingsService;
 import com.elice.ai_zy.projects.entity.Project;
-import com.elice.ai_zy.projects.entity.ProjectTag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,8 +28,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-import static com.elice.ai_zy.proceedings.dto.ProceedingsTags.일반;
-import static com.elice.ai_zy.projects.entity.ProjectTag.개발;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
