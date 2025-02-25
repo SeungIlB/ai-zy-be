@@ -1,26 +1,20 @@
 package com.elice.ai_zy.ai.service;
 
 import com.elice.ai_zy.ai.dto.AIChatRequest;
-import com.elice.ai_zy.ai.service.impl.AIModelServicImpl;
-import com.elice.ai_zy.proceedings.entity.Proceedings;
+import com.elice.ai_zy.ai.service.impl.AIModelServiceImpl;
 import com.elice.ai_zy.proceedings.service.ProceedingsService;
 import com.elice.ai_zy.todo.service.TodoService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class AIModelServiceTest {
@@ -41,7 +35,7 @@ public class AIModelServiceTest {
     private Jwt jwt;
 
     @InjectMocks
-    AIModelServicImpl aiModelServiceImpl;
+    AIModelServiceImpl aiModelServiceImpl;
 
     @Test
     void testGenerateSummaryFromProceedings() {

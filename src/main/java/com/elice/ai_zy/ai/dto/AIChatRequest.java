@@ -13,7 +13,7 @@ import java.util.List;
 @Data
 public class AIChatRequest {
 
-    @Schema(description = "summary 또는 create")
+    @Schema(description = "SUMMARY_PROCEEDINGS, CREATE_TODO")
     @NotNull
     private String action;
 
@@ -31,6 +31,9 @@ public class AIChatRequest {
 
     @Builder
     public AIChatRequest(String action, String projectId, String tag, String rawCommand) {
+        if (action == null || projectId == null || tag == null || rawCommand == null) {
+            throw new IllegalArgumentException("필수 값이 누락되었습니다.");
+        }
         this.action = action;
         this.projectId = projectId;
         this.tag = tag;

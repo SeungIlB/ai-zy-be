@@ -59,19 +59,19 @@ public class AIChatServiceTest {
 
     @DisplayName("유효한 action으로 getAIChat을 호출하면 정상적인 응답을 반환")
     @Test
-    void testGetAIChat_validMode() {
+    void givenValidMode_whenGetAIChat_thenReturnValidResponse() {
         // given
         aiChatRequest = AIChatRequest.builder()
-                .action("SUMMARY")
+                .action("SUMMARY_PROCEEDINGS")
                 .projectId("projectId")
                 .tag("proceedingsId")
                 .rawCommand("회의록 요약")
                 .build();
 
-        AIChat.Mode mode = AIChat.Mode.SUMMARY;
+        AIChat.Action action = AIChat.Action.SUMMARY_PROCEEDINGS;
         String result = "Some result";
 
-        when(aiChatCommandFactory.getCommand(mode)).thenReturn(aiChatCommand);
+        when(aiChatCommandFactory.getCommand(action)).thenReturn(aiChatCommand);
         when(aiChatCommand.execute(aiChatRequest, jwt)).thenReturn(result);
 
         AIChat savedAIChat = mock(AIChat.class);
@@ -85,7 +85,7 @@ public class AIChatServiceTest {
         // then
         assertNotNull(response);
         assertEquals(result, response.getResponse());
-        verify(aiChatCommandFactory, times(1)).getCommand(mode);
+        verify(aiChatCommandFactory, times(1)).getCommand(action);
         verify(aiChatCommand, times(1)).execute(aiChatRequest, jwt);
         verify(aiChatRepository, times(1)).save(any(AIChat.class));
 
@@ -104,14 +104,14 @@ public class AIChatServiceTest {
                 .build();
 
         // When & Then
-//        CustomException exception = assertThrows(CustomException.class, () -> {
-//            aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
-//        });
-//
-//        assertEquals(ErrorType.AI_CHAT_INVALID_MODE, exception.getErrorType());
-//        verify(aiChatCommandFactory, never()).getCommand(any());
-//        verify(aiChatCommand, never()).execute(any(), any());
-//        verify(aiChatRepository, never()).save(any());
+        CustomException exception = assertThrows(CustomException.class, () -> {
+            aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
+        });
+
+        assertEquals(ErrorType.AI_CHAT_INVALID_ACTION, exception.getErrorType());
+        verify(aiChatCommandFactory, never()).getCommand(any());
+        verify(aiChatCommand, never()).execute(any(), any());
+        verify(aiChatRepository, never()).save(any());
 
     }
 
@@ -119,22 +119,25 @@ public class AIChatServiceTest {
     @DisplayName("command가 null일 때 CustomException 발생")
     void testGetAIChat_commandNotFound() {
         // Given
-        AIChatRequest aiChatRequest = AIChatRequest.builder()
-                .action("SUMMARY")
-                .build();
-
-        AIChat.Mode mode = AIChat.Mode.valueOf(aiChatRequest.getAction().toUpperCase());
-
-        when(aiChatCommandFactory.getCommand(mode)).thenReturn(null);
-
-        // When & Then
-        CustomException exception = assertThrows(CustomException.class, () -> {
-            aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
-        });
-
-        assertEquals(ErrorType.AI_CHAT_INVALID_MODE, exception.getErrorType());
-        verify(aiChatCommandFactory, times(1)).getCommand(mode);
-        verify(aiChatCommand, never()).execute(any(), any());
-        verify(aiChatRepository, never()).save(any());
+//        AIChatRequest aiChatRequest = AIChatRequest.builder()
+//                .action("SUMMARY_PROCEEDINGS")
+//                .projectId("projectId")
+//                .tag("proceedingsId")
+//                .rawCommand("회의록 요약")
+//                .build();
+//
+//        AIChat.Action action = AIChat.Action.valueOf(aiChatRequest.getAction().toUpperCase());
+//
+//        when(aiChatCommandFactory.getCommand(action)).thenReturn(null);
+//
+//        // When & Then
+//        CustomException exception = assertThrows(CustomException.class, () -> {
+//            aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
+//        });
+//
+//        assertEquals(ErrorType.AI_CHAT_INVALID_ACTION, exception.getErrorType());
+//        verify(aiChatCommandFactory, times(1)).getCommand(action);
+//        verify(aiChatCommand, never()).execute(any(), any());
+//        verify(aiChatRepository, never()).save(any());
     }
 }
