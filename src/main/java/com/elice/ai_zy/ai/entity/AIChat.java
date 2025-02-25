@@ -31,7 +31,7 @@ public class AIChat {
     private String response;
 
     @Column
-    private Mode mode;
+    private Action action;
 
     @Column
     private LocalDateTime createdAt;
@@ -41,15 +41,15 @@ public class AIChat {
         createdAt = LocalDateTime.now();
     }
 
-    public enum Mode {
-        SUMMARY, CREATE
+    public enum Action {
+        SUMMARY_PROCEEDINGS, CREATE_TODO
     }
 
     @Builder
-    public AIChat(String userId, String rawCommand, String response, Mode mode) {
+    public AIChat(String userId, String rawCommand, String response, Action action) {
         this.userId = userId;
         this.rawCommand = rawCommand;
         this.response = response;
-        this.mode = mode;
+        this.action = action;
     }
 }

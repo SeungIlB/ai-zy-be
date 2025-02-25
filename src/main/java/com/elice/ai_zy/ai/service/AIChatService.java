@@ -9,5 +9,5 @@ import org.springframework.security.oauth2.jwt.Jwt;
 public interface AIChatService {
 
     AIChatResponse getAIChat(AIChatRequest aiChatRequest, Jwt jwt);
-    AIChat saveAIChat(AIChatRequest aiChatRequest, AIChat.Mode mode, String result);
+    AIChat saveAIChat(AIChatRequest aiChatRequest, AIChat.Action action, String result);
 }

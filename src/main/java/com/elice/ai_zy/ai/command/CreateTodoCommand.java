@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
-@Component
+@AICommand(AIChat.Action.CREATE_TODO)
 public class CreateTodoCommand implements AIChatCommand {
 
     private final AIModelService aiModelService;
