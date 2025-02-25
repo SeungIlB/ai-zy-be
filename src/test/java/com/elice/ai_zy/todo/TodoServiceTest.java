@@ -7,6 +7,7 @@ import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.repository.ProjectRepository;
 import com.elice.ai_zy.todo.dto.CreateTodoDTO;
+import com.elice.ai_zy.todo.dto.TodoResponseDTO;
 import com.elice.ai_zy.todo.dto.UpdateTodoDTO;
 import com.elice.ai_zy.todo.entity.Todo;
 import com.elice.ai_zy.todo.repository.TodoRepository;
@@ -27,6 +28,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.Optional;
 
+import static com.elice.ai_zy.proceedings.dto.ProceedingsTags.일반;
 import static com.elice.ai_zy.todo.dto.State.개인;
 import static com.elice.ai_zy.todo.dto.State.업무;
 import static org.junit.jupiter.api.Assertions.*;
@@ -73,6 +75,8 @@ class TodoServiceTest {
                 .build();
     }
 
+    // create
+
     @Test
     void createTodo_Success() {
         CreateTodoDTO dto = new CreateTodoDTO("New Todo", 업무, "백승일", LocalDateTime.now());
@@ -102,6 +106,58 @@ class TodoServiceTest {
     }
 
     @Test
+    void createTodo_UserNotFound_ShouldThrowException() {
+        CreateTodoDTO dto = new CreateTodoDTO("New Todo", 업무, "백승일", LocalDateTime.now());
+
+        when(entityFinderService.findUserByJwt(jwt)).thenThrow(new CustomException(ErrorType.USER_NOT_FOUND));
+
+        CustomException exception = assertThrows(CustomException.class, () ->
+                todoService.createTodo(dto, "project123", jwt));
+
+        assertEquals(ErrorType.USER_NOT_FOUND, exception.getErrorType());
+    }
+
+    @Test
+    void createTodo_ProjectNotFound_ShouldThrowException() {
+        CreateTodoDTO dto = new CreateTodoDTO("New Todo", 업무, "백승일", LocalDateTime.now());
+
+        when(entityFinderService.findUserByJwt(jwt)).thenReturn(mock(User.class)); // 정상적인 사용자 반환
+        when(entityFinderService.findProjectById("invalid_project")).thenThrow(new CustomException(ErrorType.PROJECT_NOT_FOUND));
+
+        CustomException exception = assertThrows(CustomException.class, () ->
+                todoService.createTodo(dto, "invalid_project", jwt));
+
+        assertEquals(ErrorType.PROJECT_NOT_FOUND, exception.getErrorType());
+    }
+
+    @Test
+    void createTodo_InvalidData_ShouldThrowException() {
+        CreateTodoDTO invalidDto = new CreateTodoDTO("", null, "", null); // 유효하지 않은 데이터
+
+        when(entityFinderService.findUserByJwt(jwt)).thenReturn(user);
+        when(entityFinderService.findProjectById("project123")).thenReturn(project);
+
+        // Add mock behavior for todoRepository.save() to return a valid Todo object
+        Todo mockTodo = Todo.builder()
+                .title("Test Todo")
+                .state(업무)
+                .assigneeName("testUser")
+                .project(project)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        when(todoRepository.save(any(Todo.class))).thenReturn(mockTodo);
+
+        CustomException exception = assertThrows(CustomException.class, () ->
+                todoService.createTodo(invalidDto, "project123", jwt));
+
+        assertEquals(ErrorType.INVALID_TODO_DTO, exception.getErrorType());
+    }
+
+
+    // read
+
+    @Test
     void readTodoById_Success() {
         when(entityFinderService.findUserByJwt(jwt)).thenReturn(user);
         when(entityFinderService.findProjectById("project123")).thenReturn(project);
@@ -128,10 +184,42 @@ class TodoServiceTest {
         lenient().when(projectRepository.findById("project123")).thenReturn(Optional.of(project));
         lenient().when(todoRepository.findByProjectId(eq("project123"), any(PageRequest.class))).thenReturn(todoPage);
 
-        Page<Todo> result = todoService.readAllTodos("project123", 0, jwt);
+        TodoResponseDTO result = todoService.readAllTodos("project123", 0, jwt);
 
-        assertEquals(1, result.getTotalElements());
+        assertEquals(1, result.getContent().size());
     }
+
+    @Test
+    void readTodoById_TodoNotFound_ShouldThrowException() {
+        when(entityFinderService.findUserByJwt(jwt)).thenReturn(user);
+        when(entityFinderService.findProjectById("project123")).thenReturn(project);
+        when(entityFinderService.findTodoById("invalid_todo"))
+                .thenThrow(new CustomException(ErrorType.TODO_NOT_FOUND));
+
+        CustomException exception = assertThrows(CustomException.class, () ->
+                todoService.readTodoById("project123", "invalid_todo", jwt));
+
+        assertEquals(ErrorType.TODO_NOT_FOUND, exception.getErrorType());
+    }
+
+    @Test
+    void readAllTodos_NoData_ShouldReturnEmptyPage() {
+        PageRequest pageRequest = PageRequest.of(0, 7);
+        Page<Todo> emptyPage = new PageImpl<>(Collections.emptyList());
+
+        when(entityFinderService.findUserByJwt(jwt)).thenReturn(user);
+        when(entityFinderService.findProjectById("project123")).thenReturn(project);
+        when(todoRepository.findByProjectId(eq("project123"), any(PageRequest.class)))
+                .thenReturn(emptyPage);
+
+        TodoResponseDTO result = todoService.readAllTodos("project123", 0, jwt);
+
+        assertNotNull(result);
+        assertEquals(0, result.getContent().size(), "총 Todo 개수는 0이어야 합니다.");
+    }
+
+
+    // update
 
     @Test
     void updateTodo_Success() {
@@ -145,7 +233,12 @@ class TodoServiceTest {
 
         lenient().when(jwt.getSubject()).thenReturn("auth0|123");
 
-        UpdateTodoDTO dto = new UpdateTodoDTO("Updated Test Todo", 개인, "updatedUser", LocalDateTime.now());
+        UpdateTodoDTO dto = new UpdateTodoDTO(
+                "Updated Test Todo", // title
+                개인,                 // state
+                "updatedUser",        // assigneeName
+                LocalDateTime.now()   // updatedAt
+        );
 
         when(todoRepository.save(any(Todo.class))).thenAnswer(invocation -> {
             Todo updatedTodo = invocation.getArgument(0);
@@ -168,50 +261,6 @@ class TodoServiceTest {
         assertEquals(개인, updatedTodo.getState(), "State should be updated");
         assertNotNull(updatedTodo.getUpdatedAt(), "UpdatedAt should be set");
     }
-
-
-    @Test
-    void deleteTodo_Success() {
-        User mockUser = mock(User.class);
-        when(entityFinderService.findUserByJwt(jwt)).thenReturn(mockUser);
-        when(entityFinderService.findProjectById("project123")).thenReturn(project);
-        when(entityFinderService.findTodoById("todo123")).thenReturn(todo); // Todo 찾기
-
-        doNothing().when(todoRepository).delete(todo);
-
-        String deletedTodoId = todoService.deleteTodo("todo123", "project123", jwt);
-
-        assertEquals("todo123", deletedTodoId, "삭제된 Todo ID가 일치해야 합니다.");
-        verify(todoRepository, times(1)).delete(todo); // todoRepository.delete()가 한 번 호출되었는지 확인
-    }
-
-
-    @Test
-    void createTodo_UserNotFound_ShouldThrowException() {
-        CreateTodoDTO dto = new CreateTodoDTO("New Todo", 업무, "백승일", LocalDateTime.now());
-
-        when(entityFinderService.findUserByJwt(jwt)).thenThrow(new CustomException(ErrorType.USER_NOT_FOUND));
-
-        CustomException exception = assertThrows(CustomException.class, () ->
-                todoService.createTodo(dto, "project123", jwt));
-
-        assertEquals(ErrorType.USER_NOT_FOUND, exception.getErrorType());
-    }
-
-
-    @Test
-    void createTodo_ProjectNotFound_ShouldThrowException() {
-        CreateTodoDTO dto = new CreateTodoDTO("New Todo", 업무, "백승일", LocalDateTime.now());
-
-        when(entityFinderService.findUserByJwt(jwt)).thenReturn(mock(User.class)); // 정상적인 사용자 반환
-        when(entityFinderService.findProjectById("invalid_project")).thenThrow(new CustomException(ErrorType.PROJECT_NOT_FOUND));
-
-        CustomException exception = assertThrows(CustomException.class, () ->
-                todoService.createTodo(dto, "invalid_project", jwt));
-
-        assertEquals(ErrorType.PROJECT_NOT_FOUND, exception.getErrorType());
-    }
-
 
     @Test
     void updateTodo_UserNotFound_ShouldThrowException() {
@@ -237,6 +286,48 @@ class TodoServiceTest {
                 todoService.updateTodo("todo123", dto, "invalid_project", jwt));
 
         assertEquals(ErrorType.PROJECT_NOT_FOUND, exception.getErrorType());
+    }
+
+    @Test
+    void updateTodo_NullDto_ShouldThrowException() {
+        when(entityFinderService.findUserByJwt(jwt)).thenReturn(user);
+        when(entityFinderService.findProjectById("project123")).thenReturn(project);
+        when(entityFinderService.findTodoById("todo123")).thenReturn(todo);
+
+        CustomException exception = assertThrows(CustomException.class, () ->
+                todoService.updateTodo("todo123", null, "project123", jwt));
+
+        assertEquals(ErrorType.INVALID_INPUT, exception.getErrorType());
+    }
+
+
+    // delete
+    @Test
+    void deleteTodo_Success() {
+        User mockUser = mock(User.class);
+        when(entityFinderService.findUserByJwt(jwt)).thenReturn(mockUser);
+        when(entityFinderService.findProjectById("project123")).thenReturn(project);
+        when(entityFinderService.findTodoById("todo123")).thenReturn(todo); // Todo 찾기
+
+        doNothing().when(todoRepository).delete(todo);
+
+        String deletedTodoId = todoService.deleteTodo("todo123", "project123", jwt);
+
+        assertEquals("todo123", deletedTodoId, "삭제된 Todo ID가 일치해야 합니다.");
+        verify(todoRepository, times(1)).delete(todo); // todoRepository.delete()가 한 번 호출되었는지 확인
+    }
+
+    @Test
+    void deleteTodo_TodoNotFound_ShouldThrowException() {
+        when(entityFinderService.findUserByJwt(jwt)).thenReturn(user);
+        when(entityFinderService.findProjectById("project123")).thenReturn(project);
+        when(entityFinderService.findTodoById("invalid_todo"))
+                .thenThrow(new CustomException(ErrorType.TODO_NOT_FOUND));
+
+        CustomException exception = assertThrows(CustomException.class, () ->
+                todoService.deleteTodo("invalid_todo", "project123", jwt));
+
+        assertEquals(ErrorType.TODO_NOT_FOUND, exception.getErrorType());
     }
 
 }
