@@ -19,6 +19,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -91,13 +93,17 @@ public class EntityFinderService {
             throw new CustomException(ErrorType.NULL_POINT_EXCEPTION);
         }
     }
-
+    private void validateAttendeesNotEmpty(List<String> attendees) {
+        if (attendees != null && attendees.isEmpty()) {
+            throw new CustomException(ErrorType.INVALID_PROCEEDINGS_ATTENDEES);
+        }
+    }
     public void validateProceedingsDto(BaseProceedingsDTO proceedingsDTO) {
         validateFieldNotNullOrEmpty(proceedingsDTO.getTitle(), "회의록 제목");
         validateFieldNotNullOrEmpty(proceedingsDTO.getContents(), "회의록 내용");
         validateFieldNotNull(proceedingsDTO.getTags(), "회의록 태그");
         validateFieldNotNull(proceedingsDTO.getAttendees(), "회의 참여자");
-
+        validateAttendeesNotEmpty(proceedingsDTO.getAttendees());
         validateDto(proceedingsDTO, ErrorType.INVALID_PROCEEDINGS_DTO);
     }
 
