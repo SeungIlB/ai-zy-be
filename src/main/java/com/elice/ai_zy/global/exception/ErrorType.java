@@ -30,6 +30,7 @@ public enum ErrorType {
     ALREADY_PROCEEDINGS_RESTORED(HttpStatus.CONFLICT, "이미 복구된 회의록입니다."),
     NOT_ELIGIBLE_FOR_HARD_DELETE(HttpStatus.BAD_REQUEST, "회의록은 7일 이상 삭제되지 않아 하드 삭제할 수 없습니다."),
     INVALID_PROCEEDINGS_DTO(HttpStatus.BAD_REQUEST, "유효하지 않은 회의록 DTO 입니다. "),
+    INVALID_PROCEEDINGS_ATTENDEES(HttpStatus.BAD_REQUEST,"참여자가 없으면 안됩니다."),
 
     //AI Chat
     AI_CHAT_ERROR(HttpStatus.INTERNAL_SERVER_ERROR,"AI 모델 호출 중 오류가 발생했습니다."),
