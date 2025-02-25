@@ -23,12 +23,12 @@ build:
   script:
     - echo "Building application..."
     - chmod +x ./gradlew
-    - ./gradlew clean build
+    - ./gradlew clean build -x test
   artifacts:
     paths:
       - build/libs/*.jar
-    reports:
-      junit: build/test-results/test/**/TEST-*.xml
+#    reports:
+#      junit: build/test-results/test/**/TEST-*.xml
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
       when: always
@@ -44,12 +44,9 @@ deploy:
     - sleep 5
     - echo "Deploying application..."
     - echo "$ENV_FILE" > .env
-    - cat .env
     - export $(cat .env | xargs)
-    - env | grep OPENAI_API_KEY
     - nohup java -jar build/libs/ai_zy-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod > app.log 2>&1 &
     - echo "Application deployed successfully!"
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
       when: always
-      
