@@ -43,8 +43,9 @@ deploy:
     - pkill -f 'ai_zy-0.0.1-SNAPSHOT.jar' || true
     - sleep 5
     - echo "Deploying application..."
-    - echo "$ENV_FILE" | base64 -d > .env
+    - echo "$ENV_FILE" > .env
     - export $(cat .env | xargs)
+    - export OPENAI_API_KEY=${OPENAI_API_KEY}
     - nohup java -jar build/libs/ai_zy-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod > app.log 2>&1 &
     - echo "Application deployed successfully!"
   rules:
