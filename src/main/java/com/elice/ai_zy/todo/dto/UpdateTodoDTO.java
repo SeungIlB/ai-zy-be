@@ -1,7 +1,9 @@
 package com.elice.ai_zy.todo.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
 
@@ -9,17 +11,14 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class UpdateTodoDTO {
-    @Schema(description = "Todo 제목", example = "2025년 2월 18일 일감")
-    private String title;
-
-    @Schema(description = "상태", example = "프로젝트")
-    private State state;
-
-    @Schema(description = "담당자", example = "김민수")
-    private String assigneeName;
-
-    @Schema(description = "회의록 생성일", example = "2025-02-18T14:00:00")
+@SuperBuilder
+public class UpdateTodoDTO extends BaseTodoDTO {
+    @NotNull(message = "수정일은 필수입니다.")
+    @Schema(description = "수정일", example = "2025-02-18T14:00:00")
     private LocalDateTime updatedAt;
+
+    public UpdateTodoDTO(String title, State state, String assigneeName, LocalDateTime updatedAt) {
+        super(title, state, assigneeName);
+        this.updatedAt = updatedAt;
+    }
 }

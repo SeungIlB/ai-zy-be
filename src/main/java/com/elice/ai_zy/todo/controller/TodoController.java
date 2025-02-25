@@ -2,6 +2,7 @@ package com.elice.ai_zy.todo.controller;
 
 import com.elice.ai_zy.global.dto.ErrorResponseDTO;
 import com.elice.ai_zy.todo.dto.CreateTodoDTO;
+import com.elice.ai_zy.todo.dto.TodoResponseDTO;
 import com.elice.ai_zy.todo.dto.UpdateTodoDTO;
 import com.elice.ai_zy.todo.entity.Todo;
 import com.elice.ai_zy.todo.service.TodoService;
@@ -12,7 +13,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -46,7 +46,7 @@ public class TodoController {
             @ApiResponse(responseCode = "404", description = "할 일을 찾을 수 없음", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
-    @GetMapping("/{projectId}/todo/{todoId}")
+    @GetMapping("/{projectId}/todos/{todoId}")
     public ResponseEntity<Todo> readTodoById(@PathVariable String projectId, @PathVariable String todoId, @AuthenticationPrincipal Jwt jwt) {
         Todo todo = todoService.readTodoById(projectId, todoId, jwt);
         return new ResponseEntity<>(todo, HttpStatus.OK);
@@ -58,8 +58,8 @@ public class TodoController {
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     @GetMapping("/{projectId}/todos")
-    public ResponseEntity<Page<Todo>> readAllTodos(@PathVariable String projectId, @RequestParam int page, @AuthenticationPrincipal Jwt jwt) {
-        Page<Todo> todos = todoService.readAllTodos(projectId, page, jwt);
+    public ResponseEntity<TodoResponseDTO> readAllTodos(@PathVariable String projectId, @RequestParam int page, @AuthenticationPrincipal Jwt jwt) {
+        TodoResponseDTO todos = todoService.readAllTodos(projectId, page, jwt);
         return new ResponseEntity<>(todos, HttpStatus.OK);
     }
 
@@ -70,7 +70,7 @@ public class TodoController {
             @ApiResponse(responseCode = "403", description = "권한 없음", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
-    @PutMapping("/{projectId}/todo/{todoId}")
+    @PutMapping("/{projectId}/todos/{todoId}")
     public ResponseEntity<Todo> updateTodo(@PathVariable String projectId, @PathVariable String todoId, @RequestBody @Valid UpdateTodoDTO updateTodoDTO, @AuthenticationPrincipal Jwt jwt) {
         Todo updatedTodo = todoService.updateTodo(todoId, updateTodoDTO, projectId, jwt);
         return new ResponseEntity<>(updatedTodo, HttpStatus.OK);
@@ -83,9 +83,26 @@ public class TodoController {
             @ApiResponse(responseCode = "404", description = "할 일을 찾을 수 없음", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
-    @DeleteMapping("/{projectId}/todo/{todoId}")
+    @DeleteMapping("/{projectId}/todos/{todoId}")
     public ResponseEntity<String> deleteTodo(@PathVariable String projectId, @PathVariable String todoId, @AuthenticationPrincipal Jwt jwt) {
         String deletedTodoId = todoService.deleteTodo(todoId, projectId, jwt);
         return new ResponseEntity<>(deletedTodoId, HttpStatus.NO_CONTENT);
     }
+
+
+    @Operation(summary = "Todo 복구", description = "삭제된 Todo를 복구합니다.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "할 일 복구 성공", content = @Content(schema = @Schema(implementation = Todo.class))),
+            @ApiResponse(responseCode = "400", description = "이미 복구된 할 일", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "401", description = "권한 없음", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "할 일 또는 프로젝트를 찾을 수 없음", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+    })
+    @PutMapping("/{projectId}/todos/{todoId}/restore")
+    public ResponseEntity<Todo> restoreTodo(@PathVariable String todoId, @PathVariable String projectId, @AuthenticationPrincipal Jwt jwt) {
+
+        Todo restoredTodo = todoService.restoreTodo(todoId, projectId, jwt);
+        return ResponseEntity.ok(restoredTodo);
+    }
+
 }

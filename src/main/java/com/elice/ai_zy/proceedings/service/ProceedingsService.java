@@ -5,6 +5,7 @@ import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.service.EntityFinderService;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.proceedings.dto.CreateProceedingsDTO;
+import com.elice.ai_zy.proceedings.dto.ProceedingsResponseDTO;
 import com.elice.ai_zy.proceedings.dto.UpdateProceedingsDTO;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.repository.ProceedingsRepository;
@@ -16,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +37,7 @@ public class ProceedingsService {
     public Proceedings createProceedings(CreateProceedingsDTO dto, String projectId, Jwt jwt) {
         User owner = entityFinderService.findUserByJwt(jwt);
         Project project = entityFinderService.findProjectById(projectId);
+        entityFinderService.validateProceedingsDto(dto);
 
         log.info("Proceedings 생성 요청: projectId={}, username={}", projectId, owner.getName());
 
@@ -69,14 +72,18 @@ public class ProceedingsService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Proceedings> readAllProceedings(String projectId, int page, Jwt jwt) {
+    public ProceedingsResponseDTO readAllProceedings(String projectId, int page, Jwt jwt) {
         User owner = entityFinderService.findUserByJwt(jwt);
         log.info("전체 Proceedings 조회 요청: projectId={}, page={}, username={}", projectId, page, owner);
         entityFinderService.findProjectById(projectId);
         PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.ASC, "createdAt"));
         Page<Proceedings> proceedingsPage = proceedingsRepository.findByProjectId(projectId, pageRequest);
         log.info("조회된 Proceedings 개수: {}", proceedingsPage.getNumberOfElements());
-        return proceedingsPage;
+
+        ProceedingsResponseDTO responseDTO = new ProceedingsResponseDTO();
+        responseDTO.setContent(proceedingsPage.getContent());
+
+        return responseDTO;
     }
 
     @Transactional
@@ -112,14 +119,67 @@ public class ProceedingsService {
     }
 
     @Transactional
-    public String deleteProceeding(String proceedingId, String projectId,Jwt jwt) {
+    public String deleteProceeding(String proceedingId, String projectId, Jwt jwt) {
         User owner = entityFinderService.findUserByJwt(jwt);
         Project project = entityFinderService.findProjectById(projectId);
         Proceedings proceedings = entityFinderService.findProceedingsById(proceedingId);
-        log.info("Proceedings 삭제: projectId={}, proceedingsId={}, username={}", project, proceedingId, owner);
 
-        proceedingsRepository.delete(proceedings);
+        entityFinderService.alreadyDeleted(proceedings);
+
+        log.info("Proceedings 삭제: projectId={}, proceedingsId={}, username={}", projectId, proceedingId, owner);
+
+        Proceedings updatedProceedings = Proceedings.builder()
+                .proceedingsId(proceedings.getProceedingsId())
+                .title(proceedings.getTitle())
+                .contents(proceedings.getContents())
+                .tags(proceedings.getTags())
+                .attendeeNames(proceedings.getAttendeeNames())
+                .owner(proceedings.getOwner())
+                .project(proceedings.getProject())
+                .createdAt(proceedings.getCreatedAt())
+                .updatedAt(proceedings.getUpdatedAt())
+                .deletedAt(LocalDateTime.now())
+                .build();
+
+        proceedingsRepository.save(updatedProceedings);
+
         return proceedingId;
     }
 
+    @Transactional
+    public Proceedings restoreProceedings(String proceedingId, String projectId, Jwt jwt) {
+        User owner = entityFinderService.findUserByJwt(jwt);
+        Project project = entityFinderService.findProjectById(projectId);
+        Proceedings proceedings = entityFinderService.findProceedingsById(proceedingId);
+        entityFinderService.alreadyDeleted(proceedings);
+
+        log.info("Proceedings 복구: projectId={}, proceedingsId={}, username={}", projectId, proceedingId, owner);
+
+        Proceedings updatedProceedings = Proceedings.builder()
+                .proceedingsId(proceedings.getProceedingsId())
+                .title(proceedings.getTitle())
+                .contents(proceedings.getContents())
+                .tags(proceedings.getTags())
+                .attendeeNames(proceedings.getAttendeeNames())
+                .owner(proceedings.getOwner())
+                .project(proceedings.getProject())
+                .createdAt(proceedings.getCreatedAt())
+                .updatedAt(proceedings.getUpdatedAt())
+                .deletedAt(null)
+                .build();
+
+        proceedingsRepository.save(updatedProceedings);
+        return proceedings;
+    }
+    @Scheduled(cron = "0 0 3 * * ?") // 매일 새벽 3시 실행
+    @Transactional
+    public void autoHardDeleteProceedings() {
+        LocalDateTime cutoffDate = LocalDateTime.now().minusDays(7);
+        List<Proceedings> expiredProceedings = proceedingsRepository.findAllByDeletedAtBefore(cutoffDate);
+
+        if (!expiredProceedings.isEmpty()) {
+            log.info("하드 삭제할 회의록 개수: {}", expiredProceedings.size());
+            proceedingsRepository.deleteAll(expiredProceedings);
+        }
+    }
 }

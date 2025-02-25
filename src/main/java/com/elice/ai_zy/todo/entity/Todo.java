@@ -4,6 +4,7 @@ import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.todo.dto.State;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -26,6 +27,7 @@ public class Todo {
     private String title;
 
     @Column(nullable = false)
+    @NotNull(message = "State 값은 필수입니다.")
     private State state;
 
     @ManyToOne(fetch = FetchType.LAZY)
