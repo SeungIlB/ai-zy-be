@@ -88,7 +88,7 @@ public class InviteServiceImpl implements InviteService {
     public MimeMessage createEmailForm(String email, String token) throws MessagingException, UnsupportedEncodingException {
         String setFrom = "testproject0218@gmail.com";
         String title = "귀하를 프로젝트에 초대합니다"; 
-        String inviteLink = "http://localhost:8080/api/invite/" + token; 
+        String inviteLink = "http://34.22.99.12:8080/api/invite/" + token;
 
         MimeMessage message = emailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "utf-8");

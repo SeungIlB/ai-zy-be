@@ -49,11 +49,10 @@ public class ProjectsController {
         return ResponseEntity.ok(projects);
     }
 
-
-    @GetMapping("/{projectId}")
-    public ProjectDetailResponseDto detailedViewProject(@PathVariable String projectId){
-        return projectService.detailViewProject(projectId);
-    }
+//    @GetMapping("/{projectId}")
+//    public ResponseEntity<ProjectDetailResponseDto> detailedViewProject(@PathVariable String projectId){
+//        return ResponseEntity.ok(projectService.detailViewProject(projectId));
+//    }
 
     @DeleteMapping("/{projectId}")
     public ResponseEntity<?>  deleteProject(@PathVariable String projectId){
