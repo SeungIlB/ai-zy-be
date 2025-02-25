@@ -57,13 +57,8 @@ public class InviteServiceImpl implements InviteService {
 
     @Override
     public ResponseEntity<?> sendEmail(String email, String projectId) throws MessagingException, UnsupportedEncodingException {
-        email = email.trim(); // 앞뒤 공백 제거
-        email = email.replaceAll("\\s+", ""); // 모든 공백 제거
-
-        System.out.println("------------------------------------------------------------");
-        System.out.println(email);
-        System.out.println("------------------------------------------------------------");
-
+        email = email.trim();
+        email = email.replaceAll("\\s+", "");
 
         String token = provideToken(email, projectId);
         MimeMessage emailForm = createEmailForm(email, token);
@@ -94,7 +89,7 @@ public class InviteServiceImpl implements InviteService {
     public MimeMessage createEmailForm(String email, String token) throws MessagingException, UnsupportedEncodingException {
         String setFrom = "testproject0218@gmail.com";
         String title = "귀하를 프로젝트에 초대합니다"; 
-        String inviteLink = "http://localhost:8080/api/invitations/" + token;
+        String inviteLink = "http://34.22.99.12:8080/api/invitations/" + token;
 
         MimeMessage message = emailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "utf-8");
