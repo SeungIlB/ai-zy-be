@@ -1,8 +1,12 @@
 package com.elice.ai_zy.global.config;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.concurrent.TimeUnit;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCache;
@@ -14,15 +18,40 @@ import org.springframework.context.annotation.Configuration;
 @EnableCaching
 public class CacheConfig {
 
+    @Value("${cache.auth0Users.expireAfterWrite}")
+    private Duration auth0UsersExpire;
+
+    @Value("${cache.auth0Users.maximumSize}")
+    private long auth0UsersMaxSize;
+
+    @Value("${cache.auth0ManagementToken.expireAfterWrite}")
+    private Duration tokenExpire;
+
+    @Value("${cache.auth0ManagementToken.maximumSize}")
+    private long tokenMaxSize;
+
+
     @Bean
     public CacheManager cacheManager() {
         SimpleCacheManager cacheManager = new SimpleCacheManager();
-        CaffeineCache caffeineCache = new CaffeineCache("auth0Users",
+
+        List<Cache> caches = new ArrayList<>();
+
+        // Auth0 Users 캐시
+        caches.add(new CaffeineCache("auth0Users",
             Caffeine.newBuilder()
-                .expireAfterWrite(1, TimeUnit.HOURS)
-                .maximumSize(1000)
-                .build());
-        cacheManager.setCaches(Collections.singletonList(caffeineCache));
+                .expireAfterWrite(auth0UsersExpire)
+                .maximumSize(auth0UsersMaxSize)
+                .build()));
+
+        // Management Token 캐시
+        caches.add(new CaffeineCache("auth0ManagementToken",
+            Caffeine.newBuilder()
+                .expireAfterWrite(tokenExpire)
+                .maximumSize(tokenMaxSize)
+                .build()));
+
+        cacheManager.setCaches(caches);
         return cacheManager;
     }
 }
