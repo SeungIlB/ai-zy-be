@@ -5,6 +5,7 @@ import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.service.EntityFinderService;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.proceedings.dto.CreateProceedingsDTO;
+import com.elice.ai_zy.proceedings.dto.ProceedingsResponseDTO;
 import com.elice.ai_zy.proceedings.dto.UpdateProceedingsDTO;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.repository.ProceedingsRepository;
@@ -36,6 +37,7 @@ public class ProceedingsService {
     public Proceedings createProceedings(CreateProceedingsDTO dto, String projectId, Jwt jwt) {
         User owner = entityFinderService.findUserByJwt(jwt);
         Project project = entityFinderService.findProjectById(projectId);
+        entityFinderService.validateProceedingsDto(dto);
 
         log.info("Proceedings 생성 요청: projectId={}, username={}", projectId, owner.getName());
 
@@ -70,14 +72,18 @@ public class ProceedingsService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Proceedings> readAllProceedings(String projectId, int page, Jwt jwt) {
+    public ProceedingsResponseDTO readAllProceedings(String projectId, int page, Jwt jwt) {
         User owner = entityFinderService.findUserByJwt(jwt);
         log.info("전체 Proceedings 조회 요청: projectId={}, page={}, username={}", projectId, page, owner);
         entityFinderService.findProjectById(projectId);
         PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.ASC, "createdAt"));
         Page<Proceedings> proceedingsPage = proceedingsRepository.findByProjectId(projectId, pageRequest);
         log.info("조회된 Proceedings 개수: {}", proceedingsPage.getNumberOfElements());
-        return proceedingsPage;
+
+        ProceedingsResponseDTO responseDTO = new ProceedingsResponseDTO();
+        responseDTO.setContent(proceedingsPage.getContent());
+
+        return responseDTO;
     }
 
     @Transactional
@@ -122,7 +128,6 @@ public class ProceedingsService {
 
         log.info("Proceedings 삭제: projectId={}, proceedingsId={}, username={}", projectId, proceedingId, owner);
 
-        // 소프트 삭제 처리
         Proceedings updatedProceedings = Proceedings.builder()
                 .proceedingsId(proceedings.getProceedingsId())
                 .title(proceedings.getTitle())
@@ -148,7 +153,6 @@ public class ProceedingsService {
         Proceedings proceedings = entityFinderService.findProceedingsById(proceedingId);
         entityFinderService.alreadyDeleted(proceedings);
 
-        // 복구
         log.info("Proceedings 복구: projectId={}, proceedingsId={}, username={}", projectId, proceedingId, owner);
 
         Proceedings updatedProceedings = Proceedings.builder()

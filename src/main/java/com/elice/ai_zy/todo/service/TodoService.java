@@ -1,9 +1,11 @@
 package com.elice.ai_zy.todo.service;
 
 import com.auth0.json.mgmt.users.User;
+import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.global.service.EntityFinderService;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.todo.dto.CreateTodoDTO;
+import com.elice.ai_zy.todo.dto.TodoResponseDTO;
 import com.elice.ai_zy.todo.dto.UpdateTodoDTO;
 import com.elice.ai_zy.todo.entity.Todo;
 import com.elice.ai_zy.todo.repository.TodoRepository;
@@ -30,6 +32,7 @@ public class TodoService {
     public Todo createTodo(CreateTodoDTO dto, String projectId, Jwt jwt) {
         User owner = entityFinderService.findUserByJwt(jwt);
         Project project = entityFinderService.findProjectById(projectId);
+        entityFinderService.validateTodoDto(dto);
 
         log.info("Todo 생성 요청: projectId={}, username={}", projectId, owner.getName());
 
@@ -59,7 +62,7 @@ public class TodoService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Todo> readAllTodos(String projectId, int page, Jwt jwt) {
+    public TodoResponseDTO readAllTodos(String projectId, int page, Jwt jwt) {
         User owner = entityFinderService.findUserByJwt(jwt);
         log.info("전체 Todo 조회 요청: projectId={}, page={}, username={}", projectId, page, owner);
         entityFinderService.findProjectById(projectId);
@@ -68,8 +71,13 @@ public class TodoService {
         Page<Todo> todoPage = todoRepository.findByProjectId(projectId, pageRequest);
 
         log.info("조회된 Todo 개수: {}", todoPage.getNumberOfElements());
-        return todoPage;
+
+        TodoResponseDTO responseDTO = new TodoResponseDTO();
+        responseDTO.setContent(todoPage.getContent()); // Page에서 content만 추출하여 DTO에 설정
+
+        return responseDTO;
     }
+
 
     @Transactional
     public Todo updateTodo(String todoId, UpdateTodoDTO dto, String projectId, Jwt jwt) {
