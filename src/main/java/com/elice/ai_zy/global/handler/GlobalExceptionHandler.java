@@ -47,11 +47,12 @@ public class GlobalExceptionHandler {
     // CustomException을 처리하는 메서드
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<ErrorResponseDTO> handleCustomException(CustomException ex) {
-        // CustomException에서 ErrorType을 가져와 ErrorResponseDTO로 변환
         ErrorResponseDTO errorResponse = ex.toErrorResponse();
+        HttpStatus httpStatus = extractHttpStatus(errorResponse.getErrorType());
+        return ResponseEntity.status(httpStatus).body(errorResponse);
+    }
 
-        // ResponseEntity에 HttpStatus와 함께 반환
-        HttpStatus status = HttpStatus.valueOf(Integer.parseInt(errorResponse.getErrorType()));
-        return new ResponseEntity<>(errorResponse, status);
+    private HttpStatus extractHttpStatus(HttpStatus errorType) {
+        return errorType;
     }
 }
