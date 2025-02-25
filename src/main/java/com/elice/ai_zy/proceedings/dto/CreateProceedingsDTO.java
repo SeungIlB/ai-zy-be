@@ -1,25 +1,25 @@
 package com.elice.ai_zy.proceedings.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
 @Setter
+@NoArgsConstructor
 @AllArgsConstructor
-public class CreateProceedingsDTO {
-
-    @Schema(description = "회의록 제목", example = "2025년 2월 18일 회의")
-    private String title;
-    @Schema(description = "회의록 내용", example = "이번 회의에서는 프로젝트 진행 상황이 논의되었습니다.")
-    private String contents;
-    @Schema(description = "회의록 태그", example = "개발")
-    private ProceedingsTags tags;
-    @Schema(description = "회의록 생성자", example = "김민수")
-    private String ownerName;
-    @Schema(description = "참석자 목록", example = "[김민수, 박수빈]")
-    private List<String> attendees;
+@SuperBuilder
+public class CreateProceedingsDTO extends BaseProceedingsDTO {
+    @NotNull(message = "회의록 생성일은 필수 항목입니다.")
     @Schema(description = "회의록 생성일", example = "2025-02-18T14:00:00")
     private LocalDateTime createdAt;
+
+    public CreateProceedingsDTO(String title, String contents, ProceedingsTags tags, String ownerName, List<String> attendees, LocalDateTime createdAt) {
+        super(title, contents, tags, ownerName, attendees);
+        this.createdAt = createdAt;
+    }
 }

@@ -22,7 +22,7 @@ public class Proceedings {
     @Column(columnDefinition = "CHAR(36)", updatable = false, nullable = false)
     private String proceedingsId;
 
-    @Column(nullable = false, length = 255, unique = true)
+    @Column(nullable = false, length = 255)
     private String title;
 
     @Column(nullable = false, length = 30000)
