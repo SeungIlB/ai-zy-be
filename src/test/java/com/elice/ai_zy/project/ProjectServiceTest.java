@@ -6,7 +6,6 @@ import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
 import com.elice.ai_zy.projects.dto.ProjectResponseDto;
 import com.elice.ai_zy.projects.entity.Project;
-import com.elice.ai_zy.projects.entity.ProjectTag;
 import com.elice.ai_zy.projects.repository.ProjectRepository;
 import com.elice.ai_zy.projects.service.impl.ProjectServiceImpl;
 import com.elice.ai_zy.user.entity.Role;
