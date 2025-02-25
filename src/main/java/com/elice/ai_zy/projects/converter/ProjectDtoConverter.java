@@ -3,6 +3,7 @@ package com.elice.ai_zy.projects.converter;
 import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectResponseDto;
+import com.elice.ai_zy.projects.dto.ProjectSelectAllDto;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.user.repository.UserRoleRepository;
 import com.elice.ai_zy.user.service.UserService;
@@ -24,8 +25,8 @@ public class ProjectDtoConverter {
         this.userService = userService;
     }
 
-    public ProjectResponseDto convertToAllDto(Project project) {
-        ProjectResponseDto dto = convertToBasicDto(project);
+    public ProjectSelectAllDto convertToAllDto(Project project) {
+        ProjectSelectAllDto dto = convertToBasicDto(project);
 
         String managerId = userRoleRepository.findAuth0IdByProjectIdAndRole(project.getId(), Role.MANAGER);
         dto.setOwnerId(managerId);
@@ -41,8 +42,8 @@ public class ProjectDtoConverter {
         return dto;
     }
 
-    private ProjectResponseDto convertToBasicDto(Project project) {
-        ProjectResponseDto dto = new ProjectResponseDto();
+    private ProjectSelectAllDto convertToBasicDto(Project project) {
+        ProjectSelectAllDto dto = new ProjectSelectAllDto();
         dto.setId(project.getId());
         dto.setTitle(project.getTitle());
         dto.setDescription(project.getDescription());
