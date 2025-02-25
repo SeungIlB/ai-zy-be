@@ -7,8 +7,8 @@ import com.elice.ai_zy.proceedings.dto.ProceedingsResponseDTO;
 import com.elice.ai_zy.proceedings.dto.UpdateProceedingsDTO;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.service.CreateAndUpdateProceedingsService;
-import com.elice.ai_zy.proceedings.service.DeleteAndRestoreProceedingsService;
-import com.elice.ai_zy.proceedings.service.ReadProceedingsService;
+import com.elice.ai_zy.proceedings.service.impl.DeleteAndRestoreProceedingsServiceImpl;
+import com.elice.ai_zy.proceedings.service.impl.ReadProceedingsServiceImpl;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,8 +32,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public class ProceedingsController {
 
     private final CreateAndUpdateProceedingsService createAndUpdateProceedingsService;
-    private final ReadProceedingsService readProceedingsService;
-    private final DeleteAndRestoreProceedingsService deleteAndRestoreProceedings;
+    private final ReadProceedingsServiceImpl readProceedingsService;
+    private final DeleteAndRestoreProceedingsServiceImpl deleteAndRestoreProceedings;
 
     @Operation(summary = "회의록 생성", description = "프로젝트 ID에 해당하는 새로운 회의록을 생성합니다.")
     @ApiResponses(value = {
