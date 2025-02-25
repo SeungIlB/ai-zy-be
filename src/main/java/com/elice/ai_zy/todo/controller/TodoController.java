@@ -7,7 +7,7 @@ import com.elice.ai_zy.todo.dto.UpdateTodoDTO;
 import com.elice.ai_zy.todo.entity.Todo;
 import com.elice.ai_zy.todo.service.CreateAndUpdateTodoService;
 import com.elice.ai_zy.todo.service.DeleteAndRestoreTodoService;
-import com.elice.ai_zy.todo.service.ReadTodoService;
+import com.elice.ai_zy.todo.service.impl.ReadTodoServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.*;
 public class TodoController {
 
     private final CreateAndUpdateTodoService createAndUpdateTodoService;
-    private final ReadTodoService readTodoService;
+    private final ReadTodoServiceImpl readTodoService;
     private final DeleteAndRestoreTodoService deleteAndRestoreTodoService;
 
     @Operation(summary = "할 일 생성", description = "프로젝트 ID에 해당하는 새로운 할 일을 생성합니다.")
