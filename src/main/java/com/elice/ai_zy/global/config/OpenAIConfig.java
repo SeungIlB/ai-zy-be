@@ -27,14 +27,14 @@ public class OpenAIConfig {
     public OpenAiChatModel chatClient() {
         log.info("OpenAI API Key: {}", openAIKey);
 
-//        validateOpenAIkey(openAIKey);
+        validateOpenAIkey(openAIKey);
         OpenAiApi openAiApi = new OpenAiApi(openAIKey);
         OpenAiChatModel model = new OpenAiChatModel(openAiApi);
 
-//        if(!isApiKeyValid(model)) {
-//            log.error("OpenAI API Key detected!");
-//            throw new CustomException(ErrorType.INVALID_OPENAI_KEY);
-//        }
+        if(!isApiKeyValid(model)) {
+            log.error("OpenAI API Key detected!");
+            throw new CustomException(ErrorType.INVALID_OPENAI_KEY);
+        }
 
         return model;
     }
