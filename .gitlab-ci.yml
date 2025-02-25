@@ -44,9 +44,7 @@ deploy:
     - sleep 5
     - echo "Deploying application..."
     - echo "$ENV_FILE" > .env
-    - cat .env
     - export $(cat .env | xargs)
-    - env | grep OPENAI_API_KEY
     - nohup java -jar build/libs/ai_zy-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod > app.log 2>&1 &
     - echo "Application deployed successfully!"
   rules:
