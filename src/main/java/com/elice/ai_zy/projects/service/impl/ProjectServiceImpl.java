@@ -84,23 +84,6 @@ public class ProjectServiceImpl implements ProjectService {
         }
     }
 
-//    @Override
-//    public Page<ProjectResponseDto> selectAllProject(String userId, int page) {
-//
-//        List<UserRole> userRoles = userRoleRepository.findByAuth0Id(userId);
-//
-//        List<String> projectIds = userRoles.stream()
-//                .map(userRole -> userRole.getProject().getId())
-//                .distinct()
-//                .collect(Collectors.toList());
-//
-//        PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Order.desc("createdAt")));
-//        Page<Project> projects = projectRepository.findAllByIdIn(projectIds, pageRequest);
-//
-//        return projects.map(projectDtoConverter::convertToAllDto);
-//
-//    }
-
     @Override
     public ProjectResponseDto selectAllProject(String userId, int page) {
         List<UserRole> userRoles = userRoleRepository.findByAuth0Id(userId);
@@ -110,16 +93,12 @@ public class ProjectServiceImpl implements ProjectService {
                 .distinct()
                 .collect(Collectors.toList());
 
-        // 페이징 처리 추가
         PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.DESC, "createdAt"));
 
-        // 프로젝트 ID 목록을 기반으로 페이징된 결과 가져오기
         Page<Project> projectsPage = projectRepository.findAllByIdIn(projectIds, pageRequest);
 
-        // 응답 DTO 생성
         ProjectResponseDto responseDto = new ProjectResponseDto();
 
-        // 프로젝트 목록을 DTO로 변환하여 설정
         List<ProjectSelectAllDto> content = projectsPage.getContent().stream()
                 .map(projectDtoConverter::convertToAllDto)
                 .collect(Collectors.toList());
@@ -129,7 +108,7 @@ public class ProjectServiceImpl implements ProjectService {
         return responseDto;
     }
 
-    @Override
+  /*  @Override
     public ProjectDetailResponseDto detailViewProject(String projectId) {
 
         Project project = projectRepository.findById(projectId)
@@ -139,6 +118,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         return responseDto;
     }
+   */
 
     @Transactional
     @Override

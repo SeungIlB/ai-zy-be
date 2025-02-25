@@ -1,5 +1,6 @@
 package com.elice.ai_zy.proceedings.dto;
 
+import com.elice.ai_zy.global.tag.GlobalTag;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
@@ -25,7 +26,7 @@ public class BaseProceedingsDTO {
     private String contents;
 
     @Schema(description = "회의록 태그", example = "개발")
-    private ProceedingsTags tags;
+    private GlobalTag tags;
 
     @NotEmpty(message = "회의록 생성자 이름은 필수 항목입니다.")
     @Schema(description = "회의록 생성자", example = "김민수")

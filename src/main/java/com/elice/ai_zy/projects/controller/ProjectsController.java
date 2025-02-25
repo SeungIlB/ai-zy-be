@@ -37,12 +37,6 @@ public class ProjectsController {
         return projectService.updateProject(projectPostDto, projectId);
     }
 
-//    @GetMapping
-//    public ResponseEntity<Page<ProjectResponseDto>> selectAllProject(@RequestParam(defaultValue = "0") int page, @AuthenticationPrincipal Jwt jwt){
-//        Page<ProjectResponseDto> projects = projectService.selectAllProject(jwt.getSubject(), page);
-//        return ResponseEntity.ok(projects);
-//    }
-
     @GetMapping
     public ResponseEntity<ProjectResponseDto> selectAllProject(@RequestParam int page, @AuthenticationPrincipal Jwt jwt) {
         ProjectResponseDto projects = projectService.selectAllProject(jwt.getSubject(), page);
