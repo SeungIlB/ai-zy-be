@@ -6,7 +6,9 @@ import com.elice.ai_zy.proceedings.dto.CreateProceedingsDTO;
 import com.elice.ai_zy.proceedings.dto.ProceedingsResponseDTO;
 import com.elice.ai_zy.proceedings.dto.UpdateProceedingsDTO;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
-import com.elice.ai_zy.proceedings.service.ProceedingsService;
+import com.elice.ai_zy.proceedings.service.CreateAndUpdateProceedingsService;
+import com.elice.ai_zy.proceedings.service.DeleteAndRestoreProceedingsService;
+import com.elice.ai_zy.proceedings.service.ReadProceedingsService;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +31,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Tag(name = "Proceedings API", description = "프로젝트의 회의록을 관리하는 API")
 public class ProceedingsController {
 
-    private final ProceedingsService proceedingsService;
+    private final CreateAndUpdateProceedingsService createAndUpdateProceedingsService;
+    private final ReadProceedingsService readProceedingsService;
+    private final DeleteAndRestoreProceedingsService deleteAndRestoreProceedings;
 
     @Operation(summary = "회의록 생성", description = "프로젝트 ID에 해당하는 새로운 회의록을 생성합니다.")
     @ApiResponses(value = {
@@ -44,7 +48,7 @@ public class ProceedingsController {
             @RequestBody @Valid CreateProceedingsDTO dto,
             @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,  @AuthenticationPrincipal Jwt jwt) {
         System.out.println("jwt: " + jwt);
-        return ResponseEntity.ok(proceedingsService.createProceedings(dto, projectId, jwt));
+        return ResponseEntity.ok(createAndUpdateProceedingsService.createProceedings(dto, projectId, jwt));
     }
 
     @Operation(summary = "회의록 조회", description = "특정 프로젝트의 회의록을 ID를 통해 조회합니다.")
@@ -58,7 +62,7 @@ public class ProceedingsController {
             @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,
             @Parameter(description = "회의록 ID", required = true) @PathVariable String proceedingsId,
             @AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(proceedingsService.readProceedingById(projectId, proceedingsId, jwt));
+        return ResponseEntity.ok(readProceedingsService.readProceedingById(projectId, proceedingsId, jwt));
     }
 
     @Operation(summary = "회의록 목록 조회", description = "특정 프로젝트의 모든 회의록을 조회합니다.")
@@ -71,7 +75,7 @@ public class ProceedingsController {
             @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,
             @Parameter(description = "페이지 번호", required = true, example = "?page=0") @RequestParam int page,
             @AuthenticationPrincipal Jwt jwt) {
-        ProceedingsResponseDTO responseDTO = proceedingsService.readAllProceedings(projectId, page, jwt);
+        ProceedingsResponseDTO responseDTO = readProceedingsService.readAllProceedings(projectId, page, jwt);
         return ResponseEntity.ok(responseDTO);
     }
 
@@ -88,7 +92,7 @@ public class ProceedingsController {
             @RequestBody @Valid UpdateProceedingsDTO dto,
             @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,
             @AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(proceedingsService.updateProceeding(proceedingsId, dto, projectId, jwt));
+        return ResponseEntity.ok(createAndUpdateProceedingsService.updateProceeding(proceedingsId, dto, projectId, jwt));
     }
 
     @Operation(summary = "회의록 삭제", description = "특정 프로젝트의 특정 회의록을 삭제합니다.")
@@ -102,7 +106,7 @@ public class ProceedingsController {
             @Parameter(description = "회의록 ID", required = true) @PathVariable String proceedingsId,
             @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,
             @AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(proceedingsService.deleteProceeding(proceedingsId, projectId, jwt));
+        return ResponseEntity.ok(deleteAndRestoreProceedings.deleteProceeding(proceedingsId, projectId, jwt));
     }
 
     @Operation(summary = "회의록 복구", description = "소프트 삭제된 회의록을 복구합니다.")
@@ -113,7 +117,7 @@ public class ProceedingsController {
     })    @PutMapping("/{projectId}/proceedings/{proceedingId}/restore")
     public ResponseEntity<Proceedings> restoreProceedings(@PathVariable String projectId, @PathVariable String proceedingId,  @AuthenticationPrincipal Jwt jwt) {
         try {
-            Proceedings restoredProceeding = proceedingsService.restoreProceedings(proceedingId, projectId, jwt);
+            Proceedings restoredProceeding = deleteAndRestoreProceedings.restoreProceedings(proceedingId, projectId, jwt);
             return ResponseEntity.ok(restoredProceeding);
         } catch (CustomException e) {
             // 오류 발생 시

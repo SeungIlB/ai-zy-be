@@ -5,10 +5,10 @@ import com.elice.ai_zy.ai.service.AIModelService;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
-import com.elice.ai_zy.proceedings.service.ProceedingsService;
+import com.elice.ai_zy.proceedings.service.ReadProceedingsService;
 import com.elice.ai_zy.todo.dto.CreateTodoDTO;
 import com.elice.ai_zy.todo.dto.State;
-import com.elice.ai_zy.todo.service.TodoService;
+import com.elice.ai_zy.todo.service.CreateAndUpdateTodoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
@@ -23,24 +23,24 @@ import java.time.LocalDateTime;
 public class AIModelServiceImpl implements AIModelService {
 
     private final OpenAiChatModel openAiChatModel;
-    private final ProceedingsService proceeduresService;
-    private final TodoService todoService;
+    private final ReadProceedingsService readProceedingsService;
+    private final CreateAndUpdateTodoService createAndUpdateTodoService;
 
     public AIModelServiceImpl(
             OpenAiChatModel openAiChatModel,
-            ProceedingsService proceeduresService,
-            TodoService todoService
+            CreateAndUpdateTodoService createAndUpdateTodoService,
+            ReadProceedingsService readProceedingsService
     ) {
         this.openAiChatModel = openAiChatModel;
-        this.proceeduresService = proceeduresService;
-        this.todoService = todoService;
+        this.readProceedingsService = readProceedingsService;
+        this.createAndUpdateTodoService = createAndUpdateTodoService;
     }
 
 
     public String generateSummaryFromProceedings(AIChatRequest aiChatRequest, Jwt jwt){
 
         try {
-            Proceedings proceedings = proceeduresService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getTag(), jwt);
+            Proceedings proceedings = readProceedingsService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getTag(), jwt);
 
             String promptText = """
                     당신은 스마트한 AI 비서입니다.
@@ -101,7 +101,7 @@ public class AIModelServiceImpl implements AIModelService {
 
 
             // Todo 저장 로직 실행
-            todoService.createTodo(createTodoDTO, aiChatRequest.getProjectId(), jwt);
+            createAndUpdateTodoService.createTodo(createTodoDTO, aiChatRequest.getProjectId(), jwt);
 
         } catch (Exception e) {
             log.error("할 일 저장 중 오류 발생", e);

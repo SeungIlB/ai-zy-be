@@ -28,7 +28,6 @@ public class BaseProceedingsDTO {
     @Schema(description = "회의록 태그", example = "개발")
     private GlobalTag tags;
 
-    @NotEmpty(message = "회의록 생성자 이름은 필수 항목입니다.")
     @Schema(description = "회의록 생성자", example = "김민수")
     private String ownerName;
 
