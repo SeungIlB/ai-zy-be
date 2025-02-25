@@ -38,12 +38,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(errors);
     }
 
-    @ExceptionHandler(RestClientException.class)
-    public ResponseEntity<CustomException> handleRestClientException(RestClientException ex) {
-        CustomException errorResponse = new CustomException(ErrorType.AI_CHAT_ERROR);
-        return ResponseEntity.status(503).body(errorResponse);
-    }
-
     // CustomException을 처리하는 메서드
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<ErrorResponseDTO> handleCustomException(CustomException ex) {

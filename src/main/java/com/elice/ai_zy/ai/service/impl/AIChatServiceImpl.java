@@ -15,6 +15,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
+
 
 @Slf4j
 @Service
@@ -35,24 +37,16 @@ public class AIChatServiceImpl implements AIChatService {
 
     public AIChatResponse getAIChat(AIChatRequest aiChatRequest, Jwt jwt) {
 
-        AIChat.Mode mode;
+        AIChat.Action action = Arrays.stream(AIChat.Action.values())
+                .filter(m -> m.name().equalsIgnoreCase(aiChatRequest.getAction()))
+               .findFirst()
+                .orElseThrow(() -> new CustomException(ErrorType.AI_CHAT_INVALID_ACTION));
 
-        try {
-            mode = AIChat.Mode.valueOf(aiChatRequest.getAction().toUpperCase());
-        } catch (CustomException e) {
-            log.error("Invalid action : {}", aiChatRequest.getAction());
-            throw new CustomException(ErrorType.AI_CHAT_INVALID_MODE);
-        }
-
-        AIChatCommand command = aiChatCommandFactory.getCommand(mode);
-        if(command == null){
-            log.error("Invalid action : {}", aiChatRequest.getAction());
-            throw new CustomException(ErrorType.AI_CHAT_INVALID_MODE);
-        }
+        AIChatCommand command = aiChatCommandFactory.getCommand(action);
 
         String result = command.execute(aiChatRequest, jwt);
 
-        AIChat savedAIChat = saveAIChat(aiChatRequest, mode, result);
+        AIChat savedAIChat = saveAIChat(aiChatRequest, action, result);
 
         return AIChatResponse.builder()
                 .createdAt(savedAIChat.getCreatedAt())
@@ -62,10 +56,10 @@ public class AIChatServiceImpl implements AIChatService {
 
 
     @Transactional
-    public AIChat saveAIChat(AIChatRequest aiChatRequest, AIChat.Mode mode, String result){
+    public AIChat saveAIChat(AIChatRequest aiChatRequest, AIChat.Action action, String result){
 
         return aiChatRepository.save(AIChat.builder()
-                .mode(mode)
+                .action(action)
                 .rawCommand(aiChatRequest.getRawCommand())
                 .response(result)
                 .build());

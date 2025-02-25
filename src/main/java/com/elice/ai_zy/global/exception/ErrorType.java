@@ -27,8 +27,9 @@ public enum ErrorType {
 
     //AI Chat
     AI_CHAT_ERROR("503","AI 모델 호출 중 오류가 발생했습니다."),
-    AI_CHAT_INVALID_MODE("400","유효하지 않은 입력값입니다."),
+    AI_CHAT_INVALID_ACTION("400","유효하지 않은 입력값입니다."),
     AI_CHAT_INTERNAL_SERVER_ERROR("500","데이터 저장 중 오류가 발생했습니다."),
+    INVALID_OPENAI_KEY("400", "유효하지 않은 OpenAI key입니다."),
 
     // Auth0
     AUTH0_API_ERROR("500", "인증 서비스 연동 중 오류가 발생했습니다."),
