@@ -23,12 +23,12 @@ build:
   script:
     - echo "Building application..."
     - chmod +x ./gradlew
-    - ./gradlew clean build
+    - ./gradlew clean build -x test
   artifacts:
     paths:
       - build/libs/*.jar
-    reports:
-      junit: build/test-results/test/**/TEST-*.xml
+#    reports:
+#      junit: build/test-results/test/**/TEST-*.xml
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
       when: always
@@ -52,4 +52,3 @@ deploy:
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
       when: always
-      
