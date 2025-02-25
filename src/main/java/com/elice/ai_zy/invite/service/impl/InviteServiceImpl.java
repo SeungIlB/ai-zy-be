@@ -57,8 +57,9 @@ public class InviteServiceImpl implements InviteService {
 
     @Override
     public ResponseEntity<?> sendEmail(String email, String projectId) throws MessagingException, UnsupportedEncodingException {
-        email = email.trim(); // 앞뒤 공백 제거
-        email = email.replaceAll("\\s+", ""); // 모든 공백 제거
+        email = email.trim();
+        email = email.replaceAll("\\s+", "");
+
         String token = provideToken(email, projectId);
         MimeMessage emailForm = createEmailForm(email, token);
         emailSender.send(emailForm);
@@ -119,7 +120,7 @@ public class InviteServiceImpl implements InviteService {
     public ResponseEntity<?> acceptRequest(String token) {
         try{
 
-        String email = getClaimFromToken(token, "email", String.class);
+        String email = getClaimFromToken(token, "sub", String.class);
         String projectId = getClaimFromToken(token, "projectId", String.class);
 
         User user = userService.findUserByEmail(email);
@@ -136,7 +137,8 @@ public class InviteServiceImpl implements InviteService {
             userRoleRepository.save(userRole);
             return ResponseEntity.ok("환영합니다");
         }catch (Exception e) {
-            return ResponseEntity.ok("해당 이메일은 가입이 되어있지 않은 메일입니다. 가입후에 다시 진행해 주세요");
+            e.printStackTrace();
+            return ResponseEntity.ok("오류가 발생하였습니다.");
         }
     }
 
