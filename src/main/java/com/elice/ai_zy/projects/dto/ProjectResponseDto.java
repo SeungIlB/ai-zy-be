@@ -5,29 +5,11 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 
 @Getter
 @Setter
 public class ProjectResponseDto {
-
-    private String id;
-
-    private String title;
-
-    private String description;
-
-    private ProjectTag tag;
-
-    private LocalDateTime createdAt;
-
-    private LocalDateTime updatedAt;
-
-    private LocalDateTime deletedAt;
-
-    private String ownerId;
-
-    private Set<String> attendeeIds;
-
-    private Set<String> attendeeNames;
+    List<ProjectSelectAllDto> content;
 }
