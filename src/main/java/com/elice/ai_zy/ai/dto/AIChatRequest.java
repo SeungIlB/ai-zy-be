@@ -1,6 +1,7 @@
 package com.elice.ai_zy.ai.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Data;
@@ -13,26 +14,30 @@ import java.util.List;
 @Data
 public class AIChatRequest {
 
-    @Schema(description = "summary 또는 create")
-    @NotNull
-    private String mode;
+    @Schema(description = "SUMMARY_PROCEEDINGS, CREATE_TODO")
+    @NotEmpty(message = "Action은 필수 항목입니다.")
+    private String action;
 
     @Schema(description = "프로젝트 아이디")
-    @NotNull
+    @NotEmpty(message = "projectId는 필수 항목입니다.")
     private String projectId;
 
-    @Schema(description = "회의록 아이디")
-    @NotNull
-    private String proceedingsId;
+    @Schema(description = "회의록의 id 혹은 투두 태그", example = "{docId} or 미팅")
+    @NotEmpty(message = "Action은 필수 항목입니다.")
+    private String tag;
 
     @Schema(description = "구제척인 코멘트")
+    @NotEmpty(message = "rawCommand는 필수 항목입니다.")
     private String rawCommand;
 
     @Builder
-    public AIChatRequest(String mode, String projectId, String proceedingsId, String rawCommand) {
-        this.mode = mode;
+    public AIChatRequest(String action, String projectId, String tag, String rawCommand) {
+        if (action == null || projectId == null || tag == null || rawCommand == null) {
+            throw new IllegalArgumentException("필수 값이 누락되었습니다.");
+        }
+        this.action = action;
         this.projectId = projectId;
-        this.proceedingsId = proceedingsId;
+        this.tag = tag;
         this.rawCommand = rawCommand;
     }
 }

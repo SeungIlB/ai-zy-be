@@ -3,13 +3,18 @@ package com.elice.ai_zy.projects.controller;
 import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
 import com.elice.ai_zy.projects.dto.ProjectResponseDto;
+import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.service.ProjectService;
+import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.UnsupportedEncodingException;
+import java.util.List;
 
 
 @RestController
@@ -23,7 +28,7 @@ public class ProjectsController {
     }
 
     @PostMapping
-    public ResponseEntity<?> postProject(@RequestBody @Valid ProjectPostDto projectPostDto, @AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<?> postProject(@RequestBody @Valid ProjectPostDto projectPostDto, @AuthenticationPrincipal Jwt jwt) throws MessagingException, UnsupportedEncodingException {
         return projectService.postProject(projectPostDto, jwt);
     }
 
@@ -33,15 +38,15 @@ public class ProjectsController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<ProjectResponseDto>> selectAllProject(@RequestParam(defaultValue = "0") int page, @AuthenticationPrincipal Jwt jwt){
-        Page<ProjectResponseDto> projects = projectService.selectAllProject(jwt.getSubject(), page);
+    public ResponseEntity<ProjectResponseDto> selectAllProject(@RequestParam("page") int page, @AuthenticationPrincipal Jwt jwt) {
+        ProjectResponseDto projects = projectService.selectAllProject(jwt.getSubject(), page);
         return ResponseEntity.ok(projects);
     }
 
-    @GetMapping("/{projectId}")
-    public ProjectDetailResponseDto detailedViewProject(@PathVariable String projectId){
-        return projectService.detailViewProject(projectId);
-    }
+//    @GetMapping("/{projectId}")
+//    public ResponseEntity<ProjectDetailResponseDto> detailedViewProject(@PathVariable String projectId){
+//        return ResponseEntity.ok(projectService.detailViewProject(projectId));
+//    }
 
     @DeleteMapping("/{projectId}")
     public ResponseEntity<?>  deleteProject(@PathVariable String projectId){
