@@ -70,7 +70,7 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
 
         log.info("Proceedings 복구: projectId={}, proceedingsId={}, username={}", projectId, proceedingId, owner);
 
-        Proceedings updatedProceedings = Proceedings.builder()
+        Proceedings restoredProceedings = Proceedings.builder()
                 .proceedingsId(proceedings.getProceedingsId())
                 .title(proceedings.getTitle())
                 .contents(proceedings.getContents())
@@ -79,11 +79,10 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
                 .owner(proceedings.getOwner())
                 .project(proceedings.getProject())
                 .createdAt(proceedings.getCreatedAt())
-                .updatedAt(proceedings.getUpdatedAt())
-                .deletedAt(null)
+                .updatedAt(LocalDateTime.now())
+                .deletedAt(null) // 복구 처리
                 .build();
 
-        proceedingsRepository.save(updatedProceedings);
-        return proceedings;
+        return proceedingsRepository.save(restoredProceedings);
     }
 }
