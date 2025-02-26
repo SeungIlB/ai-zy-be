@@ -1,11 +1,9 @@
 package com.elice.ai_zy.ai.entity;
 
 
-import com.elice.ai_zy.user.entity.User;
 import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;
-import lombok.Setter;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.time.LocalDateTime;
@@ -27,11 +25,11 @@ public class AIChat {
     @Column
     private String rawCommand;
 
-    @Column
+    @Column(nullable = false, length = 30000)
     private String response;
 
     @Column
-    private Mode mode;
+    private Action action;
 
     @Column
     private LocalDateTime createdAt;
@@ -41,15 +39,15 @@ public class AIChat {
         createdAt = LocalDateTime.now();
     }
 
-    public enum Mode {
-        SUMMARY, CREATE
+    public enum Action {
+        SUMMARY_PROCEEDINGS, CREATE_TODO
     }
 
     @Builder
-    public AIChat(String userId, String rawCommand, String response, Mode mode) {
+    public AIChat(String userId, String rawCommand, String response, Action action) {
         this.userId = userId;
         this.rawCommand = rawCommand;
         this.response = response;
-        this.mode = mode;
+        this.action = action;
     }
 }

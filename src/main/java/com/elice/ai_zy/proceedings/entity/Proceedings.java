@@ -1,6 +1,6 @@
 package com.elice.ai_zy.proceedings.entity;
 
-import com.elice.ai_zy.proceedings.dto.ProceedingsTags;
+import com.elice.ai_zy.global.tag.GlobalTag;
 import com.elice.ai_zy.projects.entity.Project;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -22,14 +22,14 @@ public class Proceedings {
     @Column(columnDefinition = "CHAR(36)", updatable = false, nullable = false)
     private String proceedingsId;
 
-    @Column(nullable = false, length = 255, unique = true)
+    @Column(nullable = false, length = 255)
     private String title;
 
     @Column(nullable = false, length = 30000)
     private String contents;
 
     @Column(nullable = true)
-    private ProceedingsTags tags;
+    private GlobalTag tags;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "projectId", nullable = false)
