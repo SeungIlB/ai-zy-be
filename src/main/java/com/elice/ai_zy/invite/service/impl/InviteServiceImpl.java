@@ -96,7 +96,6 @@ public class InviteServiceImpl implements InviteService {
         helper.setSubject(title);
         helper.setFrom(new InternetAddress(setFrom, "AI-ZY 프로젝트 관리자", "utf-8")); // 보내는 사람 설정
 
-        // HTML 본문 설정 (링크 포함)
         String htmlContent = "<div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>"
                 + "<h1 style='color: #4a4a4a;'>프로젝트 초대</h1>"
                 + "<p>귀하를 프로젝트에 초대합니다. 아래 링크를 클릭하여 초대를 수락해주세요:</p>"
@@ -127,19 +126,24 @@ public class InviteServiceImpl implements InviteService {
             return ResponseEntity.ok("해당 이메일은 가입이 되어있지 않은 메일입니다. 가입후에 다시 진행해 주세요");
         }
             UserRole userRole = new UserRole();
-            Optional<Project> optionalProject = projectRepository.findById(projectId);
-            Project project = optionalProject.get();
+        
+            Project project = projectRepository.findById(projectId)
+                    .orElseThrow(() -> new IllegalArgumentException("해당 프로젝트를 찾을 수 없습니다."));
+            
             userRole.setProject(project);
             userRole.setAuth0Id(user.getId());
             userRole.setRole(Role.MEMBER);
             userRoleRepository.save(userRole);
+
             return ResponseEntity.ok("환영합니다");
+            
         }catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.ok("오류가 발생하였습니다.");
         }
     }
 
+    //토큰 값을 통하여 프로젝트 아이디 및 유저이메일 찾기
     private <T> T getClaimFromToken(String token, String claimName, Class<T> claimType) {
         return Jwts.parser()
                 .setSigningKey(secretKey)
@@ -157,26 +161,17 @@ public class InviteServiceImpl implements InviteService {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("해당 유저를 삭제 하지 못하였습니다");
         }
 
-        // 삭제 성공 시 OK 반환
         return ResponseEntity.status(HttpStatus.OK).body("200");
     }
 
     @Override
     public ResponseEntity<?> updateRole(ChangeRequestDto changeRequestDto, Jwt jwt) {
-        Optional<UserRole> oldPmOpt = userRoleRepository.findByAuth0IdAndProjectId(jwt.getSubject(), changeRequestDto.getProjectId());
-        if (oldPmOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("현재 PM을 찾을 수 없습니다.");
-        }
 
-        Optional<UserRole> newPmOpt = userRoleRepository.findByAuth0IdAndProjectId(userService.findUserByEmail(changeRequestDto.getEmail()).getId(), changeRequestDto.getProjectId());
-        if (newPmOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("새로운 PM으로 지정할 사용자를 찾을 수 없습니다.");
-        }
+        UserRole oldPm = userRoleRepository.findByAuth0IdAndProjectId(jwt.getSubject(), changeRequestDto.getProjectId())
+                .orElseThrow(() -> new IllegalArgumentException("현재 PM을 찾을 수 없습니다."));
 
-        UserRole oldPm = oldPmOpt.get();
-        UserRole newPm = newPmOpt.get();
+        UserRole newPm = userRoleRepository.findByAuth0IdAndProjectId(userService.findUserByEmail(changeRequestDto.getEmail()).getId(), changeRequestDto.getProjectId())
+                .orElseThrow(() -> new IllegalArgumentException("새로운 PM으로 지정할 사용자를 찾을 수 없습니다."));
 
         oldPm.setRole(Role.MEMBER);
         newPm.setRole(Role.MANAGER);

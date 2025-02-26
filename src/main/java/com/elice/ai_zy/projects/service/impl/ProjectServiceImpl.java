@@ -68,20 +68,16 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public ResponseEntity<?> updateProject(ProjectPostDto projectPostDto, String projectId) {
 
-        Optional<Project> optionalProject = projectRepository.findById(projectId);
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new IllegalArgumentException("해당 프로젝트를 찾을 수 없습니다."));
 
-        if (optionalProject.isPresent()) {
-            Project project = optionalProject.get();
-            project.setTitle(projectPostDto.getTitle());
-            project.setDescription(projectPostDto.getDescription());
-            project.setTag(projectPostDto.getTag());
+        project.setTitle(projectPostDto.getTitle());
+        project.setDescription(projectPostDto.getDescription());
+        project.setTag(projectPostDto.getTag());
 
-            projectRepository.save(project);
+        projectRepository.save(project);
 
-            return ResponseEntity.ok(200);
-        } else {
-            return ResponseEntity.badRequest().body("Project with ID " + projectId + " not found");
-        }
+        return ResponseEntity.ok(200);
     }
 
     @Override
@@ -126,8 +122,8 @@ public class ProjectServiceImpl implements ProjectService {
         try{
             UserRole userRole = userRoleRepository.findByAuth0IdAndProjectId(userId, projectId)
                             .orElseThrow(() -> new IllegalArgumentException("해당 프로젝트에 소속이 된 유저를 찾지 못하였습니다."));
-            if (userRole.getRole() != Role.MANAGER)
-            {
+
+            if (userRole.getRole() != Role.MANAGER) {
                 return ResponseEntity.badRequest().body("프로젝트 삭제 권한이 없습니다.");
             }
 
