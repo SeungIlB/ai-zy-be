@@ -44,18 +44,13 @@ public class AIModelServiceImpl implements AIModelService {
 
             String promptText = """
                     당신은 스마트한 AI 비서입니다.
-                    아래 회의록을 분석하고, **중요한 내용만 간결하게 요약**해주세요.
+                    아래 회의록을 분석하고, **중요한 내용만 간결하게 100자 이내로 요약**해주세요.
                     
                     요약 규칙\s
                     - 중요한 논의 사항과 결론을 중심으로 정리
                     - 필요 없는 정보는 생략
                     - 이해하기 쉽게 문장으로 정리
 
-                    📌 [회의 요약]
-                    - 주요 논의 사항:\s
-                    - 결정된 사항:\s
-                    - 추가 논의가 필요한 항목:\s
-                    \s
                     회의록:
                     %s
             """.formatted(proceedings.getContents());

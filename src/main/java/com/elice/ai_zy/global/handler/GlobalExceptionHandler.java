@@ -2,15 +2,14 @@ package com.elice.ai_zy.global.handler;
 
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.dto.ErrorResponseDTO;
-import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.global.exception.ProjectValidationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.validation.FieldError;
-import org.springframework.web.client.RestClientException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,6 +28,32 @@ public class GlobalExceptionHandler {
         });
         return ResponseEntity.badRequest().body(errors);
     }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponseDTO> handleMethodArgumentNotValidException(
+            HttpRequestMethodNotSupportedException ex) {
+        HttpStatus httpStatus = (HttpStatus) ex.getStatusCode();
+        ErrorResponseDTO errorResponse = new ErrorResponseDTO(httpStatus, ex.getMessage());
+        return ResponseEntity.status(httpStatus).body(errorResponse);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponseDTO> handleMethodArgumentNotValidException(
+            IllegalArgumentException ex) {
+        HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
+        ErrorResponseDTO errorResponse = new ErrorResponseDTO(httpStatus, ex.getMessage());
+        return ResponseEntity.status(httpStatus).body(errorResponse);
+    }
+
+    @ExceptionHandler(NullPointerException.class)
+    public ResponseEntity<ErrorResponseDTO> handleMethodNullPointerException(
+            NullPointerException ex) {
+        HttpStatus httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+        ErrorResponseDTO errorResponse = new ErrorResponseDTO(httpStatus, "Null value encountered: " + ex.getMessage());
+        return ResponseEntity.status(httpStatus).body(errorResponse);
+    }
+
+
 
     @ExceptionHandler(ProjectValidationException.class)
     public ResponseEntity<Map<String, String>> handleProjectValidationException(

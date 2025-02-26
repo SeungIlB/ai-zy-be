@@ -11,7 +11,7 @@ import com.elice.ai_zy.projects.repository.ProjectRepository;
 import com.elice.ai_zy.todo.dto.BaseTodoDTO;
 import com.elice.ai_zy.todo.entity.Todo;
 import com.elice.ai_zy.todo.repository.TodoRepository;
-import com.elice.ai_zy.user.service.UserService;
+import com.elice.ai_zy.user.service.impl.UserServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -28,7 +28,7 @@ public class EntityFinderService {
 
     private final ProceedingsRepository proceedingsRepository;
     private final ProjectRepository projectRepository;
-    private final UserService userService;
+    private final UserServiceImpl userService;
     private final TodoRepository todoRepository;
 
     private <T> T findEntityById(String id, JpaRepository<T, String> repository, ErrorType errorType, String entityName) {
