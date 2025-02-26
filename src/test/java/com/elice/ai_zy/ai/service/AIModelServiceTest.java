@@ -2,8 +2,6 @@ package com.elice.ai_zy.ai.service;
 
 import com.elice.ai_zy.ai.dto.AIChatRequest;
 import com.elice.ai_zy.ai.service.impl.AIModelServiceImpl;
-import com.elice.ai_zy.proceedings.service.ProceedingsService;
-import com.elice.ai_zy.todo.service.TodoService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -21,12 +19,6 @@ public class AIModelServiceTest {
 
     @Mock
     private OpenAiChatModel openAiChatModel;
-
-    @Mock
-    private ProceedingsService proceeduresService;
-
-    @Mock
-    private TodoService todoService;
 
     @Mock
     private AIChatRequest aiChatRequest;

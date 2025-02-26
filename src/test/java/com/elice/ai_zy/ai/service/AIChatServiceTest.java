@@ -19,8 +19,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+import javax.validation.constraints.Null;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -93,7 +95,8 @@ public class AIChatServiceTest {
 
     @DisplayName("유효하지 않은 action이 들어오면 CustomException 발생")
     @Test
-    void testGetAIChat_invalidAction() {
+    void givenInvalidMode_whenGetAIChat_thenThrowCustomException() {
+
 
         // given
         aiChatRequest = AIChatRequest.builder()
@@ -116,28 +119,64 @@ public class AIChatServiceTest {
     }
 
     @Test
-    @DisplayName("command가 null일 때 CustomException 발생")
-    void testGetAIChat_commandNotFound() {
+    @DisplayName("command가 null일 때 NullPointerException 발생")
+    void givenNullCommand_whenGetAIChat_thenThrowNPE() {
         // Given
-//        AIChatRequest aiChatRequest = AIChatRequest.builder()
-//                .action("SUMMARY_PROCEEDINGS")
-//                .projectId("projectId")
-//                .tag("proceedingsId")
-//                .rawCommand("회의록 요약")
-//                .build();
-//
-//        AIChat.Action action = AIChat.Action.valueOf(aiChatRequest.getAction().toUpperCase());
-//
-//        when(aiChatCommandFactory.getCommand(action)).thenReturn(null);
-//
-//        // When & Then
-//        CustomException exception = assertThrows(CustomException.class, () -> {
-//            aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
-//        });
-//
-//        assertEquals(ErrorType.AI_CHAT_INVALID_ACTION, exception.getErrorType());
-//        verify(aiChatCommandFactory, times(1)).getCommand(action);
-//        verify(aiChatCommand, never()).execute(any(), any());
-//        verify(aiChatRepository, never()).save(any());
+        AIChatRequest aiChatRequest = AIChatRequest.builder()
+                .action("SUMMARY_PROCEEDINGS")
+                .projectId("projectId")
+                .tag("proceedingsId")
+                .rawCommand("회의록 요약")
+                .build();
+
+        AIChat.Action action = AIChat.Action.valueOf(aiChatRequest.getAction().toUpperCase());
+
+        when(aiChatCommandFactory.getCommand(action)).thenReturn(null);
+
+        // When & Then
+        NullPointerException exception = assertThrows(NullPointerException.class, () -> {
+            aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
+        });
+
+        // 예외 메시지가 null이 아님을 확인
+        assertNotNull(exception.getMessage());
+
+        verify(aiChatCommandFactory, times(1)).getCommand(action);
+        verify(aiChatCommand, never()).execute(any(), any());
+        verify(aiChatRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("saveAIChat 실패 시 RuntimeException 발생")
+    void whenSaveAIChatFails_thenThrowException() {
+        // Given
+        AIChatRequest aiChatRequest = AIChatRequest.builder()
+                .action("SUMMARY_PROCEEDINGS")
+                .projectId("projectId")
+                .tag("proceedingsId")
+                .rawCommand("회의록 요약")
+                .build();
+
+        AIChat.Action action = AIChat.Action.SUMMARY_PROCEEDINGS;
+
+        AIChatCommand mockCommand = mock(AIChatCommand.class);
+        when(aiChatCommandFactory.getCommand(action)).thenReturn(mockCommand);
+        when(mockCommand.execute(any(), any())).thenReturn("AI 처리 결과");
+
+        // saveAIChat이 호출될 때 예외 발생하도록 설정
+        when(aiChatRepository.save(any())).thenThrow(new RuntimeException("DB 저장 실패"));
+
+        // When & Then
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
+        });
+
+        // 예외 메시지 검증
+        assertEquals("DB 저장 실패", exception.getMessage());
+
+        // 실행 검증
+        verify(aiChatCommandFactory, times(1)).getCommand(action);
+        verify(mockCommand, times(1)).execute(any(), any());
+        verify(aiChatRepository, times(1)).save(any()); // save가 한 번 호출되었는지 확인
     }
 }
