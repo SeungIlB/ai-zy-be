@@ -42,7 +42,7 @@ public class ReadTodoServiceImpl implements ReadTodoService {
         entityFinderService.findProjectById(projectId);
 
         PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.ASC, "createdAt"));
-        Page<Todo> todoPage = todoRepository.findByProjectId(projectId, pageRequest);
+        Page<Todo> todoPage = todoRepository.findByProjectIdAndDeletedAtIsNull(projectId, pageRequest);
 
         log.info("조회된 Todo 개수: {}", todoPage.getNumberOfElements());
 
