@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @Entity
 public class AIChat {
 
-    @Column(name = "ai_chat_id", columnDefinition = "CHAR(36) UNIQUE NOT NULL")
+    @Column(name = "ai_chat_id", columnDefinition = "CHAR(36)")
     @GeneratedValue
     @UuidGenerator
     @Id
