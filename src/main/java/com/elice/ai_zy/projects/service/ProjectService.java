@@ -15,5 +15,5 @@ public interface ProjectService {
     ResponseEntity<?> updateProject(ProjectPostDto projectPostDto, String projectId);
     ProjectResponseDto selectAllProject(String userId, int page);
     //ProjectDetailResponseDto detailViewProject(String projectId);
-    ResponseEntity<?> deleteProject(String projectId);
+    ResponseEntity<?> deleteProject(String projectId, String userId);
 }

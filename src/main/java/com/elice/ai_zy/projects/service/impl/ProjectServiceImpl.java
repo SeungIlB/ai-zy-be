@@ -2,7 +2,6 @@ package com.elice.ai_zy.projects.service.impl;
 
 import com.elice.ai_zy.invite.service.InviteService;
 import com.elice.ai_zy.projects.converter.ProjectDtoConverter;
-import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
 import com.elice.ai_zy.projects.dto.ProjectResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectSelectAllDto;
@@ -20,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.UnsupportedEncodingException;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -68,20 +68,16 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public ResponseEntity<?> updateProject(ProjectPostDto projectPostDto, String projectId) {
 
-        Optional<Project> optionalProject = projectRepository.findById(projectId);
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new IllegalArgumentException("해당 프로젝트를 찾을 수 없습니다."));
 
-        if (optionalProject.isPresent()) {
-            Project project = optionalProject.get();
-            project.setTitle(projectPostDto.getTitle());
-            project.setDescription(projectPostDto.getDescription());
-            project.setTag(projectPostDto.getTag());
+        project.setTitle(projectPostDto.getTitle());
+        project.setDescription(projectPostDto.getDescription());
+        project.setTag(projectPostDto.getTag());
 
-            projectRepository.save(project);
+        projectRepository.save(project);
 
-            return ResponseEntity.ok(200);
-        } else {
-            return ResponseEntity.badRequest().body("Project with ID " + projectId + " not found");
-        }
+        return ResponseEntity.ok(200);
     }
 
     @Override
@@ -122,9 +118,20 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Transactional
     @Override
-    public ResponseEntity<?> deleteProject(String projectId) {
+    public ResponseEntity<?> deleteProject(String projectId, String userId) {
         try{
-            projectRepository.deleteById(projectId);
+            UserRole userRole = userRoleRepository.findByAuth0IdAndProjectId(userId, projectId)
+                            .orElseThrow(() -> new IllegalArgumentException("해당 프로젝트에 소속이 된 유저를 찾지 못하였습니다."));
+
+            if (userRole.getRole() != Role.MANAGER) {
+                return ResponseEntity.badRequest().body("프로젝트 삭제 권한이 없습니다.");
+            }
+
+            Project project = projectRepository.findById(projectId)
+                    .orElseThrow(() -> new IllegalArgumentException("해당 프로젝트를 찾을 수 없습니다."));
+
+            project.setDeletedAt(LocalDateTime.now());
+
             return ResponseEntity.ok(200);
         }catch (Exception e){
             e.printStackTrace();
