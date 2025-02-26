@@ -49,7 +49,14 @@ public class AIModelServiceImpl implements AIModelService {
                     요약 규칙\s
                     - 중요한 논의 사항과 결론을 중심으로 정리
                     - 필요 없는 정보는 생략
-                    - 이해하기 쉽게 문장으로 정리
+                    - 이해하기 쉽게 "문장"으로 정리
+                    
+                    [회의록 요약]
+                    - 주요 논의 사항
+                    - 결정된 사항
+                    - 추가 논의가 필요한 항목
+                    
+                    위와 같은 형식으로 작성해주세요.
 
                     회의록:
                     %s
@@ -65,10 +72,27 @@ public class AIModelServiceImpl implements AIModelService {
     }
 
     public String generateTodo(AIChatRequest aiChatRequest, Jwt jwt) {
+
+        String prompt = "다음 입력에서 할일(todo)을 추출해줘. 문장에 시간이 포함돼있다면 포함해서 한 문장으로 추출해줘." +
+                "[예시]" + aiChatRequest.getRawCommand() +
+                " (출력 형식: 할 일만 간단하게, 예시: 디자인 회의)";
+
+        String promptText = """
+                    당신은 스마트한 AI 비서입니다.
+                    다음 입력에서 할일(todo)을 추출해주세요. 문장에 시간이 포함돼있다면 포함해서 한 문장으로 추출해주세요.
+                    
+                    [예시]
+                    입력 : 오늘 저녁에 디자인팀 미팅 있음
+                    출력 : 오늘 저녁 디자인팀 미팅하기
+
+                    입력:
+                    %s
+            """.formatted(aiChatRequest.getRawCommand());
+
+
         try {
             String response = ChatClient.create(openAiChatModel)
-                    .prompt("다음 입력에서 할일(todo)을 추출해줘." + aiChatRequest.getRawCommand() +
-                            " (출력 형식: 할 일만 간단하게, 예시: 디자인 회의)")
+                    .prompt(promptText)
                     .call()
                     .chatResponse()
                     .getResult()
@@ -78,7 +102,7 @@ public class AIModelServiceImpl implements AIModelService {
             log.info("chat response {}", response);
             saveTodoFromAIResponse(aiChatRequest, response, jwt);
 
-            return response;
+            return "할일 '%s'가 추가되었습니다.".formatted(response);
         } catch (CustomException e) {
             log.error("AI Chat Error : {}", e.getMessage());
             throw new CustomException(ErrorType.AI_CHAT_ERROR);
