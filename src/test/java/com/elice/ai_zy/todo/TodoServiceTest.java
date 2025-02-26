@@ -12,7 +12,7 @@
 //import com.elice.ai_zy.todo.entity.Todo;
 //import com.elice.ai_zy.todo.repository.TodoRepository;
 //import com.elice.ai_zy.todo.service.TodoService;
-//import com.elice.ai_zy.user.service.UserService;
+//import com.elice.ai_zy.user.service.impl.UserService;
 //import org.junit.jupiter.api.BeforeEach;
 //import org.junit.jupiter.api.Test;
 //import org.junit.jupiter.api.extension.ExtendWith;
