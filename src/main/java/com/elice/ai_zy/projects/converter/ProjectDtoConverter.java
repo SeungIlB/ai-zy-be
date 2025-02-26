@@ -1,16 +1,16 @@
 package com.elice.ai_zy.projects.converter;
 
-import com.auth0.json.mgmt.users.User;
-import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
-import com.elice.ai_zy.projects.dto.ProjectResponseDto;
+
 import com.elice.ai_zy.projects.dto.ProjectSelectAllDto;
 import com.elice.ai_zy.projects.entity.Project;
+import com.elice.ai_zy.user.entity.UserRole;
 import com.elice.ai_zy.user.repository.UserRoleRepository;
 import com.elice.ai_zy.user.service.UserService;
 import com.elice.ai_zy.user.entity.Role;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -28,10 +28,18 @@ public class ProjectDtoConverter {
     public ProjectSelectAllDto convertToAllDto(Project project) {
         ProjectSelectAllDto dto = convertToBasicDto(project);
 
-        String managerId = userRoleRepository.findAuth0IdByProjectIdAndRole(project.getId(), Role.MANAGER);
+        List<UserRole> userRoles = userRoleRepository.findUserRoleByProjectId(project.getId());
+
+        String managerId = userRoles.stream()
+                .filter(userRole -> userRole.getRole() == Role.MANAGER)
+                .map(UserRole::getAuth0Id)
+                .findFirst()
+                .orElse(null);
         dto.setOwnerId(managerId);
 
-        Set<String> userIds = new HashSet<>(userRoleRepository.findAuth0IdByProjectId(project.getId()));
+        Set<String> userIds = userRoles.stream()
+                .map(UserRole::getAuth0Id)
+                .collect(Collectors.toSet());
         dto.setAttendeeIds(userIds);
 
         Set<String> attendeeNames = userIds.stream()
