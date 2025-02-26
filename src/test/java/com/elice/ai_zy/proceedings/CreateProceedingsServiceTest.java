@@ -76,7 +76,7 @@ class CreateProceedingsServiceTest {
 
 
     @Test
-    void createProceedings_성공_테스트() {
+    void createProceedings_success() {
         // given
         Proceedings proceedings = Proceedings.builder()
                 .title(validDto.getTitle())
@@ -101,7 +101,7 @@ class CreateProceedingsServiceTest {
     }
 
     @Test
-    void createProceedings_프로젝트없음_예외발생() {
+    void createProceedings_projectNotFound() {
         // given
         when(entityFinderService.findProjectById("invalidProjectId"))
                 .thenThrow(new CustomException(ErrorType.PROJECT_NOT_FOUND));
@@ -114,7 +114,7 @@ class CreateProceedingsServiceTest {
     }
 
     @Test
-    void createProceedings_유저없음_예외발생() {
+    void createProceedings_unauthorized() {
         // given
         when(entityFinderService.findUserByJwt(mockJwt))
                 .thenThrow(new CustomException(ErrorType.UNAUTHORIZED));
@@ -127,7 +127,7 @@ class CreateProceedingsServiceTest {
     }
 
     @Test
-    void createProceedings_유효하지않은DTO_예외발생() {
+    void createProceedings_invalid_proceedingsDTO() {
         // given
         doThrow(new CustomException(ErrorType.INVALID_PROCEEDINGS_DTO))
                 .when(entityFinderService).validateProceedingsDto(any(BaseProceedingsDTO.class));
