@@ -56,19 +56,9 @@ public class CreateAndUpdateProceedingsServiceImpl implements CreateAndUpdatePro
     @Transactional
     public Proceedings updateProceeding(String proceedingId, UpdateProceedingsDTO dto, String projectId, Jwt jwt) {
         User owner = entityFinderService.findUserByJwt(jwt);
-        List<UserRole> userRoles = userRoleRepository.findByAuth0Id(owner.getId());
         Project project = entityFinderService.findProjectById(projectId);
         Proceedings proceedings = entityFinderService.findProceedingsById(proceedingId);
 
-        boolean hasPermission = userRoles.stream()
-                .anyMatch(role -> role.getProject() != null && role.getProject().getId().equals(projectId)); // null 체크 추가
-
-        if (!hasPermission) {
-            log.warn("수정 권한 없음: proceedingId={}, 요청한 projectId={}, 실제 projectId={}", proceedingId, projectId, proceedings.getProject().getId());
-            throw new CustomException(ErrorType.UNAUTHORIZED);
-        }
-
-        // attendeeNames 값 업데이트 여부 체크 (변경이 없다면 기존 값 그대로 사용)
         List<String> updatedAttendees = dto.getAttendees() != null && !dto.getAttendees().isEmpty()
                 ? dto.getAttendees() : proceedings.getAttendeeNames();
 
