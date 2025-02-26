@@ -49,7 +49,7 @@ public class ProjectsController {
 //    }
 
     @DeleteMapping("/{projectId}")
-    public ResponseEntity<?>  deleteProject(@PathVariable String projectId){
-        return projectService.deleteProject(projectId);
+    public ResponseEntity<?> deleteProject(@PathVariable String projectId, @AuthenticationPrincipal Jwt jwt){
+        return projectService.deleteProject(projectId, jwt.getSubject());
     }
 }
