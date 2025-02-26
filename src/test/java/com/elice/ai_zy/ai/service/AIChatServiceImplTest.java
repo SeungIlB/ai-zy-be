@@ -7,7 +7,6 @@ import com.elice.ai_zy.ai.entity.AIChat;
 import com.elice.ai_zy.ai.repository.AIChatRepository;
 import com.elice.ai_zy.ai.service.impl.AIChatServiceImpl;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
-import com.elice.ai_zy.proceedings.service.ProceedingsService;
 import com.elice.ai_zy.projects.entity.Project;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,8 +33,8 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class AIChatServiceImplTest {
 
-    @Mock
-    private ProceedingsService proceedingsService;
+//    @Mock
+//    private ProceedingsService proceedingsService;
     @Mock
     private OpenAiChatModel openAIChatModel;
     @Mock

@@ -11,7 +11,7 @@ import com.elice.ai_zy.projects.repository.ProjectRepository;
 import com.elice.ai_zy.todo.dto.BaseTodoDTO;
 import com.elice.ai_zy.todo.entity.Todo;
 import com.elice.ai_zy.todo.repository.TodoRepository;
-import com.elice.ai_zy.user.service.UserService;
+import com.elice.ai_zy.user.service.impl.UserServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -28,12 +28,9 @@ public class EntityFinderService {
 
     private final ProceedingsRepository proceedingsRepository;
     private final ProjectRepository projectRepository;
-    private final UserService userService;
+    private final UserServiceImpl userService;
     private final TodoRepository todoRepository;
 
-    /**
-     * ID로 엔티티를 조회하는 공통 메서드
-     */
     private <T> T findEntityById(String id, JpaRepository<T, String> repository, ErrorType errorType, String entityName) {
         if (id == null) {
             log.warn("{} ID가 null입니다.", entityName);
@@ -47,9 +44,6 @@ public class EntityFinderService {
                 });
     }
 
-    /**
-     * DTO가 null인지 검증하는 공통 메서드
-     */
     public <T> void validateDto(T dto, ErrorType errorType) {
         if (dto == null) {
             log.warn("DTO가 null입니다. 예외 발생: {}", errorType.name());
@@ -69,14 +63,10 @@ public class EntityFinderService {
         return findEntityById(todoId, todoRepository, ErrorType.TODO_NOT_FOUND, "Todo");
     }
 
-    /**
-     * TodoDTO 검증
-     */
     public void validateTodoDto(BaseTodoDTO todoDTO) {
         validateFieldNotNullOrEmpty(todoDTO.getTitle(), "Todo title");
         validateFieldNotNull(todoDTO.getState(), "Todo state");
 
-        // DTO 자체의 유효성 검증
         validateDto(todoDTO, ErrorType.INVALID_TODO_DTO);
     }
 
@@ -93,11 +83,13 @@ public class EntityFinderService {
             throw new CustomException(ErrorType.NULL_POINT_EXCEPTION);
         }
     }
+
     private void validateAttendeesNotEmpty(List<String> attendees) {
         if (attendees != null && attendees.isEmpty()) {
             throw new CustomException(ErrorType.INVALID_PROCEEDINGS_ATTENDEES);
         }
     }
+
     public void validateProceedingsDto(BaseProceedingsDTO proceedingsDTO) {
         validateFieldNotNullOrEmpty(proceedingsDTO.getTitle(), "회의록 제목");
         validateFieldNotNullOrEmpty(proceedingsDTO.getContents(), "회의록 내용");
@@ -106,7 +98,6 @@ public class EntityFinderService {
         validateAttendeesNotEmpty(proceedingsDTO.getAttendees());
         validateDto(proceedingsDTO, ErrorType.INVALID_PROCEEDINGS_DTO);
     }
-
 
     @Transactional(readOnly = true)
     public void alreadyDeleted(Proceedings proceedings) {
@@ -133,9 +124,6 @@ public class EntityFinderService {
         }
         return user;
     }
-
-
-
 
     @Transactional(readOnly = true)
     public void checkTodoBelongsToProject(Todo todo, String projectId) {

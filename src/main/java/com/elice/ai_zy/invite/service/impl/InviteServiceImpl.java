@@ -7,15 +7,13 @@ import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.repository.ProjectRepository;
 import com.elice.ai_zy.user.entity.Role;
 import com.elice.ai_zy.user.entity.UserRole;
-import com.elice.ai_zy.user.repository.UserRepository;
 import com.elice.ai_zy.user.repository.UserRoleRepository;
-import com.elice.ai_zy.user.service.UserService;
+import com.elice.ai_zy.user.service.impl.UserServiceImpl;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -43,12 +41,12 @@ public class InviteServiceImpl implements InviteService {
 
     private final UserRoleRepository userRoleRepository;
 
-    private final UserService userService;
+    private final UserServiceImpl userService;
 
     private final ProjectRepository projectRepository;
 
     @Autowired
-    public InviteServiceImpl(JavaMailSender emailSender, UserRoleRepository userRoleRepository, UserService userService, ProjectRepository projectRepository) {
+    public InviteServiceImpl(JavaMailSender emailSender, UserRoleRepository userRoleRepository, UserServiceImpl userService, ProjectRepository projectRepository) {
         this.emailSender = emailSender;
         this.userRoleRepository = userRoleRepository;
         this.userService = userService;

@@ -5,7 +5,9 @@ import com.elice.ai_zy.todo.dto.CreateTodoDTO;
 import com.elice.ai_zy.todo.dto.TodoResponseDTO;
 import com.elice.ai_zy.todo.dto.UpdateTodoDTO;
 import com.elice.ai_zy.todo.entity.Todo;
-import com.elice.ai_zy.todo.service.TodoService;
+import com.elice.ai_zy.todo.service.CreateAndUpdateTodoService;
+import com.elice.ai_zy.todo.service.DeleteAndRestoreTodoService;
+import com.elice.ai_zy.todo.service.impl.ReadTodoServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,7 +26,9 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class TodoController {
 
-    private final TodoService todoService;
+    private final CreateAndUpdateTodoService createAndUpdateTodoService;
+    private final ReadTodoServiceImpl readTodoService;
+    private final DeleteAndRestoreTodoService deleteAndRestoreTodoService;
 
     @Operation(summary = "할 일 생성", description = "프로젝트 ID에 해당하는 새로운 할 일을 생성합니다.")
     @ApiResponses(value = {
@@ -36,7 +40,7 @@ public class TodoController {
     })
     @PostMapping("/{projectId}/todo")
     public ResponseEntity<Todo> createTodo(@PathVariable String projectId, @RequestBody @Valid CreateTodoDTO createTodoDTO, @AuthenticationPrincipal Jwt jwt) {
-        Todo todo = todoService.createTodo(createTodoDTO, projectId, jwt);
+        Todo todo = createAndUpdateTodoService.createTodo(createTodoDTO, projectId, jwt);
         return new ResponseEntity<>(todo, HttpStatus.CREATED);
     }
 
@@ -48,7 +52,7 @@ public class TodoController {
     })
     @GetMapping("/{projectId}/todos/{todoId}")
     public ResponseEntity<Todo> readTodoById(@PathVariable String projectId, @PathVariable String todoId, @AuthenticationPrincipal Jwt jwt) {
-        Todo todo = todoService.readTodoById(projectId, todoId, jwt);
+        Todo todo = readTodoService.readTodoById(projectId, todoId, jwt);
         return new ResponseEntity<>(todo, HttpStatus.OK);
     }
 
@@ -59,7 +63,7 @@ public class TodoController {
     })
     @GetMapping("/{projectId}/todos")
     public ResponseEntity<TodoResponseDTO> readAllTodos(@PathVariable String projectId, @RequestParam int page, @AuthenticationPrincipal Jwt jwt) {
-        TodoResponseDTO todos = todoService.readAllTodos(projectId, page, jwt);
+        TodoResponseDTO todos = readTodoService.readAllTodos(projectId, page, jwt);
         return new ResponseEntity<>(todos, HttpStatus.OK);
     }
 
@@ -72,7 +76,7 @@ public class TodoController {
     })
     @PutMapping("/{projectId}/todos/{todoId}")
     public ResponseEntity<Todo> updateTodo(@PathVariable String projectId, @PathVariable String todoId, @RequestBody @Valid UpdateTodoDTO updateTodoDTO, @AuthenticationPrincipal Jwt jwt) {
-        Todo updatedTodo = todoService.updateTodo(todoId, updateTodoDTO, projectId, jwt);
+        Todo updatedTodo = createAndUpdateTodoService.updateTodo(todoId, updateTodoDTO, projectId, jwt);
         return new ResponseEntity<>(updatedTodo, HttpStatus.OK);
     }
 
@@ -83,9 +87,9 @@ public class TodoController {
             @ApiResponse(responseCode = "404", description = "할 일을 찾을 수 없음", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
-    @DeleteMapping("/{projectId}/todos/{todoId}")
+    @PutMapping("/{projectId}/todos/{todoId}/delete")
     public ResponseEntity<String> deleteTodo(@PathVariable String projectId, @PathVariable String todoId, @AuthenticationPrincipal Jwt jwt) {
-        String deletedTodoId = todoService.deleteTodo(todoId, projectId, jwt);
+        String deletedTodoId = deleteAndRestoreTodoService.deleteTodo(todoId, projectId, jwt);
         return new ResponseEntity<>(deletedTodoId, HttpStatus.NO_CONTENT);
     }
 
@@ -101,7 +105,7 @@ public class TodoController {
     @PutMapping("/{projectId}/todos/{todoId}/restore")
     public ResponseEntity<Todo> restoreTodo(@PathVariable String todoId, @PathVariable String projectId, @AuthenticationPrincipal Jwt jwt) {
 
-        Todo restoredTodo = todoService.restoreTodo(todoId, projectId, jwt);
+        Todo restoredTodo = deleteAndRestoreTodoService.restoreTodo(todoId, projectId, jwt);
         return ResponseEntity.ok(restoredTodo);
     }
 

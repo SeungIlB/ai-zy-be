@@ -1,38 +1,7 @@
 package com.elice.ai_zy.project;
 
-import com.auth0.json.mgmt.users.User;
-import com.elice.ai_zy.projects.converter.ProjectDtoConverter;
-import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
-import com.elice.ai_zy.projects.dto.ProjectPostDto;
-import com.elice.ai_zy.projects.dto.ProjectResponseDto;
-import com.elice.ai_zy.projects.entity.Project;
-import com.elice.ai_zy.projects.repository.ProjectRepository;
-import com.elice.ai_zy.projects.service.impl.ProjectServiceImpl;
-import com.elice.ai_zy.user.entity.Role;
-import com.elice.ai_zy.user.entity.UserRole;
-import com.elice.ai_zy.user.repository.UserRoleRepository;
-import com.elice.ai_zy.user.service.UserService;
-import jakarta.mail.MessagingException;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.oauth2.jwt.Jwt;
-
-import java.io.UnsupportedEncodingException;
-import java.time.LocalDateTime;
-import java.util.*;
-
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
 
 public class ProjectServiceTest {
 //    @Mock

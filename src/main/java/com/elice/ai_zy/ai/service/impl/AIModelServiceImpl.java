@@ -5,10 +5,10 @@ import com.elice.ai_zy.ai.service.AIModelService;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
-import com.elice.ai_zy.proceedings.service.ProceedingsService;
+import com.elice.ai_zy.proceedings.service.ReadProceedingsService;
 import com.elice.ai_zy.todo.dto.CreateTodoDTO;
 import com.elice.ai_zy.todo.dto.State;
-import com.elice.ai_zy.todo.service.TodoService;
+import com.elice.ai_zy.todo.service.CreateAndUpdateTodoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
@@ -23,39 +23,34 @@ import java.time.LocalDateTime;
 public class AIModelServiceImpl implements AIModelService {
 
     private final OpenAiChatModel openAiChatModel;
-    private final ProceedingsService proceeduresService;
-    private final TodoService todoService;
+    private final ReadProceedingsService readProceedingsService;
+    private final CreateAndUpdateTodoService createAndUpdateTodoService;
 
     public AIModelServiceImpl(
             OpenAiChatModel openAiChatModel,
-            ProceedingsService proceeduresService,
-            TodoService todoService
+            CreateAndUpdateTodoService createAndUpdateTodoService,
+            ReadProceedingsService readProceedingsService
     ) {
         this.openAiChatModel = openAiChatModel;
-        this.proceeduresService = proceeduresService;
-        this.todoService = todoService;
+        this.readProceedingsService = readProceedingsService;
+        this.createAndUpdateTodoService = createAndUpdateTodoService;
     }
 
 
     public String generateSummaryFromProceedings(AIChatRequest aiChatRequest, Jwt jwt){
 
         try {
-            Proceedings proceedings = proceeduresService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getTag(), jwt);
+            Proceedings proceedings = readProceedingsService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getTag(), jwt);
 
             String promptText = """
                     당신은 스마트한 AI 비서입니다.
-                    아래 회의록을 분석하고, **중요한 내용만 간결하게 요약**해주세요.
+                    아래 회의록을 분석하고, **중요한 내용만 간결하게 100자 이내로 요약**해주세요.
                     
                     요약 규칙\s
                     - 중요한 논의 사항과 결론을 중심으로 정리
                     - 필요 없는 정보는 생략
                     - 이해하기 쉽게 문장으로 정리
 
-                    📌 [회의 요약]
-                    - 주요 논의 사항:\s
-                    - 결정된 사항:\s
-                    - 추가 논의가 필요한 항목:\s
-                    \s
                     회의록:
                     %s
             """.formatted(proceedings.getContents());
@@ -101,7 +96,7 @@ public class AIModelServiceImpl implements AIModelService {
 
 
             // Todo 저장 로직 실행
-            todoService.createTodo(createTodoDTO, aiChatRequest.getProjectId(), jwt);
+            createAndUpdateTodoService.createTodo(createTodoDTO, aiChatRequest.getProjectId(), jwt);
 
         } catch (Exception e) {
             log.error("할 일 저장 중 오류 발생", e);
