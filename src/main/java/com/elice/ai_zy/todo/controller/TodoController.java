@@ -87,7 +87,7 @@ public class TodoController {
             @ApiResponse(responseCode = "404", description = "할 일을 찾을 수 없음", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
-    @DeleteMapping("/{projectId}/todos/{todoId}")
+    @PutMapping("/{projectId}/todos/{todoId}/delete")
     public ResponseEntity<String> deleteTodo(@PathVariable String projectId, @PathVariable String todoId, @AuthenticationPrincipal Jwt jwt) {
         String deletedTodoId = deleteAndRestoreTodoService.deleteTodo(todoId, projectId, jwt);
         return new ResponseEntity<>(deletedTodoId, HttpStatus.NO_CONTENT);
