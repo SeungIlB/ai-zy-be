@@ -50,7 +50,7 @@ public class ReadProceedingsServiceImpl implements ReadProceedingsService {
         log.info("전체 Proceedings 조회 요청: projectId={}, page={}, username={}", projectId, page, owner);
         entityFinderService.findProjectById(projectId);
         PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.ASC, "createdAt"));
-        Page<Proceedings> proceedingsPage = proceedingsRepository.findByProjectId(projectId, pageRequest);
+        Page<Proceedings> proceedingsPage = proceedingsRepository.findByProjectIdAndDeletedAtIsNull(projectId, pageRequest);
         log.info("조회된 Proceedings 개수: {}", proceedingsPage.getNumberOfElements());
 
         ProceedingsResponseDTO responseDTO = new ProceedingsResponseDTO();
