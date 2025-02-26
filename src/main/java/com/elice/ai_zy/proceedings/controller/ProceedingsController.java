@@ -101,7 +101,7 @@ public class ProceedingsController {
             @ApiResponse(responseCode = "404", description = "회의록을 찾을 수 없음", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
-    @DeleteMapping("/{projectId}/proceedings/{proceedingsId}")
+    @PutMapping("/{projectId}/proceedings/{proceedingsId}/delete")
     public ResponseEntity<String> deleteProceeding(
             @Parameter(description = "회의록 ID", required = true) @PathVariable String proceedingsId,
             @Parameter(description = "프로젝트 ID", required = true) @PathVariable String projectId,

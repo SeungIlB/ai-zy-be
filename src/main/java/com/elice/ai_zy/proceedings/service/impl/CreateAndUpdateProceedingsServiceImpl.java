@@ -68,12 +68,16 @@ public class CreateAndUpdateProceedingsServiceImpl implements CreateAndUpdatePro
             throw new CustomException(ErrorType.UNAUTHORIZED);
         }
 
+        // attendeeNames 값 업데이트 여부 체크 (변경이 없다면 기존 값 그대로 사용)
+        List<String> updatedAttendees = dto.getAttendees() != null && !dto.getAttendees().isEmpty()
+                ? dto.getAttendees() : proceedings.getAttendeeNames();
+
         proceedings = Proceedings.builder()
                 .proceedingsId(proceedings.getProceedingsId())
                 .title(dto.getTitle() != null ? dto.getTitle() : proceedings.getTitle())
                 .contents(dto.getContents() != null ? dto.getContents() : proceedings.getContents())
                 .tags(dto.getTags() != null ? dto.getTags() : proceedings.getTags())
-                .attendeeNames(dto.getAttendees())
+                .attendeeNames(updatedAttendees)
                 .owner(owner.getName())
                 .project(project)
                 .createdAt(proceedings.getCreatedAt())
