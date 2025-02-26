@@ -43,7 +43,7 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
 
         log.info("Proceedings 삭제: projectId={}, proceedingsId={}, username={}", projectId, proceedingId, owner);
 
-        Proceedings updatedProceedings = Proceedings.builder()
+        proceedings = Proceedings.builder()
                 .proceedingsId(proceedings.getProceedingsId())
                 .title(proceedings.getTitle())
                 .contents(proceedings.getContents())
@@ -56,7 +56,7 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
                 .deletedAt(LocalDateTime.now())
                 .build();
 
-        proceedingsRepository.save(updatedProceedings);
+        proceedingsRepository.save(proceedings);
 
         return proceedingId;
     }
