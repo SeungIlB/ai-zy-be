@@ -1,11 +1,9 @@
 package com.elice.ai_zy.ai.entity;
 
 
-import com.elice.ai_zy.user.entity.User;
 import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;
-import lombok.Setter;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.time.LocalDateTime;

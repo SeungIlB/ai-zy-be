@@ -1,12 +1,9 @@
 package com.elice.ai_zy.projects.converter;
 
-import com.auth0.json.mgmt.users.User;
-import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
-import com.elice.ai_zy.projects.dto.ProjectResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectSelectAllDto;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.user.repository.UserRoleRepository;
-import com.elice.ai_zy.user.service.UserService;
+import com.elice.ai_zy.user.service.impl.UserServiceImpl;
 import com.elice.ai_zy.user.entity.Role;
 import org.springframework.stereotype.Component;
 
@@ -18,9 +15,9 @@ import java.util.stream.Collectors;
 public class ProjectDtoConverter {
 
     private final UserRoleRepository userRoleRepository;
-    private final UserService userService;
+    private final UserServiceImpl userService;
 
-    public ProjectDtoConverter(UserRoleRepository userRoleRepository, UserService userService) {
+    public ProjectDtoConverter(UserRoleRepository userRoleRepository, UserServiceImpl userService) {
         this.userRoleRepository = userRoleRepository;
         this.userService = userService;
     }
