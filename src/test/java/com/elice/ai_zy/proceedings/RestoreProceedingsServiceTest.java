@@ -60,7 +60,7 @@ class RestoreProceedingsServiceTest {
                 .owner("김민수")
                 .project(mockProject)
                 .createdAt(LocalDateTime.now())
-                .deletedAt(LocalDateTime.now()) // 삭제된 상태
+                .deletedAt(LocalDateTime.now())
                 .build();
 
         lenient().when(mockJwt.getSubject()).thenReturn("auth0|testUserId");
@@ -91,10 +91,8 @@ class RestoreProceedingsServiceTest {
 
     @Test
     void restoreProceedings_proceedingNotFound() {
-        // given
         when(entityFinderService.findProceedingsById(proceedingId)).thenThrow(new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND));
 
-        // when & then
         assertThatThrownBy(() -> proceedingsService.restoreProceedings(proceedingId, projectId, mockJwt))
                 .isInstanceOf(CustomException.class)
                 .hasMessageContaining(ErrorType.PROCEEDINGS_NOT_FOUND.getMessage());
@@ -102,10 +100,8 @@ class RestoreProceedingsServiceTest {
 
     @Test
     void restoreProceedings_projectNotFound() {
-        // given
         when(entityFinderService.findProjectById(projectId)).thenThrow(new CustomException(ErrorType.PROJECT_NOT_FOUND));
 
-        // when & then
         assertThatThrownBy(() -> proceedingsService.restoreProceedings(proceedingId, projectId, mockJwt))
                 .isInstanceOf(CustomException.class)
                 .hasMessageContaining(ErrorType.PROJECT_NOT_FOUND.getMessage());
@@ -113,12 +109,10 @@ class RestoreProceedingsServiceTest {
 
     @Test
     void restoreProceedings_alreadyActive() {
-        // given
         mockProceeding = mock(Proceedings.class);
         when(entityFinderService.findProceedingsById(proceedingId)).thenReturn(mockProceeding);
         doThrow(new CustomException(ErrorType.ALREADY_PROCEEDINGS_RESTORED)).when(entityFinderService).alreadyDeleted(mockProceeding);
 
-        // when & then
         assertThatThrownBy(() -> proceedingsService.restoreProceedings(proceedingId, projectId, mockJwt))
                 .isInstanceOf(CustomException.class)
                 .hasMessageContaining(ErrorType.ALREADY_PROCEEDINGS_RESTORED.getMessage());
