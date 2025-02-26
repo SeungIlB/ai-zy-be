@@ -1,6 +1,5 @@
 package com.elice.ai_zy.projects.converter;
 
-
 import com.elice.ai_zy.projects.dto.ProjectSelectAllDto;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.user.entity.UserRole;
@@ -9,7 +8,6 @@ import com.elice.ai_zy.user.service.UserService;
 import com.elice.ai_zy.user.entity.Role;
 import org.springframework.stereotype.Component;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
