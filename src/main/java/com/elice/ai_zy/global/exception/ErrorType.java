@@ -21,6 +21,7 @@ public enum ErrorType {
     ALREADY_EXISTS(HttpStatus.CONFLICT,"이미 존재하는 데이터입니다."),
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "유효하지 않은 입력값입니다."),
     NULL_POINT_EXCEPTION(HttpStatus.INTERNAL_SERVER_ERROR, "null값 입니다."),
+    MISSING_REQUIRED_VALUE(HttpStatus.BAD_REQUEST, "필수 입력 값이 누락되었습니다."),
 
     // Proceedings
     PROJECT_NOT_FOUND(HttpStatus.NOT_FOUND,"프로젝트를 찾을 수 없습니다."),
