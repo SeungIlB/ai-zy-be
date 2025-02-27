@@ -112,25 +112,21 @@ public class ProjectServiceTest {
     @Test
     @DisplayName("✅ 프로젝트 생성 성공")
     void testPostProject() throws Exception {
-        // Given
         when(projectRepository.save(any(Project.class))).thenReturn(project);
         when(userRoleRepository.save(any(UserRole.class))).thenReturn(userRole);
         doNothing().when(inviteService).sendEmail(anyString(), anyString());
 
-        // When
         ResponseEntity<?> response = projectService.postProject(projectPostDto, jwt);
 
-        // Then
         assertEquals(200, response.getStatusCodeValue());
         verify(projectRepository, times(1)).save(any(Project.class));
         verify(userRoleRepository, times(1)).save(any(UserRole.class));
-        verify(inviteService, times(1)).sendEmail(eq("test@example.com"), anyString());
+        verify(inviteService, times(1)).sendEmailAsync(eq("test@example.com"), anyString());
     }
 
     @Test
     @DisplayName("✅ 프로젝트 조회 성공")
     void testSelectAllProject() {
-        // Given
         List<UserRole> userRoles = Collections.singletonList(userRole);
         List<Project> projects = Collections.singletonList(project);
         List<String> projectIds = Collections.singletonList(PROJECT_ID);
@@ -141,10 +137,8 @@ public class ProjectServiceTest {
         when(projectRepository.findAllByIdIn(eq(projectIds), any(PageRequest.class))).thenReturn(projectPage);
         when(projectDtoConverter.convertToAllDto(any(Project.class))).thenReturn(projectSelectAllDto);
 
-        // When
         ProjectResponseDto result = projectService.selectAllProject(AUTH0_ID, 0);
 
-        // Then
         assertNotNull(result);
         assertEquals(1, result.getContent().size());
         assertEquals(PROJECT_ID, result.getContent().get(0).getId());
@@ -154,14 +148,11 @@ public class ProjectServiceTest {
     @Test
     @DisplayName("✅ 프로젝트 수정 성공")
     void testUpdateProject() {
-        // Given
         when(projectRepository.findById(PROJECT_ID)).thenReturn(Optional.of(project));
         when(projectRepository.save(any(Project.class))).thenReturn(project);
 
-        // When
         ResponseEntity<?> response = projectService.updateProject(projectPostDto, PROJECT_ID);
 
-        // Then
         assertEquals(200, response.getStatusCodeValue());
         verify(projectRepository, times(1)).findById(PROJECT_ID);
         verify(projectRepository, times(1)).save(any(Project.class));
@@ -170,15 +161,12 @@ public class ProjectServiceTest {
     @Test
     @DisplayName("✅ 프로젝트 삭제 성공 - 관리자 권한")
     void testDeleteProject_AsManager() {
-        // Given
         when(userRoleRepository.findByAuth0IdAndProjectId(AUTH0_ID, PROJECT_ID))
                 .thenReturn(Optional.of(userRole));
         when(projectRepository.findById(PROJECT_ID)).thenReturn(Optional.of(project));
 
-        // When
         ResponseEntity<?> response = projectService.deleteProject(PROJECT_ID, AUTH0_ID);
 
-        // Then
         assertEquals(200, response.getStatusCodeValue());
         assertNotNull(project.getDeletedAt());
         verify(userRoleRepository, times(1)).findByAuth0IdAndProjectId(AUTH0_ID, PROJECT_ID);
@@ -188,7 +176,6 @@ public class ProjectServiceTest {
     @Test
     @DisplayName("❌ 프로젝트 삭제 실패 - 권한 없음")
     void testDeleteProject_NotManager() {
-        // Given
         UserRole memberRole = new UserRole();
         memberRole.setProject(project);
         memberRole.setAuth0Id(AUTH0_ID);
@@ -197,10 +184,8 @@ public class ProjectServiceTest {
         when(userRoleRepository.findByAuth0IdAndProjectId(AUTH0_ID, PROJECT_ID))
                 .thenReturn(Optional.of(memberRole));
 
-        // When
         ResponseEntity<?> response = projectService.deleteProject(PROJECT_ID, AUTH0_ID);
 
-        // Then
         assertEquals(400, response.getStatusCodeValue());
         assertEquals("프로젝트 삭제 권한이 없습니다.", response.getBody());
         verify(userRoleRepository, times(1)).findByAuth0IdAndProjectId(AUTH0_ID, PROJECT_ID);
@@ -210,14 +195,11 @@ public class ProjectServiceTest {
     @Test
     @DisplayName("❌ 프로젝트 삭제 실패 - 프로젝트 없음")
     void testDeleteProject_ProjectNotFound() {
-        // Given
         when(userRoleRepository.findByAuth0IdAndProjectId(AUTH0_ID, PROJECT_ID))
                 .thenReturn(Optional.empty());
 
-        // When
         ResponseEntity<?> response = projectService.deleteProject(PROJECT_ID, AUTH0_ID);
 
-        // Then
         assertEquals(400, response.getStatusCodeValue());
         assertEquals("프로젝트 삭제에 실패하였습니다.", response.getBody());
         verify(userRoleRepository, times(1)).findByAuth0IdAndProjectId(AUTH0_ID, PROJECT_ID);
