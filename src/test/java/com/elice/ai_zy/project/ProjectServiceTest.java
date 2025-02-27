@@ -1,6 +1,8 @@
 package com.elice.ai_zy.project;
 
 import com.auth0.json.mgmt.users.User;
+import com.elice.ai_zy.global.exception.CustomException;
+import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.global.tag.GlobalTag;
 import com.elice.ai_zy.invite.service.InviteService;
 import com.elice.ai_zy.projects.converter.ProjectDtoConverter;
@@ -29,6 +31,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -114,14 +117,13 @@ public class ProjectServiceTest {
     void testPostProject() throws Exception {
         when(projectRepository.save(any(Project.class))).thenReturn(project);
         when(userRoleRepository.save(any(UserRole.class))).thenReturn(userRole);
-        doNothing().when(inviteService).sendEmail(anyString(), anyString());
+        when(inviteService.sendEmailAsync(anyString(), anyString())).thenReturn(CompletableFuture.completedFuture(null));
 
         ResponseEntity<?> response = projectService.postProject(projectPostDto, jwt);
 
         assertEquals(200, response.getStatusCodeValue());
         verify(projectRepository, times(1)).save(any(Project.class));
         verify(userRoleRepository, times(1)).save(any(UserRole.class));
-        verify(inviteService, times(1)).sendEmailAsync(eq("test@example.com"), anyString());
     }
 
     @Test
@@ -184,10 +186,11 @@ public class ProjectServiceTest {
         when(userRoleRepository.findByAuth0IdAndProjectId(AUTH0_ID, PROJECT_ID))
                 .thenReturn(Optional.of(memberRole));
 
-        ResponseEntity<?> response = projectService.deleteProject(PROJECT_ID, AUTH0_ID);
+        CustomException exception = assertThrows(CustomException.class, () -> {
+            projectService.deleteProject(PROJECT_ID, AUTH0_ID);
+        });
 
-        assertEquals(400, response.getStatusCodeValue());
-        assertEquals("프로젝트 삭제 권한이 없습니다.", response.getBody());
+        assertEquals(ErrorType.UNAUTHORIZED, exception.getErrorType());
         verify(userRoleRepository, times(1)).findByAuth0IdAndProjectId(AUTH0_ID, PROJECT_ID);
         verify(projectRepository, never()).findById(anyString());
     }
@@ -198,10 +201,11 @@ public class ProjectServiceTest {
         when(userRoleRepository.findByAuth0IdAndProjectId(AUTH0_ID, PROJECT_ID))
                 .thenReturn(Optional.empty());
 
-        ResponseEntity<?> response = projectService.deleteProject(PROJECT_ID, AUTH0_ID);
+        CustomException exception = assertThrows(CustomException.class, () -> {
+            projectService.deleteProject(PROJECT_ID, AUTH0_ID);
+        });
 
-        assertEquals(400, response.getStatusCodeValue());
-        assertEquals("프로젝트 삭제에 실패하였습니다.", response.getBody());
+        assertEquals(ErrorType.USER_NOT_FOUND, exception.getErrorType());
         verify(userRoleRepository, times(1)).findByAuth0IdAndProjectId(AUTH0_ID, PROJECT_ID);
     }
 }

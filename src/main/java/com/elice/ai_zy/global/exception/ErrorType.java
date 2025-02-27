@@ -49,7 +49,15 @@ public enum ErrorType {
     TODO_NOT_FOUND(HttpStatus.NOT_FOUND, "Todo 목록을 찾을 수 없습니다."),
     TODO_SAVE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "Todo 저장에 실패했습니다."),
     ALREADY_TODO_RESTORED(HttpStatus.BAD_REQUEST, "이미 복구된 Todo 입니다."),
-    INVALID_TODO_DTO(HttpStatus.BAD_REQUEST, "유효하지 않은 TODO DTO 입니다.");
+    INVALID_TODO_DTO(HttpStatus.BAD_REQUEST, "유효하지 않은 TODO DTO 입니다."),
+
+    //Invite
+    EMAIL_NOT_SENT(HttpStatus.INTERNAL_SERVER_ERROR, "이메일 전송에 실패했습니다."),
+    NOT_SIGN_MEMBER(HttpStatus.BAD_REQUEST, "가입되어 있는 회원이 아닙니다."),
+    ALREADY_JOIN_PROJECT(HttpStatus.CONFLICT, "이미 프로젝트에 참여하였습니다."),
+    REMOVE_NOT_MEMBER(HttpStatus.BAD_REQUEST,"해당 유저를 삭제 하지 못하였습니다."),
+    FOUND_NOT_PM(HttpStatus.BAD_REQUEST,"현재 PM을 찾을 수 없습니다."),
+    FOUND_NOT_NEW_PM(HttpStatus.BAD_REQUEST,"새로운 PM으로 지정할 사용자를 찾을 수 없습니다.");
 
     private final HttpStatus code;
     private final String message;
