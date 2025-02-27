@@ -70,12 +70,12 @@ class RestoreProceedingsServiceTest {
     }
 
     @Test
-    void restoreProceedings_success() {
+    void restoreProceedingsTest_Success() {
         Proceedings mockProceeding = Proceedings.builder()
                 .proceedingsId(proceedingId)
                 .build();
 
-        doNothing().when(entityFinderService).alreadyDeleted(any(Proceedings.class));  // any(Proceedings.class) 사용
+        doNothing().when(entityFinderService).alreadyRestored(any(Proceedings.class));  // any(Proceedings.class) 사용
 
         when(proceedingsRepository.save(any(Proceedings.class))).thenReturn(mockProceeding);
 
@@ -90,7 +90,7 @@ class RestoreProceedingsServiceTest {
 
 
     @Test
-    void restoreProceedings_proceedingNotFound() {
+    void restoreProceedingsTest_ProceedingNotFound() {
         when(entityFinderService.findProceedingsById(proceedingId)).thenThrow(new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND));
 
         assertThatThrownBy(() -> proceedingsService.restoreProceedings(proceedingId, projectId, mockJwt))
@@ -99,7 +99,7 @@ class RestoreProceedingsServiceTest {
     }
 
     @Test
-    void restoreProceedings_projectNotFound() {
+    void restoreProceedingsTest_ProjectNotFound() {
         when(entityFinderService.findProjectById(projectId)).thenThrow(new CustomException(ErrorType.PROJECT_NOT_FOUND));
 
         assertThatThrownBy(() -> proceedingsService.restoreProceedings(proceedingId, projectId, mockJwt))
@@ -108,10 +108,10 @@ class RestoreProceedingsServiceTest {
     }
 
     @Test
-    void restoreProceedings_alreadyActive() {
+    void restoreProceedingsTest_AlreadyActive() {
         mockProceeding = mock(Proceedings.class);
         when(entityFinderService.findProceedingsById(proceedingId)).thenReturn(mockProceeding);
-        doThrow(new CustomException(ErrorType.ALREADY_PROCEEDINGS_RESTORED)).when(entityFinderService).alreadyDeleted(mockProceeding);
+        doThrow(new CustomException(ErrorType.ALREADY_PROCEEDINGS_RESTORED)).when(entityFinderService).alreadyRestored(mockProceeding);
 
         assertThatThrownBy(() -> proceedingsService.restoreProceedings(proceedingId, projectId, mockJwt))
                 .isInstanceOf(CustomException.class)

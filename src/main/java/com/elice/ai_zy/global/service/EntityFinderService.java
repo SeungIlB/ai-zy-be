@@ -100,7 +100,7 @@ public class EntityFinderService {
     }
 
     @Transactional(readOnly = true)
-    public void alreadyDeleted(Proceedings proceedings) {
+    public void alreadyRestored(Proceedings proceedings) {
         if (proceedings == null) {
             log.warn("회의록 객체가 null입니다.");
             throw new CustomException(ErrorType.NULL_POINT_EXCEPTION);

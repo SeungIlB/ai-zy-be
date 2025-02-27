@@ -70,7 +70,7 @@ class DeleteProceedingsServiceTest {
     }
 
     @Test
-    void testDeleteProceeding_projectNotFound() {
+    void deleteProceedingTest_ProjectNotFound() {
         String proceedingId = UUID.randomUUID().toString();
         String projectId = UUID.randomUUID().toString();
 
@@ -87,7 +87,7 @@ class DeleteProceedingsServiceTest {
     }
 
     @Test
-    void testDeleteProceeding_proceedingsNotFound() {
+    void deleteProceedingTest_ProceedingsNotFound() {
         String proceedingId = UUID.randomUUID().toString();
         String projectId = UUID.randomUUID().toString();
 
@@ -105,7 +105,7 @@ class DeleteProceedingsServiceTest {
     }
 
     @Test
-    void testDeleteProceeding_success() {
+    void deleteProceedingTest_Success() {
         String proceedingId = UUID.randomUUID().toString();
         String projectId = UUID.randomUUID().toString();
 
