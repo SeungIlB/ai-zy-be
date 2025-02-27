@@ -67,7 +67,7 @@ public class CreateTodoServiceTest {
     }
 
     @Test
-    void createTodo_success() {
+    void createTodo_Success() {
         // given
         when(entityFinderService.findUserByJwt(jwt)).thenReturn(owner);
         when(entityFinderService.findProjectById("projectId")).thenReturn(mockProject);
@@ -90,7 +90,7 @@ public class CreateTodoServiceTest {
     }
 
     @Test
-    void createTodo_projectNotFound() {
+    void createTodo_ProjectNotFound() {
         // given
         when(entityFinderService.findUserByJwt(jwt)).thenReturn(owner);
         when(entityFinderService.findProjectById("projectId")).thenThrow(new CustomException(ErrorType.PROJECT_NOT_FOUND));
@@ -104,7 +104,7 @@ public class CreateTodoServiceTest {
     }
 
     @Test
-    void createTodo_userNotFound() {
+    void createTodo_UserNotFound() {
         // given
         when(entityFinderService.findUserByJwt(jwt)).thenThrow(new CustomException(ErrorType.USER_NOT_FOUND));
 

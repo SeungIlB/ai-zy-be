@@ -68,7 +68,7 @@ public class DeleteTodoServiceTest {
     }
 
     @Test
-    void deleteTodo_success() {
+    void deleteTodo_Success() {
         // given
         when(entityFinderService.findUserByJwt(jwt)).thenReturn(owner);
         when(entityFinderService.findProjectById(mockProject.getId())).thenReturn(mockProject);
@@ -85,7 +85,7 @@ public class DeleteTodoServiceTest {
     }
 
     @Test
-    void deleteTodo_projectNotFound() {
+    void deleteTodo_ProjectNotFound() {
         // given
         when(entityFinderService.findUserByJwt(jwt)).thenReturn(owner);
         when(entityFinderService.findProjectById(mockProject.getId())).thenThrow(new CustomException(ErrorType.PROJECT_NOT_FOUND));
@@ -99,7 +99,7 @@ public class DeleteTodoServiceTest {
     }
 
     @Test
-    void deleteTodo_todoNotFound() {
+    void deleteTodo_TodoNotFound() {
         // given
         when(entityFinderService.findUserByJwt(jwt)).thenReturn(owner);
         when(entityFinderService.findProjectById(mockProject.getId())).thenReturn(mockProject);
@@ -114,7 +114,7 @@ public class DeleteTodoServiceTest {
     }
 
     @Test
-    void deleteTodo_userNotFound() {
+    void deleteTodo_UserNotFound() {
         // given
         when(entityFinderService.findUserByJwt(jwt)).thenThrow(new CustomException(ErrorType.USER_NOT_FOUND));
 
