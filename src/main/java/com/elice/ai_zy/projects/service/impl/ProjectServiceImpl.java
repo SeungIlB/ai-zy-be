@@ -1,5 +1,6 @@
 package com.elice.ai_zy.projects.service.impl;
 
+import ch.qos.logback.classic.Logger;
 import com.elice.ai_zy.invite.service.InviteService;
 import com.elice.ai_zy.projects.converter.ProjectDtoConverter;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
@@ -19,8 +20,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.UnsupportedEncodingException;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +33,7 @@ public class ProjectServiceImpl implements ProjectService {
     private final UserRoleRepository userRoleRepository;
     private final ProjectDtoConverter projectDtoConverter;
     private final InviteService inviteService;
+    Logger log;
 
     public ProjectServiceImpl(ProjectRepository projectRepository, UserRoleRepository userRoleRepository, ProjectDtoConverter projectDtoConverter, InviteService inviteService) {
         this.projectRepository = projectRepository;
@@ -41,6 +45,9 @@ public class ProjectServiceImpl implements ProjectService {
     @Transactional
     @Override
     public ResponseEntity<?> postProject(ProjectPostDto projectPostDto, Jwt jwt) throws MessagingException, UnsupportedEncodingException {
+        System.out.println("-------------------------------------------------------------");
+        System.out.println(Instant.now());
+        System.out.println("-------------------------------------------------------------");
 
         Project project = new Project();
 
@@ -57,10 +64,22 @@ public class ProjectServiceImpl implements ProjectService {
         userRoleRepository.save(userRole);
 
         if (projectPostDto.getInvitedTeamMembers() != null && !projectPostDto.getInvitedTeamMembers().isEmpty()) {
-            for (String email : projectPostDto.getInvitedTeamMembers()) {
-                inviteService.sendEmail(email, project.getId());
-            }
+            Project finalProject = project;
+            CompletableFuture.runAsync(() -> {
+                projectPostDto.getInvitedTeamMembers().parallelStream()
+                        .forEach(email -> {
+                            try {
+                                inviteService.sendEmailAsync(email, finalProject.getId());
+                            } catch (Exception e) {
+                                log.error("Failed to send invitation email to {}: {}", email, e.getMessage());
+                            }
+                        });
+            });
         }
+
+        System.out.println("-------------------------------------------------------------");
+        System.out.println(Instant.now());
+        System.out.println("-------------------------------------------------------------");
         return ResponseEntity.ok(200);
     }
 
