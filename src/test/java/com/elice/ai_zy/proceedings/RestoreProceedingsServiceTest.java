@@ -70,7 +70,7 @@ class RestoreProceedingsServiceTest {
     }
 
     @Test
-    void restoreProceedings_success() {
+    void restoreProceedingsTest_Success() {
         Proceedings mockProceeding = Proceedings.builder()
                 .proceedingsId(proceedingId)
                 .build();
@@ -90,7 +90,7 @@ class RestoreProceedingsServiceTest {
 
 
     @Test
-    void restoreProceedings_proceedingNotFound() {
+    void restoreProceedingsTest_ProceedingNotFound() {
         when(entityFinderService.findProceedingsById(proceedingId)).thenThrow(new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND));
 
         assertThatThrownBy(() -> proceedingsService.restoreProceedings(proceedingId, projectId, mockJwt))
@@ -99,7 +99,7 @@ class RestoreProceedingsServiceTest {
     }
 
     @Test
-    void restoreProceedings_projectNotFound() {
+    void restoreProceedingsTest_ProjectNotFound() {
         when(entityFinderService.findProjectById(projectId)).thenThrow(new CustomException(ErrorType.PROJECT_NOT_FOUND));
 
         assertThatThrownBy(() -> proceedingsService.restoreProceedings(proceedingId, projectId, mockJwt))
@@ -108,7 +108,7 @@ class RestoreProceedingsServiceTest {
     }
 
     @Test
-    void restoreProceedings_alreadyActive() {
+    void restoreProceedingsTest_AlreadyActive() {
         mockProceeding = mock(Proceedings.class);
         when(entityFinderService.findProceedingsById(proceedingId)).thenReturn(mockProceeding);
         doThrow(new CustomException(ErrorType.ALREADY_PROCEEDINGS_RESTORED)).when(entityFinderService).alreadyDeleted(mockProceeding);

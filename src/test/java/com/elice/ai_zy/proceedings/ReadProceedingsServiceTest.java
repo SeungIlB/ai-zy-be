@@ -73,7 +73,7 @@ public class ReadProceedingsServiceTest {
         }
 
     @Test
-    void testReadProceedingById_success() {
+    void readProceedingByIdTest_Success() {
         String proceedingId = UUID.randomUUID().toString();
         String projectId = mockProject.getId();
 
@@ -95,7 +95,7 @@ public class ReadProceedingsServiceTest {
         verify(entityFinderService, times(1)).findProceedingsById(proceedingId);
     }
     @Test
-    void testReadProceedingById_projectNotFound() {
+    void readProceedingByIdTest_ProjectNotFound() {
         String proceedingId = UUID.randomUUID().toString();
         String projectId = UUID.randomUUID().toString();
 
@@ -111,7 +111,7 @@ public class ReadProceedingsServiceTest {
         verify(entityFinderService, never()).findProceedingsById(anyString()); // 실행되지 않아야 함
     }
     @Test
-    void testReadProceedingById_proceedingsNotFound() {
+    void readProceedingByIdTest_ProceedingsNotFound() {
         String proceedingId = UUID.randomUUID().toString();
         String projectId = mockProject.getId();
 
@@ -128,7 +128,7 @@ public class ReadProceedingsServiceTest {
         verify(entityFinderService, times(1)).findProceedingsById(proceedingId);
     }
     @Test
-    void testReadAllProceedings_success() {
+    void readAllProceedingsTest_Success() {
         String projectId = mockProject.getId();
         int page = 0;
 
@@ -153,7 +153,7 @@ public class ReadProceedingsServiceTest {
         verify(proceedingsRepository, times(1)).findByProjectIdAndDeletedAtIsNull(eq(projectId), any(PageRequest.class));
     }
     @Test
-    void testReadAllProceedings_projectNotFound() {
+    void readAllProceedingsTest_projectNotFound() {
         String projectId = UUID.randomUUID().toString();
         int page = 0;
 
@@ -171,7 +171,7 @@ public class ReadProceedingsServiceTest {
     }
 
     @Test
-    void testReadAllProceedings_proceedingsNotFound() {
+    void readAllProceedingsTest_proceedingsNotFound() {
         String projectId = mockProject.getId();
         int page = 0;
 
