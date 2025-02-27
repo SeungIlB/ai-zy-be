@@ -1,6 +1,8 @@
 package com.elice.ai_zy.projects.service.impl;
 
 import ch.qos.logback.classic.Logger;
+import com.elice.ai_zy.global.exception.CustomException;
+import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.invite.service.InviteService;
 import com.elice.ai_zy.projects.converter.ProjectDtoConverter;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
@@ -138,23 +140,19 @@ public class ProjectServiceImpl implements ProjectService {
     @Transactional
     @Override
     public ResponseEntity<?> deleteProject(String projectId, String userId) {
-        try{
+
             UserRole userRole = userRoleRepository.findByAuth0IdAndProjectId(userId, projectId)
-                            .orElseThrow(() -> new IllegalArgumentException("해당 프로젝트에 소속이 된 유저를 찾지 못하였습니다."));
+                            .orElseThrow(() -> new CustomException(ErrorType.USER_NOT_FOUND));
 
             if (userRole.getRole() != Role.MANAGER) {
-                return ResponseEntity.badRequest().body("프로젝트 삭제 권한이 없습니다.");
+                throw  new CustomException(ErrorType.UNAUTHORIZED);
             }
 
             Project project = projectRepository.findById(projectId)
-                    .orElseThrow(() -> new IllegalArgumentException("해당 프로젝트를 찾을 수 없습니다."));
+                    .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
 
             project.setDeletedAt(LocalDateTime.now());
 
             return ResponseEntity.ok(200);
-        }catch (Exception e){
-            e.printStackTrace();
-            return ResponseEntity.badRequest().body("프로젝트 삭제에 실패하였습니다.");
-        }
     }
 }
