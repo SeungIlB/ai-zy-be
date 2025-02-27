@@ -49,7 +49,7 @@ public class ReadProceedingsServiceImpl implements ReadProceedingsService {
         User owner = entityFinderService.findUserByJwt(jwt);
         log.info("전체 Proceedings 조회 요청: projectId={}, page={}, username={}", projectId, page, owner);
         entityFinderService.findProjectById(projectId);
-        PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.ASC, "createdAt"));
+        PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<Proceedings> proceedingsPage = proceedingsRepository.findByProjectIdAndDeletedAtIsNull(projectId, pageRequest);
         log.info("조회된 Proceedings 개수: {}", proceedingsPage.getNumberOfElements());
 
