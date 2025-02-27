@@ -93,7 +93,7 @@ public class AIChatServiceTest {
 
     }
 
-    @DisplayName("유효하지 않은 action이 들어오면 CustomException 발생")
+    @DisplayName("유효하지 않은 action이 들어오면 AI_CHAT_INVALID_ACTION 발생")
     @Test
     void givenInvalidMode_whenGetAIChat_thenThrowCustomException() {
 
