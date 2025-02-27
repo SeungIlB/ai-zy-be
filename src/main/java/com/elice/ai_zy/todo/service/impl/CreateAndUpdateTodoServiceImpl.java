@@ -55,7 +55,7 @@ public class CreateAndUpdateTodoServiceImpl implements CreateAndUpdateTodoServic
         todo = Todo.builder()
                 .id(todo.getId())
                 .title(dto.getTitle() != null ? dto.getTitle() : todo.getTitle())
-                .state(dto.getState())
+                .state(dto.getState() != null ? dto.getState() : todo.getState())
                 .assigneeName(owner.getName())
                 .project(project)
                 .createdAt(todo.getCreatedAt())
