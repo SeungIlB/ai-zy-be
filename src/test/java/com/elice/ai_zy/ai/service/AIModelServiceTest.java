@@ -29,6 +29,7 @@ public class AIModelServiceTest {
     @InjectMocks
     AIModelServiceImpl aiModelServiceImpl;
 
+
     @Test
     void testGenerateSummaryFromProceedings() {
         // given

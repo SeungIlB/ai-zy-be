@@ -44,6 +44,9 @@ public class AIChatServiceImpl implements AIChatService {
 
         AIChatCommand command = aiChatCommandFactory.getCommand(action);
 
+        if(command == null)
+            throw new CustomException(ErrorType.AI_CHAT_INVALID_ACTION);
+
         String result = command.execute(aiChatRequest, jwt);
 
         AIChat savedAIChat = saveAIChat(aiChatRequest, action, result);
