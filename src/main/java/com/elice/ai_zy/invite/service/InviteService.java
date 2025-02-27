@@ -9,7 +9,6 @@ import java.io.UnsupportedEncodingException;
 import java.util.concurrent.CompletableFuture;
 
 public interface InviteService {
-    ResponseEntity<?> sendEmail(String email, String projectId) throws MessagingException, UnsupportedEncodingException;
     CompletableFuture<Void> sendEmailAsync(String email, String projectId);
     ResponseEntity<?> acceptRequest(String token);
     ResponseEntity<?> deleteMember(String projectId, Jwt jwt);
