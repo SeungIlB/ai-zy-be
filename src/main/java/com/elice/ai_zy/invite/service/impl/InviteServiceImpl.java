@@ -1,5 +1,6 @@
 package com.elice.ai_zy.invite.service.impl;
 
+import ch.qos.logback.classic.Logger;
 import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.invite.dto.ChangeRequestDto;
 import com.elice.ai_zy.invite.service.InviteService;
@@ -18,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import io.jsonwebtoken.Jwts;
@@ -27,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 public class InviteServiceImpl implements InviteService {
@@ -45,12 +48,31 @@ public class InviteServiceImpl implements InviteService {
 
     private final ProjectRepository projectRepository;
 
+    Logger log;
+
     @Autowired
     public InviteServiceImpl(JavaMailSender emailSender, UserRoleRepository userRoleRepository, UserServiceImpl userService, ProjectRepository projectRepository) {
         this.emailSender = emailSender;
         this.userRoleRepository = userRoleRepository;
         this.userService = userService;
         this.projectRepository = projectRepository;
+    }
+
+    @Async
+    @Override
+    public CompletableFuture<Void> sendEmailAsync(String email, String projectId) {
+        final String cleanedEmail = email.trim().replaceAll("\\s+", "");
+
+        return CompletableFuture.runAsync(() -> {
+            try {
+                String token = provideToken(cleanedEmail, projectId);
+                MimeMessage emailForm = createEmailForm(cleanedEmail, token);
+                emailSender.send(emailForm);
+            } catch (Exception e) {
+                log.error("Email sending failed: {}", e.getMessage());
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Override
@@ -125,6 +147,12 @@ public class InviteServiceImpl implements InviteService {
         if (user == null){
             return ResponseEntity.ok("해당 이메일은 가입이 되어있지 않은 메일입니다. 가입후에 다시 진행해 주세요");
         }
+
+        Optional<UserRole> checkUserRole = userRoleRepository.findByAuth0IdAndProjectId(user.getId(), projectId);
+        if (checkUserRole.isPresent()){
+            return ResponseEntity.ok("해당 프로젝트에 이미 소속 되었습니다.");
+        }
+
             UserRole userRole = new UserRole();
         
             Project project = projectRepository.findById(projectId)
