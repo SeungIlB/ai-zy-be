@@ -75,7 +75,7 @@ class RestoreProceedingsServiceTest {
                 .proceedingsId(proceedingId)
                 .build();
 
-        doNothing().when(entityFinderService).alreadyDeleted(any(Proceedings.class));  // any(Proceedings.class) 사용
+        doNothing().when(entityFinderService).alreadyRestored(any(Proceedings.class));  // any(Proceedings.class) 사용
 
         when(proceedingsRepository.save(any(Proceedings.class))).thenReturn(mockProceeding);
 
@@ -111,7 +111,7 @@ class RestoreProceedingsServiceTest {
     void restoreProceedingsTest_AlreadyActive() {
         mockProceeding = mock(Proceedings.class);
         when(entityFinderService.findProceedingsById(proceedingId)).thenReturn(mockProceeding);
-        doThrow(new CustomException(ErrorType.ALREADY_PROCEEDINGS_RESTORED)).when(entityFinderService).alreadyDeleted(mockProceeding);
+        doThrow(new CustomException(ErrorType.ALREADY_PROCEEDINGS_RESTORED)).when(entityFinderService).alreadyRestored(mockProceeding);
 
         assertThatThrownBy(() -> proceedingsService.restoreProceedings(proceedingId, projectId, mockJwt))
                 .isInstanceOf(CustomException.class)
