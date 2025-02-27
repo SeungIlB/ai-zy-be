@@ -9,4 +9,6 @@ public interface AIModelService {
     String generateSummaryFromProceedings(AIChatRequest aiChatRequest, Jwt jwt);
     String generateTodo(AIChatRequest aiChatRequest, Jwt jwt);
 
+    String generateTodoTest(AIChatRequest aiChatRequest, Jwt jwt);
+
 }
