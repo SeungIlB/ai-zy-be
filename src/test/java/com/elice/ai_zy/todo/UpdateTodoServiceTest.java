@@ -90,9 +90,9 @@ public class UpdateTodoServiceTest {
 
         // Then
         assertNotNull(result);
-        assertEquals(updateTodoDTO.getTitle(), result.getTitle()); // ✅ 제목이 변경되었는지 확인
-        assertEquals(updateTodoDTO.getState(), result.getState()); // ✅ 상태가 변경되었는지 확인
-        assertEquals(owner.getName(), result.getAssigneeName()); // ✅ 담당자가 동일한지 확인
+        assertEquals(updateTodoDTO.getTitle(), result.getTitle());
+        assertEquals(updateTodoDTO.getState(), result.getState());
+        assertEquals(owner.getName(), result.getAssigneeName());
         verify(todoRepository, times(1)).save(any(Todo.class));
     }
 
