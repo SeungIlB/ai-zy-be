@@ -46,10 +46,7 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Transactional
     @Override
-    public ResponseEntity<?> postProject(ProjectPostDto projectPostDto, Jwt jwt) throws MessagingException, UnsupportedEncodingException {
-        System.out.println("-------------------------------------------------------------");
-        System.out.println(Instant.now());
-        System.out.println("-------------------------------------------------------------");
+    public ResponseEntity<?> postProject(ProjectPostDto projectPostDto, Jwt jwt){
 
         Project project = new Project();
 
@@ -79,9 +76,6 @@ public class ProjectServiceImpl implements ProjectService {
             });
         }
 
-        System.out.println("-------------------------------------------------------------");
-        System.out.println(Instant.now());
-        System.out.println("-------------------------------------------------------------");
         return ResponseEntity.ok(200);
     }
 
@@ -90,7 +84,7 @@ public class ProjectServiceImpl implements ProjectService {
     public ResponseEntity<?> updateProject(ProjectPostDto projectPostDto, String projectId) {
 
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new IllegalArgumentException("해당 프로젝트를 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
 
         project.setTitle(projectPostDto.getTitle());
         project.setDescription(projectPostDto.getDescription());

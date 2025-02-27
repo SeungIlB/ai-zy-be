@@ -22,8 +22,9 @@ public class InviteController {
     }
 
     @PostMapping
-    public ResponseEntity<?> sendEmail(@RequestBody EmailRequestDto emailRequestDto)throws MessagingException, UnsupportedEncodingException {
-        return ResponseEntity.ok(inviteService.sendEmail(emailRequestDto.getEmail(), emailRequestDto.getProjectId()));
+    public ResponseEntity<?> sendEmail(@RequestBody EmailRequestDto emailRequestDto) {
+        inviteService.sendEmailAsync(emailRequestDto.getEmail(), emailRequestDto.getProjectId());
+        return ResponseEntity.ok("200");
     }
 
     @GetMapping("/{token}")

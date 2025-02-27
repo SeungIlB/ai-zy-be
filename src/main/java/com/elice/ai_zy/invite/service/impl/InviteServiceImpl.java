@@ -2,6 +2,8 @@ package com.elice.ai_zy.invite.service.impl;
 
 import ch.qos.logback.classic.Logger;
 import com.auth0.json.mgmt.users.User;
+import com.elice.ai_zy.global.exception.CustomException;
+import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.invite.dto.ChangeRequestDto;
 import com.elice.ai_zy.invite.service.InviteService;
 import com.elice.ai_zy.projects.entity.Project;
@@ -70,20 +72,9 @@ public class InviteServiceImpl implements InviteService {
                 emailSender.send(emailForm);
             } catch (Exception e) {
                 log.error("Email sending failed: {}", e.getMessage());
-                throw new RuntimeException(e);
+                throw new CustomException(ErrorType.EMAIL_NOT_SENT);
             }
         });
-    }
-
-    @Override
-    public ResponseEntity<?> sendEmail(String email, String projectId) throws MessagingException, UnsupportedEncodingException {
-        email = email.trim();
-        email = email.replaceAll("\\s+", "");
-
-        String token = provideToken(email, projectId);
-        MimeMessage emailForm = createEmailForm(email, token);
-        emailSender.send(emailForm);
-        return ResponseEntity.ok("이메일이 정상적으로 전송이 되었습니다. " + email);
     }
 
     public String provideToken(String email, String projectId) {
@@ -137,7 +128,6 @@ public class InviteServiceImpl implements InviteService {
 
     @Override
     public ResponseEntity<?> acceptRequest(String token) {
-        try{
 
         String email = getClaimFromToken(token, "sub", String.class);
         String projectId = getClaimFromToken(token, "projectId", String.class);
@@ -145,18 +135,18 @@ public class InviteServiceImpl implements InviteService {
         User user = userService.findUserByEmail(email);
 
         if (user == null){
-            return ResponseEntity.ok("해당 이메일은 가입이 되어있지 않은 메일입니다. 가입후에 다시 진행해 주세요");
+            throw new CustomException(ErrorType.NOT_SIGN_MEMBER);
         }
 
         Optional<UserRole> checkUserRole = userRoleRepository.findByAuth0IdAndProjectId(user.getId(), projectId);
         if (checkUserRole.isPresent()){
-            return ResponseEntity.ok("해당 프로젝트에 이미 소속 되었습니다.");
+            throw new CustomException(ErrorType.ALREADY_JOIN_PROJECT);
         }
 
             UserRole userRole = new UserRole();
         
             Project project = projectRepository.findById(projectId)
-                    .orElseThrow(() -> new IllegalArgumentException("해당 프로젝트를 찾을 수 없습니다."));
+                    .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
             
             userRole.setProject(project);
             userRole.setAuth0Id(user.getId());
@@ -164,11 +154,6 @@ public class InviteServiceImpl implements InviteService {
             userRoleRepository.save(userRole);
 
             return ResponseEntity.ok("환영합니다");
-            
-        }catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.ok("오류가 발생하였습니다.");
-        }
     }
 
     //토큰 값을 통하여 프로젝트 아이디 및 유저이메일 찾기
@@ -186,20 +171,20 @@ public class InviteServiceImpl implements InviteService {
         int deletedCount = userRoleRepository.deleteByAuth0IdAndProjectId(jwt.getSubject(), projectId);
 
         if (deletedCount == 0) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("해당 유저를 삭제 하지 못하였습니다");
+            throw new CustomException(ErrorType.REMOVE_NOT_MEMBER);
         }
 
-        return ResponseEntity.status(HttpStatus.OK).body("200");
+        return ResponseEntity.ok("200");
     }
 
     @Override
     public ResponseEntity<?> updateRole(ChangeRequestDto changeRequestDto, Jwt jwt) {
 
         UserRole oldPm = userRoleRepository.findByAuth0IdAndProjectId(jwt.getSubject(), changeRequestDto.getProjectId())
-                .orElseThrow(() -> new IllegalArgumentException("현재 PM을 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorType.FOUND_NOT_PM));
 
         UserRole newPm = userRoleRepository.findByAuth0IdAndProjectId(userService.findUserByEmail(changeRequestDto.getEmail()).getId(), changeRequestDto.getProjectId())
-                .orElseThrow(() -> new IllegalArgumentException("새로운 PM으로 지정할 사용자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorType.FOUND_NOT_NEW_PM));
 
         oldPm.setRole(Role.MEMBER);
         newPm.setRole(Role.MANAGER);
