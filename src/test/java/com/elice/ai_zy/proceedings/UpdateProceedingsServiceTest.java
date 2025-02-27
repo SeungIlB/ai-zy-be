@@ -91,7 +91,7 @@ class UpdateProceedingsServiceTest {
 
 
     @Test
-    void updateProceeding_success() {
+    void updateProceedingTest_Success() {
         when(proceedingsRepository.save(any(Proceedings.class)))
                 .thenAnswer(invocation -> {
                     Proceedings savedProceedings = invocation.getArgument(0);
@@ -119,7 +119,7 @@ class UpdateProceedingsServiceTest {
 
 
     @Test
-    void updateProceeding_proceedingsNotFound() {
+    void updateProceedingTest_ProceedingsNotFound() {
         when(entityFinderService.findProceedingsById(proceedingId)).thenThrow(new CustomException(ErrorType.PROCEEDINGS_NOT_FOUND));
 
         CustomException exception = assertThrows(CustomException.class,
@@ -129,7 +129,7 @@ class UpdateProceedingsServiceTest {
     }
 
     @Test
-    void updateProceeding_projectNotFound() {
+    void updateProceedingTest_ProjectNotFound() {
         when(entityFinderService.findProjectById(projectId)).thenThrow(new CustomException(ErrorType.PROJECT_NOT_FOUND));
 
         CustomException exception = assertThrows(CustomException.class,
@@ -139,7 +139,7 @@ class UpdateProceedingsServiceTest {
     }
 
     @Test
-    void updateProceeding_unauthorized() {
+    void updateProceedingTest_Unauthorized() {
         when(entityFinderService.findUserByJwt(mockJwt)).thenThrow(new CustomException(ErrorType.UNAUTHORIZED));
 
         CustomException exception = assertThrows(CustomException.class,

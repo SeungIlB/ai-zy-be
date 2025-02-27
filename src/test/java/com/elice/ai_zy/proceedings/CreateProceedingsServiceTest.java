@@ -68,7 +68,6 @@ class CreateProceedingsServiceTest {
         mockJwt = mock(Jwt.class);
         lenient().when(mockJwt.getSubject()).thenReturn("auth0|testUserId");
 
-        // 여기서 실제 사용되지 않는 Mock 설정이 있는지 확인하고 제거할 것!
         when(entityFinderService.findUserByJwt(mockJwt)).thenReturn(new com.auth0.json.mgmt.users.User());
         lenient().when(entityFinderService.findProjectById(anyString())).thenReturn(mockProject);
         lenient().doNothing().when(entityFinderService).validateProceedingsDto(validDto);
@@ -76,8 +75,7 @@ class CreateProceedingsServiceTest {
 
 
     @Test
-    void createProceedings_success() {
-        // given
+    void createProceedings_Success() {
         Proceedings proceedings = Proceedings.builder()
                 .title(validDto.getTitle())
                 .contents(validDto.getContents())
@@ -90,10 +88,8 @@ class CreateProceedingsServiceTest {
 
         when(proceedingsRepository.save(any(Proceedings.class))).thenReturn(proceedings);
 
-        // when
         Proceedings result = createProceedingsService.createProceedings(validDto, mockProject.getId(), mockJwt);
 
-        // then
         assertThat(result).isNotNull();
         assertThat(result.getTitle()).isEqualTo(validDto.getTitle());
         assertThat(result.getOwner()).isEqualTo(validDto.getOwnerName());
@@ -101,12 +97,10 @@ class CreateProceedingsServiceTest {
     }
 
     @Test
-    void createProceedings_projectNotFound() {
-        // given
+    void createProceedings_ProjectNotFound() {
         when(entityFinderService.findProjectById("invalidProjectId"))
                 .thenThrow(new CustomException(ErrorType.PROJECT_NOT_FOUND));
 
-        // when & then
         CustomException exception = assertThrows(CustomException.class,
                 () -> createProceedingsService.createProceedings(validDto, "invalidProjectId", mockJwt));
 
@@ -114,12 +108,10 @@ class CreateProceedingsServiceTest {
     }
 
     @Test
-    void createProceedings_unauthorized() {
-        // given
+    void createProceedings_Unauthorized() {
         when(entityFinderService.findUserByJwt(mockJwt))
                 .thenThrow(new CustomException(ErrorType.UNAUTHORIZED));
 
-        // when & then
         CustomException exception = assertThrows(CustomException.class,
                 () -> createProceedingsService.createProceedings(validDto, mockProject.getId(), mockJwt));
 
@@ -127,12 +119,10 @@ class CreateProceedingsServiceTest {
     }
 
     @Test
-    void createProceedings_invalid_proceedingsDTO() {
-        // given
+    void createProceedings_Invalid_ProceedingsDTO() {
         doThrow(new CustomException(ErrorType.INVALID_PROCEEDINGS_DTO))
                 .when(entityFinderService).validateProceedingsDto(any(BaseProceedingsDTO.class));
 
-        // when & then
         CustomException exception = assertThrows(CustomException.class,
                 () -> createProceedingsService.createProceedings(validDto, mockProject.getId(), mockJwt));
 

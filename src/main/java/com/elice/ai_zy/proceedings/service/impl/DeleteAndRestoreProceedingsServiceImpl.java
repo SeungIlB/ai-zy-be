@@ -39,7 +39,6 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
         User owner = entityFinderService.findUserByJwt(jwt);
         Project project = entityFinderService.findProjectById(projectId);
         Proceedings proceedings = entityFinderService.findProceedingsById(proceedingId);
-        entityFinderService.alreadyDeleted(proceedings);
 
         log.info("Proceedings 삭제: projectId={}, proceedingsId={}, username={}", projectId, proceedingId, owner);
 
@@ -66,7 +65,7 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
         User owner = entityFinderService.findUserByJwt(jwt);
         Project project = entityFinderService.findProjectById(projectId);
         Proceedings proceedings = entityFinderService.findProceedingsById(proceedingId);
-        entityFinderService.alreadyDeleted(proceedings);
+        entityFinderService.alreadyRestored(proceedings);
 
         log.info("Proceedings 복구: projectId={}, proceedingsId={}, username={}", projectId, proceedingId, owner);
 
