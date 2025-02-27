@@ -23,6 +23,7 @@ public enum ErrorType {
     NULL_POINT_EXCEPTION(HttpStatus.INTERNAL_SERVER_ERROR, "null값 입니다."),
     MISSING_REQUIRED_VALUE(HttpStatus.BAD_REQUEST, "필수 입력 값이 누락되었습니다."),
 
+
     // Proceedings
     PROJECT_NOT_FOUND(HttpStatus.NOT_FOUND,"프로젝트를 찾을 수 없습니다."),
     PROCEEDINGS_NOT_FOUND(HttpStatus.NOT_FOUND, "회의록을 찾을 수 없습니다."),
