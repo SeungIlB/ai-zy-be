@@ -1,20 +1,16 @@
 package com.elice.ai_zy.projects.controller;
 
-import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
 import com.elice.ai_zy.projects.dto.ProjectResponseDto;
-import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.service.ProjectService;
 import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.UnsupportedEncodingException;
-import java.util.List;
 
 
 @RestController
@@ -48,7 +44,7 @@ public class ProjectsController {
 //        return ResponseEntity.ok(projectService.detailViewProject(projectId));
 //    }
 
-    @DeleteMapping("/{projectId}")
+    @PutMapping("/{projectId}")
     public ResponseEntity<?> deleteProject(@PathVariable String projectId, @AuthenticationPrincipal Jwt jwt){
         return projectService.deleteProject(projectId, jwt.getSubject());
     }
