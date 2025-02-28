@@ -81,12 +81,23 @@ public class AIModelServiceImpl implements AIModelService {
 
         String promptText = """
                     당신은 스마트한 AI 비서입니다.
-                    다음 입력에서 할일(todo)을 추출해주세요. 문장에 시간이 포함돼있다면 포함해서 한 문장으로 추출해주세요.
-                    만약 할일을 추출할 수 없다면 "할 일을 추출할 수 없음"이라고 보내줘.
+                    다음 입력에서 할일(todo)을 추출해주세요.
+                    
+                    **할 일 추출 기준**
+                    - 어떤 행위를 해야 하는지 포함 (예: ~하기, ~먹기, ~가기, ~준비하기 등)
+                    - 특정 시간이 포함된 경우 시간 정보도 포함
+                    - 명령문(~해라, ~하자, ~할까?)도 자연스럽게 변환
+                    - 만약 할 일을 추출할 수 없다면 "할 일을 추출할 수 없음"이라고 답변
                     
                     [예시]
-                    입력 : 오늘 저녁에 디자인팀 미팅 있음
-                    출력 : 오늘 저녁 디자인팀 미팅하기
+                    - 입력 : "오늘 저녁에 디자인팀 미팅"
+                      출력 : "오늘 저녁 디자인팀 미팅하기"
+                    - 입력 : "치킨 먹고 싶다"
+                      출력 : "치킨 먹기"
+                    - 입력 : "운동해야겠어"
+                      출력 : "운동하기"
+                    - 입력 : "나 배고파"
+                      출력 : "할 일을 추출할 수 없음"
 
                     입력:
                     %s
@@ -103,7 +114,7 @@ public class AIModelServiceImpl implements AIModelService {
         log.info("chat response {}", response);
 
         if (response.contains("할 일을 추출할 수 없음")) {
-            return "할 일을 추출할 수 없습니다. 다시 시도해주세요.";
+            return "할 일을 추출할 수 없습니다. 좀 더 자세하게 작성해주세요.";
         }
 
         saveTodoFromAIResponse(aiChatRequest, response, jwt);
