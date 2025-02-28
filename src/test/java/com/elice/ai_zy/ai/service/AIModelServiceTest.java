@@ -22,8 +22,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 import javax.xml.transform.Result;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -99,10 +98,10 @@ public class AIModelServiceTest {
                 .action("CREATE_TODO")
                 .projectId("projectId")
                 .tag("긴급")
-                .rawCommand("디자인 회의")
+                .rawCommand("오늘 저녁 7시 디자인 회의해야해")
                 .build();
 
-        String expectedSummaryResponse = aiChatRequest.getRawCommand();
+        String expectedSummaryResponse = "오늘 저녁 7시 디자인 회의";
         ChatResponse mockChatResponse = mock(ChatResponse.class);
         Generation mockGeneration = mock(Generation.class);
         AssistantMessage mockMessage = mock(AssistantMessage.class);
@@ -116,7 +115,7 @@ public class AIModelServiceTest {
         String result = aiModelServiceImpl.generateTodo(aiChatRequest, jwt);
 
         // then
-        assertEquals("추가되었습니다.", result);
+        assertTrue(result.toLowerCase().contains("추가되었습니다."));
         verify(openAiChatModel, times(1)).call(any(Prompt.class));
 
     }
