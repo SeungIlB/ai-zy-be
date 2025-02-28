@@ -24,16 +24,15 @@ public class ProjectDtoConverter {
     }
 
     public ProjectSelectAllDto convertToAllDto(Project project) {
+        String projectId = project.getId();
         ProjectSelectAllDto dto = convertToBasicDto(project);
 
-        List<UserRole> userRoles = userRoleRepository.findUserRoleByProjectId(project.getId());
+        List<UserRole> userRoles = userRoleRepository.findUserRoleByProjectId(projectId);
 
-        String managerId = userRoles.stream()
+        userRoles.stream()
                 .filter(userRole -> userRole.getRole() == Role.MANAGER)
-                .map(UserRole::getAuth0Id)
                 .findFirst()
-                .orElse(null);
-        dto.setOwnerId(managerId);
+                .ifPresent(managerRole -> dto.setOwnerId(managerRole.getAuth0Id()));
 
         Set<String> userIds = userRoles.stream()
                 .map(UserRole::getAuth0Id)
