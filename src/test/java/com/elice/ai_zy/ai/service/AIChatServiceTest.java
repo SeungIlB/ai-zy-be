@@ -76,8 +76,8 @@ public class AIChatServiceTest {
         jwt = Mockito.mock(Jwt.class);
     }
 
-    @Test
     @DisplayName("유효한 데이터로 getAIChat 호출 시 Mock 객체가 올바르게 호출됨")
+    @Test
     void givenValidRequest_whenGetAIChat_thenMocksAreCalledCorrectly() {
         // given
         AIChat.Action action = AIChat.Action.valueOf(aiChatRequest.getAction().toUpperCase());
@@ -171,8 +171,8 @@ public class AIChatServiceTest {
 
     }
 
-    @Test
     @DisplayName("command가 null일 때 AI_CHAT_INVALID_ACTION 발생")
+    @Test
     void givenNullCommand_whenGetAIChat_thenThrowNPE() {
         // Given
         AIChatRequest aiChatRequest = AIChatRequest.builder()
@@ -199,8 +199,8 @@ public class AIChatServiceTest {
         verify(aiChatRepository, never()).save(any());
     }
 
-    @Test
     @DisplayName("saveAIChat 실패 시 DataAccessException 발생")
+    @Test
     void whenSaveAIChatFails_thenThrowException() {
         // Given
         AIChatRequest aiChatRequest = AIChatRequest.builder()
