@@ -56,6 +56,8 @@ deploy:
   tags:
     - deploy
   script:
+    - echo "Stopping existing application..."
+    - pkill -f 'java -jar' || true  # 기존 Java 프로세스 종료, 실패해도 계속 진행
     - echo "Deploying application..."
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
     - export DOCKER_USERNAME=$DOCKER_USERNAME
