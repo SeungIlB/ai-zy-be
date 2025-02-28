@@ -1,27 +1,28 @@
-stages:
-  - build
-  - deploy
-
 default:
-  interruptible: true  # 새로운 파이프라인 트리거 시(push, MR 등) 이전 파이프라인 자동 취소
+  interruptible: true  # 새로운 파이프라인 트리거 시 이전 파이프라인 자동 취소
 
 variables:
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  ENV_COPY_PATH: .env
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"  # Gradle 데몬 비활성화로 메모리 사용 최적화
 
 # 캐시 설정
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
     - .gradle
-    - build
 
-# 빌드 작업 (테스트 포함)
-build:
-  stage: build
+stages:
+  - prebuild
+  - build
+  - deploy
+
+prebuild:
+  stage: prebuild
   tags:
     - build
   script:
-    - echo "Building application..."
+    - echo "$ENV_FILE" > ${ENV_COPY_PATH}
+    - ls -la ${ENV_COPY_PATH}  # .env 파일 존재 확인
     - chmod +x ./gradlew
     - ./gradlew clean build -x test
   artifacts:
@@ -33,20 +34,43 @@ build:
     - if: '$CI_COMMIT_BRANCH == "dev"'
       when: always
 
-# 배포 작업
+build:
+  stage: build
+  tags:
+    - docker
+  script:
+    - echo "Building docker image..."
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - docker build -t "$DOCKER_USERNAME"/ai-zy-server:latest -t "$DOCKER_USERNAME"/ai-zy-server:$CI_COMMIT_SHORT_SHA .
+    - docker push "$DOCKER_USERNAME"/ai-zy-server:latest
+    - docker push "$DOCKER_USERNAME"/ai-zy-server:$CI_COMMIT_SHORT_SHA
+    - echo "Build and push completed successfully."
+  artifacts:
+    paths:
+      - ${ENV_COPY_PATH}
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+      when: always
+
 deploy:
   stage: deploy
   tags:
     - deploy
   script:
+    - echo "Checking env file..."
+    - ls -la  # 현재 디렉토리 파일 목록 확인
+    - echo "Creating .env file directly in deploy stage..."
+    - echo "$ENV_FILE" > ${ENV_COPY_PATH}  # deploy 단계에서 직접 .env 파일 생성
+    - ls -la ${ENV_COPY_PATH}  # .env 파일 존재 확인
     - echo "Stopping existing application..."
-    - pkill -f 'ai_zy-0.0.1-SNAPSHOT.jar' || true
-    - sleep 5
+    - pkill -f 'java -jar' || true  # 기존 Java 프로세스 종료, 실패해도 계속 진행
     - echo "Deploying application..."
-    - echo "$ENV_FILE" > .env
-    - export $(cat .env | xargs)
-    - nohup java -jar build/libs/ai_zy-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod > app.log 2>&1 &
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - export DOCKER_USERNAME=$DOCKER_USERNAME
+    - docker-compose --env-file ${ENV_COPY_PATH} down
+    - docker-compose --env-file ${ENV_COPY_PATH} pull
+    - docker-compose --env-file ${ENV_COPY_PATH} up -d
     - echo "Application deployed successfully!"
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
-      when: always
+      when: always  # 수동 트리거 (선택적)
