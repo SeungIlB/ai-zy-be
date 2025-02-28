@@ -82,7 +82,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Transactional
-    @CacheEvict(value = "project", allEntries = true)
+    //@CacheEvict(value = "project", allEntries = true)
     @Override
     public ResponseEntity<?> updateProject(ProjectPostDto projectPostDto, String projectId) {
 
@@ -98,7 +98,7 @@ public class ProjectServiceImpl implements ProjectService {
         return ResponseEntity.ok(200);
     }
 
-    @Cacheable(value = "project", key = "#auth0Users + '_' + #page")
+    //@Cacheable(value = "project", key = "#auth0Users + '_' + #page")
     @Override
     public ProjectResponseDto selectAllProject(String userId, int page) {
         List<UserRole> userRoles = userRoleRepository.findByAuth0Id(userId);
@@ -135,7 +135,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
    */
 
-    @CacheEvict(value = "project", allEntries = true)
+    //@CacheEvict(value = "project", allEntries = true)
     @Transactional
     @Override
     public ResponseEntity<?> deleteProject(String projectId, String userId) {
