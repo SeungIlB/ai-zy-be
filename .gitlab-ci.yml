@@ -61,9 +61,9 @@ deploy:
     - echo "Deploying application..."
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
     - export DOCKER_USERNAME=$DOCKER_USERNAME
-    - docker-compose down
-    - docker-compose pull
-    - docker-compose up -d
+    - docker-compose --env-file ${ENV_COPY_PATH} down
+    - docker-compose --env-file ${ENV_COPY_PATH} pull
+    - docker-compose --env-file ${ENV_COPY_PATH} up -d
     - echo "Application deployed successfully!"
   rules:
     - if: '$CI_COMMIT_BRANCH == "test/deploy"'
