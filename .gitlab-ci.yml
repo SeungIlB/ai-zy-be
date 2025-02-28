@@ -22,6 +22,7 @@ prebuild:
     - build
   script:
     - echo "$ENV_FILE" > ${ENV_COPY_PATH}
+    - ls -la ${ENV_COPY_PATH}  # .env 파일 존재 확인
     - chmod +x ./gradlew
     - ./gradlew clean build -x test
   artifacts:
@@ -56,6 +57,11 @@ deploy:
   tags:
     - deploy
   script:
+    - echo "Checking env file..."
+    - ls -la  # 현재 디렉토리 파일 목록 확인
+    - echo "Creating .env file directly in deploy stage..."
+    - echo "$ENV_FILE" > ${ENV_COPY_PATH}  # deploy 단계에서 직접 .env 파일 생성
+    - ls -la ${ENV_COPY_PATH}  # .env 파일 존재 확인
     - echo "Stopping existing application..."
     - pkill -f 'java -jar' || true  # 기존 Java 프로세스 종료, 실패해도 계속 진행
     - echo "Deploying application..."
