@@ -21,7 +21,7 @@ prebuild:
   tags:
     - build
   script:
-    - cat ${ENV_FILE} > ${ENV_COPY_PATH}
+    - echo "$ENV_FILE" > ${ENV_COPY_PATH}
     - chmod +x ./gradlew
     - ./gradlew clean build -x test
   artifacts:
