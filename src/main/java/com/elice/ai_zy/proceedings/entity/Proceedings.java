@@ -14,7 +14,12 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Proceedings {
+@Table(
+        indexes = {
+                @Index(name = "idx_proceedings_projectId", columnList = "projectId"),
+                @Index(name = "idx_proceedings_projectId_createdAt", columnList = "projectId, createdAt DESC"),
+        }
+)public class Proceedings {
 
     @Id
     @GeneratedValue
