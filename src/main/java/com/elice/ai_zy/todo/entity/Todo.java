@@ -17,6 +17,13 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Table(
+        indexes = {
+                @Index(name = "idx_todo_projectId", columnList = "projectId"),
+                @Index(name = "idx_todo_projectId_state", columnList = "projectId, state"),
+                @Index(name = "idx_todo_createdAt", columnList = "createdAt DESC"),
+        }
+)
 public class Todo {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
