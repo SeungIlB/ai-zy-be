@@ -52,8 +52,6 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
                 .attendeeNames(proceedings.getAttendeeNames())
                 .owner(proceedings.getOwner())
                 .project(proceedings.getProject())
-                .createdAt(proceedings.getCreatedAt())
-                .updatedAt(proceedings.getUpdatedAt())
                 .deletedAt(LocalDateTime.now())
                 .build();
 
@@ -79,8 +77,6 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
                 .attendeeNames(proceedings.getAttendeeNames())
                 .owner(proceedings.getOwner())
                 .project(proceedings.getProject())
-                .createdAt(proceedings.getCreatedAt())
-                .updatedAt(LocalDateTime.now())
                 .deletedAt(null) // 복구 처리
                 .build();
 

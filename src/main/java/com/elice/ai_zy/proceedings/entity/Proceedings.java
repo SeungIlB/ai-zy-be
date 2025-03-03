@@ -1,5 +1,6 @@
 package com.elice.ai_zy.proceedings.entity;
 
+import com.elice.ai_zy.global.entity.BaseTimeEntity;
 import com.elice.ai_zy.global.tag.GlobalTag;
 import com.elice.ai_zy.projects.entity.Project;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -19,7 +20,7 @@ import java.util.List;
                 @Index(name = "idx_proceedings_projectId", columnList = "projectId"),
                 @Index(name = "idx_proceedings_projectId_createdAt", columnList = "projectId, createdAt DESC"),
         }
-)public class Proceedings {
+)public class Proceedings extends BaseTimeEntity {
 
     @Id
     @GeneratedValue
@@ -46,12 +47,6 @@ import java.util.List;
     @ElementCollection
     @Column(nullable = false)
     private List<String> attendeeNames;
-
-    @Column(nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(nullable = true)
-    private LocalDateTime updatedAt;
 
     @Column(nullable = true)
     private LocalDateTime deletedAt;

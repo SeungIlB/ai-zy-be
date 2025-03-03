@@ -37,8 +37,6 @@ public class DeleteAndRestoreTodoServiceImpl implements DeleteAndRestoreTodoServ
                 .state(todo.getState())
                 .assigneeName(todo.getAssigneeName())
                 .project(todo.getProject())
-                .createdAt(todo.getCreatedAt())
-                .updatedAt(todo.getUpdatedAt())
                 .deletedAt(LocalDateTime.now())
                 .build();
 
@@ -76,8 +74,6 @@ public class DeleteAndRestoreTodoServiceImpl implements DeleteAndRestoreTodoServ
                 .state(todo.getState())
                 .assigneeName(todo.getAssigneeName())
                 .project(todo.getProject())
-                .createdAt(todo.getCreatedAt())
-                .updatedAt(LocalDateTime.now())
                 .deletedAt(null)
                 .build();
 
