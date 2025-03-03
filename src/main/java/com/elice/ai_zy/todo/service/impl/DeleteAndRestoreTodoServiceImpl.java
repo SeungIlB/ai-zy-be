@@ -8,6 +8,7 @@ import com.elice.ai_zy.todo.repository.TodoRepository;
 import com.elice.ai_zy.todo.service.DeleteAndRestoreTodoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -47,7 +48,8 @@ public class DeleteAndRestoreTodoServiceImpl implements DeleteAndRestoreTodoServ
         return todoId;
     }
 
-    @Scheduled(cron = "0 0 3 * * ?") // 매일 새벽 3시에 실행
+    @Scheduled(cron = "0 0 3 * * ?")
+    @Async
     @Transactional
     public void autoDeleteExpiredTodos() {
         LocalDateTime cutoffDate = LocalDateTime.now().minusDays(7);
