@@ -9,6 +9,7 @@ import com.elice.ai_zy.projects.entity.Project;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
 
     @Scheduled(cron = "0 0 3 * * ?") // 매일 새벽 3시 실행
     @Transactional
+    @Async
     public void autoHardDeleteProceedings() {
         LocalDateTime cutoffDate = LocalDateTime.now().minusDays(7);
         List<Proceedings> expiredProceedings = proceedingsRepository.findAllByDeletedAtBefore(cutoffDate);
@@ -50,8 +52,6 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
                 .attendeeNames(proceedings.getAttendeeNames())
                 .owner(proceedings.getOwner())
                 .project(proceedings.getProject())
-                .createdAt(proceedings.getCreatedAt())
-                .updatedAt(proceedings.getUpdatedAt())
                 .deletedAt(LocalDateTime.now())
                 .build();
 
@@ -77,8 +77,6 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
                 .attendeeNames(proceedings.getAttendeeNames())
                 .owner(proceedings.getOwner())
                 .project(proceedings.getProject())
-                .createdAt(proceedings.getCreatedAt())
-                .updatedAt(LocalDateTime.now())
                 .deletedAt(null) // 복구 처리
                 .build();
 

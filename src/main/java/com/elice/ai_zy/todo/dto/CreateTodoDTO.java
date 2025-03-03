@@ -14,7 +14,7 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @SuperBuilder
 public class CreateTodoDTO extends BaseTodoDTO {
-    @NotNull(message = "생성일은 필수입니다.")
+
     @Schema(description = "회의록 생성일", example = "2025-02-18T14:00:00")
     private LocalDateTime createdAt;
 

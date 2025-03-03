@@ -35,7 +35,6 @@ public class CreateAndUpdateTodoServiceImpl implements CreateAndUpdateTodoServic
                 .state(dto.getState())
                 .assigneeName(owner.getName())
                 .project(project)
-                .createdAt(LocalDateTime.now())
                 .build();
 
         Todo savedTodo = todoRepository.save(todo);
@@ -58,8 +57,6 @@ public class CreateAndUpdateTodoServiceImpl implements CreateAndUpdateTodoServic
                 .state(dto.getState() != null ? dto.getState() : todo.getState())
                 .assigneeName(owner.getName())
                 .project(project)
-                .createdAt(todo.getCreatedAt())
-                .updatedAt(LocalDateTime.now())
                 .build();
 
         Todo updatedTodo = todoRepository.save(todo);
