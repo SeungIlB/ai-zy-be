@@ -16,7 +16,7 @@ import java.util.List;
 @AllArgsConstructor
 @SuperBuilder
 public class UpdateProceedingsDTO extends BaseProceedingsDTO {
-    @NotNull(message = "회의록 수정일은 필수 항목입니다.")
+
     @Schema(description = "회의록 수정일", example = "2025-02-18T14:00:00")
     private LocalDateTime updatedAt;
 
