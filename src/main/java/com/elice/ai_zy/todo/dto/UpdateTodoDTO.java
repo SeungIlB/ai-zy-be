@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @SuperBuilder
 public class UpdateTodoDTO extends BaseTodoDTO {
-    @NotNull(message = "수정일은 필수입니다.")
+
     @Schema(description = "수정일", example = "2025-02-18T14:00:00")
     private LocalDateTime updatedAt;
 
