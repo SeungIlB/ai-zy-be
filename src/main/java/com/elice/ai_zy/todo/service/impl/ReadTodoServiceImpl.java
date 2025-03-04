@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReadTodoServiceImpl implements ReadTodoService {
     private final TodoRepository todoRepository;
     private final EntityFinderService entityFinderService;
-    @Value("${pagination.proceedings.page-size}") // 환경 변수에서 가져오도록 수정 (기본값 7)
+    @Value("${pagination.proceedings.page-size}")
     private int pageSize;
 
     @Transactional(readOnly = true)
