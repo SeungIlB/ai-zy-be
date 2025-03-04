@@ -9,6 +9,7 @@ import com.elice.ai_zy.todo.repository.TodoRepository;
 import com.elice.ai_zy.todo.service.ReadTodoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -23,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReadTodoServiceImpl implements ReadTodoService {
     private final TodoRepository todoRepository;
     private final EntityFinderService entityFinderService;
+    @Value("${pagination.proceedings.page-size}") // 환경 변수에서 가져오도록 수정 (기본값 7)
+    private int pageSize;
 
     @Transactional(readOnly = true)
     public Todo readTodoById(String projectId, String todoId, Jwt jwt) {
@@ -41,7 +44,7 @@ public class ReadTodoServiceImpl implements ReadTodoService {
         log.info("전체 Todo 조회 요청: projectId={}, page={}, username={}", projectId, page, owner);
         entityFinderService.findProjectById(projectId);
 
-        PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.ASC, "createdAt"));
+        PageRequest pageRequest = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.ASC, "createdAt"));
         Page<Todo> todoPage = todoRepository.findByProjectIdAndDeletedAtIsNull(projectId, pageRequest);
 
         log.info("조회된 Todo 개수: {}", todoPage.getNumberOfElements());

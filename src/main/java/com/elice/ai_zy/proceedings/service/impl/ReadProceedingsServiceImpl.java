@@ -11,6 +11,7 @@ import com.elice.ai_zy.proceedings.service.ReadProceedingsService;
 import com.elice.ai_zy.projects.entity.Project;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -25,8 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReadProceedingsServiceImpl implements ReadProceedingsService {
     private final ProceedingsRepository proceedingsRepository;
     private final EntityFinderService entityFinderService;
-
-
+    @Value("${pagination.proceedings.page-size}") // 환경 변수에서 가져오도록 수정 (기본값 7)
+    private int pageSize;
 
 
     @Transactional(readOnly = true)
@@ -49,7 +50,7 @@ public class ReadProceedingsServiceImpl implements ReadProceedingsService {
         User owner = entityFinderService.findUserByJwt(jwt);
         log.info("전체 Proceedings 조회 요청: projectId={}, page={}, username={}", projectId, page, owner);
         entityFinderService.findProjectById(projectId);
-        PageRequest pageRequest = PageRequest.of(page, 7, Sort.by(Sort.Direction.DESC, "createdAt"));
+        PageRequest pageRequest = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<Proceedings> proceedingsPage = proceedingsRepository.findByProjectIdAndDeletedAtIsNull(projectId, pageRequest);
         log.info("조회된 Proceedings 개수: {}", proceedingsPage.getNumberOfElements());
 
