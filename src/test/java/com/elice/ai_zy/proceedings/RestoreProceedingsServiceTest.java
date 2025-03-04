@@ -59,7 +59,6 @@ class RestoreProceedingsServiceTest {
                 .tags(일반)
                 .owner("김민수")
                 .project(mockProject)
-                .createdAt(LocalDateTime.now())
                 .deletedAt(LocalDateTime.now())
                 .build();
 

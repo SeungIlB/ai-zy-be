@@ -62,7 +62,6 @@ public class CreateTodoServiceTest {
                 .state(createTodoDTO.getState())
                 .assigneeName(owner.getName())
                 .project(mockProject)
-                .createdAt(LocalDateTime.now())
                 .build();
     }
 

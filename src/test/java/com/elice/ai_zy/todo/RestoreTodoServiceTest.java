@@ -64,7 +64,6 @@ public class RestoreTodoServiceTest {
                 .state(createTodoDTO.getState())
                 .assigneeName(owner.getName())
                 .project(mockProject)
-                .createdAt(LocalDateTime.now())
                 .build();
     }
     @Test

@@ -78,8 +78,6 @@ class UpdateProceedingsServiceTest {
                 .tags(개발)
                 .project(mockProject)
                 .owner("Owner Name")
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
                 .build();
 
         when(entityFinderService.findUserByJwt(mockJwt)).thenReturn(new User());
@@ -103,8 +101,6 @@ class UpdateProceedingsServiceTest {
                             .tags(savedProceedings.getTags())
                             .owner(savedProceedings.getOwner())
                             .project(savedProceedings.getProject())
-                            .createdAt(savedProceedings.getCreatedAt())
-                            .updatedAt(LocalDateTime.now())
                             .build();
                 });
 
