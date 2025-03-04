@@ -29,12 +29,6 @@ public class CacheConfig {
     @Value("${cache.auth0ManagementToken.maximumSize}")
     private long tokenMaxSize;
 
-    @Value("${cache.project.expireAfterWrite}")
-    private Duration projectExpire;
-
-    @Value("${cache.project.maximumSize}")
-    private long projectMaxSize;
-
 
     @Bean
     public CacheManager cacheManager() {
@@ -55,13 +49,6 @@ public class CacheConfig {
                 .expireAfterWrite(tokenExpire)
                 .maximumSize(tokenMaxSize)
                 .build()));
-
-        //프로젝트 캐시
-        caches.add(new CaffeineCache("project",
-                Caffeine.newBuilder()
-                        .expireAfterWrite(projectExpire)
-                        .maximumSize(projectMaxSize)
-                        .build()));
 
         cacheManager.setCaches(caches);
         return cacheManager;
