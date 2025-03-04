@@ -46,6 +46,7 @@ abstract class BaseTodoServiceTest {
         lenient().when(jwt.getSubject()).thenReturn("user-auth0-id");
 
         todo = Todo.builder()
+                .id(UUID.randomUUID().toString())
                 .title(createTodoDTO.getTitle())
                 .state(createTodoDTO.getState())
                 .assigneeName(owner.getName())
