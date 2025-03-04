@@ -14,7 +14,4 @@ import java.util.List;
 public interface ProjectRepository extends JpaRepository<Project, String> {
     @Query("SELECT p FROM Project p WHERE p.id IN :ids AND p.deletedAt IS NULL")
     Page<Project> findAllByIdIn(@Param("ids") List<String> projectIds, Pageable pageable);
-
-    @Query("SELECT p FROM Project p WHERE p.id IN :ids AND p.deletedAt IS NULL")
-    List<Project> findAllById(@Param("ids") List<String> projectIds);
 }

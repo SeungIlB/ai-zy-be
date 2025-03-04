@@ -124,28 +124,6 @@ public class ProjectServiceImpl implements ProjectService {
         return responseDto;
     }
 
-    @Override
-    public ProjectResponseDto selectAllProject(String userId) {
-        List<UserRole> userRoles = userRoleRepository.findByAuth0Id(userId);
-
-        List<String> projectIds = userRoles.stream()
-                .map(userRole -> userRole.getProject().getId())
-                .distinct()
-                .collect(Collectors.toList());
-
-        List<Project> projects = projectRepository.findAllById(projectIds);
-
-        ProjectResponseDto responseDto = new ProjectResponseDto();
-
-        List<ProjectSelectAllDto> content = projects.stream()
-                .map(projectDtoConverter::convertToAllDto)
-                .collect(Collectors.toList());
-
-        responseDto.setContent(content);
-
-        return responseDto;
-    }
-
     /*  @Override
     public ProjectDetailResponseDto detailViewProject(String projectId) {
 

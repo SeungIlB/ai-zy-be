@@ -39,11 +39,6 @@ public class ProjectsController {
         return ResponseEntity.ok(projects);
     }
 
-    @GetMapping("/select")
-    public ResponseEntity<ProjectResponseDto> selectAllNotPageProject(@AuthenticationPrincipal Jwt jwt) {
-        ProjectResponseDto projects = projectService.selectAllProject(jwt.getSubject()  );
-        return ResponseEntity.ok(projects);
-    }
 
 //    @GetMapping("/{projectId}")
 //    public ResponseEntity<ProjectDetailResponseDto> detailedViewProject(@PathVariable String projectId){

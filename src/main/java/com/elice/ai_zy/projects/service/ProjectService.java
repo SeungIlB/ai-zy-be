@@ -14,7 +14,6 @@ public interface ProjectService {
     ResponseEntity<?> postProject(ProjectPostDto projectPostDto, Jwt jwt) throws MessagingException, UnsupportedEncodingException;
     ResponseEntity<?> updateProject(ProjectPostDto projectPostDto, String projectId);
     ProjectResponseDto selectAllProject(String userId, int page);
-    ProjectResponseDto selectAllProject(String userId);
     //ProjectDetailResponseDto detailViewProject(String projectId);
     ResponseEntity<?> deleteProject(String projectId, String userId);
 }
