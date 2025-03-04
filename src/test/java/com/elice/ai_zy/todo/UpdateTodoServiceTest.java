@@ -25,44 +25,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class UpdateTodoServiceTest {
+public class UpdateTodoServiceTest extends BaseTodoServiceTest{
     @InjectMocks
     private CreateAndUpdateTodoServiceImpl createAndUpdateTodoService;
 
     @Mock
-    private TodoRepository todoRepository;
-
-    @Mock
-    private EntityFinderService entityFinderService;
-
-    private Project mockProject;
-    private User owner;
-    private Jwt jwt;
-    private Todo todo;
     private UpdateTodoDTO updateTodoDTO;
-
-    @BeforeEach
-    void setUp() {
-        mockProject = new Project();
-        mockProject.setId(UUID.randomUUID().toString());
-
-        owner = new User();
-        owner.setName("김민수");
-
-        jwt = mock(Jwt.class);
-
-        todo = Todo.builder()
-                .id(UUID.randomUUID().toString())
-                .title("기존 제목")
-                .state(State.업무)
-                .assigneeName(owner.getName())
-                .project(mockProject)
-                .build();
-
-        updateTodoDTO = new UpdateTodoDTO();
-        updateTodoDTO.setTitle("수정된 제목");
-        updateTodoDTO.setState(State.업무);
-    }
 
     @Test
     void updateTodoTest_Success() {

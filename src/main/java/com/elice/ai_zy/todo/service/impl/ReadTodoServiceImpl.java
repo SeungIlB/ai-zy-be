@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReadTodoServiceImpl implements ReadTodoService {
     private final TodoRepository todoRepository;
     private final EntityFinderService entityFinderService;
+
     @Value("${pagination.proceedings.page-size}")
     private int pageSize;
 
