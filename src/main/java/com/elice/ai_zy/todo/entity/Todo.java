@@ -1,5 +1,6 @@
 package com.elice.ai_zy.todo.entity;
 
+import com.elice.ai_zy.global.entity.BaseTimeEntity;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.todo.dto.State;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -17,7 +18,14 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Todo {
+@Table(
+        indexes = {
+                @Index(name = "idx_todo_projectId", columnList = "projectId"),
+                @Index(name = "idx_todo_projectId_state", columnList = "projectId, state"),
+                @Index(name = "idx_todo_createdAt", columnList = "createdAt DESC"),
+        }
+)
+public class Todo extends BaseTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(columnDefinition = "CHAR(36)", unique = true, nullable = false)
@@ -37,12 +45,6 @@ public class Todo {
 
     @Column(nullable = false)
     private String assigneeName;
-
-    @Column(nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(nullable = true)
-    private LocalDateTime updatedAt;
 
     @Column(nullable = true)
     private LocalDateTime deletedAt;

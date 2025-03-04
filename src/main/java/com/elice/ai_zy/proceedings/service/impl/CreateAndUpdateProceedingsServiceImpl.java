@@ -45,7 +45,6 @@ public class CreateAndUpdateProceedingsServiceImpl implements CreateAndUpdatePro
                 .owner(owner.getName())
                 .attendeeNames(dto.getAttendees())
                 .project(project)
-                .createdAt(LocalDateTime.now())
                 .build();
 
         Proceedings savedProceedings = proceedingsRepository.save(proceedings);
@@ -70,8 +69,6 @@ public class CreateAndUpdateProceedingsServiceImpl implements CreateAndUpdatePro
                 .attendeeNames(updatedAttendees)
                 .owner(owner.getName())
                 .project(project)
-                .createdAt(proceedings.getCreatedAt())
-                .updatedAt(LocalDateTime.now())
                 .build();
 
         Proceedings updatedProceedings = proceedingsRepository.save(proceedings);
