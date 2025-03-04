@@ -25,7 +25,7 @@ public class ReadTodoServiceImpl implements ReadTodoService {
     private final TodoRepository todoRepository;
     private final EntityFinderService entityFinderService;
 
-    @Value("${pagination.proceedings.page-size}")
+    @Value("${pagination.page-size}")
     private int pageSize;
 
     @Transactional(readOnly = true)

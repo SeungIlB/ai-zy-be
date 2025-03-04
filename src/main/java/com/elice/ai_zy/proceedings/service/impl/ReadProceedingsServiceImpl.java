@@ -26,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReadProceedingsServiceImpl implements ReadProceedingsService {
     private final ProceedingsRepository proceedingsRepository;
     private final EntityFinderService entityFinderService;
-    @Value("${pagination.proceedings.page-size}")
+    @Value("${pagination.page-size}")
     private int pageSize;
 
 
