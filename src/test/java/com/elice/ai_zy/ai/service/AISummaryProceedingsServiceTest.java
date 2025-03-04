@@ -1,11 +1,10 @@
 package com.elice.ai_zy.ai.service;
 
 import com.elice.ai_zy.ai.dto.AIChatRequest;
-import com.elice.ai_zy.ai.service.impl.AIModelServiceImpl;
+import com.elice.ai_zy.ai.service.impl.AISummaryProceedingsServiceImpl;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
 import com.elice.ai_zy.proceedings.service.ReadProceedingsService;
 import com.elice.ai_zy.todo.service.CreateAndUpdateTodoService;
-import org.hibernate.result.Output;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,14 +19,14 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-import javax.xml.transform.Result;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.times;
 
 @ExtendWith(MockitoExtension.class)
-public class AIModelServiceTest {
+public class AISummaryProceedingsServiceTest {
 
     @Mock
     private OpenAiChatModel openAiChatModel;
@@ -42,7 +41,7 @@ public class AIModelServiceTest {
     private Jwt jwt;
 
     @InjectMocks
-    AIModelServiceImpl aiModelServiceImpl;
+    AISummaryProceedingsServiceImpl aiSummaryProceedingsService;
 
     private AIChatRequest aiChatRequest;
 
@@ -80,42 +79,11 @@ public class AIModelServiceTest {
         when(mockMessage.getText()).thenReturn(expectedSummaryResponse);
 
         // when
-        String summary = aiModelServiceImpl.generateSummaryFromProceedings(aiChatRequest, jwt);
+        String summary = aiSummaryProceedingsService.generateSummaryFromProceedings(aiChatRequest, jwt);
 
         // then
         assertEquals(expectedSummaryResponse, summary);
         verify(readProceedingsService, times(1)).readProceedingById("projectId", "proceedingsId", jwt);
-        verify(openAiChatModel, times(1)).call(any(Prompt.class));
-
-    }
-
-    @DisplayName("정상적으로 할 일을 생성하는 경우")
-    @Test
-    void givenValidTodoRequest_whenGenerateTodo_thenSavesTodo() {
-
-        // given
-        aiChatRequest = AIChatRequest.builder()
-                .action("CREATE_TODO")
-                .projectId("projectId")
-                .tag("긴급")
-                .rawCommand("오늘 저녁 7시 디자인 회의해야해")
-                .build();
-
-        String expectedSummaryResponse = "오늘 저녁 7시 디자인 회의";
-        ChatResponse mockChatResponse = mock(ChatResponse.class);
-        Generation mockGeneration = mock(Generation.class);
-        AssistantMessage mockMessage = mock(AssistantMessage.class);
-
-        when(openAiChatModel.call(any(Prompt.class))).thenReturn(mockChatResponse);
-        when(mockChatResponse.getResult()).thenReturn(mockGeneration);
-        when(mockGeneration.getOutput()).thenReturn(mockMessage);
-        when(mockMessage.getText()).thenReturn(expectedSummaryResponse);
-
-        // when
-        String result = aiModelServiceImpl.generateTodo(aiChatRequest, jwt);
-
-        // then
-        assertTrue(result.toLowerCase().contains("추가되었습니다."));
         verify(openAiChatModel, times(1)).call(any(Prompt.class));
 
     }
