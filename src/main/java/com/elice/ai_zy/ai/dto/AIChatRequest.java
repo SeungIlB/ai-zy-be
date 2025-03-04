@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Getter
-@Data
 public class AIChatRequest {
 
     @Schema(description = "SUMMARY_PROCEEDINGS, CREATE_TODO")
