@@ -83,7 +83,6 @@ class CreateProceedingsServiceTest {
                 .owner(validDto.getOwnerName())
                 .attendeeNames(validDto.getAttendees())
                 .project(mockProject)
-                .createdAt(LocalDateTime.now())
                 .build();
 
         when(proceedingsRepository.save(any(Proceedings.class))).thenReturn(proceedings);

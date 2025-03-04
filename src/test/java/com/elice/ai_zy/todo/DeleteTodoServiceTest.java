@@ -63,7 +63,6 @@ public class DeleteTodoServiceTest {
                 .state(createTodoDTO.getState())
                 .assigneeName(owner.getName())
                 .project(mockProject)
-                .createdAt(LocalDateTime.now())
                 .build();
     }
 

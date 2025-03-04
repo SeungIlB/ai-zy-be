@@ -57,7 +57,6 @@ public class UpdateTodoServiceTest {
                 .state(State.업무)
                 .assigneeName(owner.getName())
                 .project(mockProject)
-                .createdAt(LocalDateTime.now())
                 .build();
 
         updateTodoDTO = new UpdateTodoDTO();
@@ -79,8 +78,6 @@ public class UpdateTodoServiceTest {
                 .state(updateTodoDTO.getState())
                 .assigneeName(owner.getName())
                 .project(mockProject)
-                .createdAt(todo.getCreatedAt())
-                .updatedAt(LocalDateTime.now())
                 .build();
 
         when(todoRepository.save(any(Todo.class))).thenReturn(updatedTodo);
