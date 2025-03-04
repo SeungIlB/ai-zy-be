@@ -1,75 +1,33 @@
 package com.elice.ai_zy.todo;
 
-import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
-import com.elice.ai_zy.global.service.EntityFinderService;
-import com.elice.ai_zy.global.tag.GlobalTag;
-import com.elice.ai_zy.projects.entity.Project;
-import com.elice.ai_zy.todo.dto.CreateTodoDTO;
-import com.elice.ai_zy.todo.dto.State;
 import com.elice.ai_zy.todo.dto.TodoResponseDTO;
 import com.elice.ai_zy.todo.entity.Todo;
-import com.elice.ai_zy.todo.repository.TodoRepository;
-import com.elice.ai_zy.todo.service.impl.DeleteAndRestoreTodoServiceImpl;
 import com.elice.ai_zy.todo.service.impl.ReadTodoServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.security.oauth2.jwt.Jwt;
-
-import java.time.LocalDateTime;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.util.ReflectionTestUtils;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class ReadTodoServiceTest {
+@TestPropertySource(properties = "pagination.page-size=7")
+public class ReadTodoServiceTest extends BaseTodoServiceTest{
     @InjectMocks
     private ReadTodoServiceImpl readTodoService;
-
-    @Mock
-    private TodoRepository todoRepository;
-
-    @Mock
-    private EntityFinderService entityFinderService;
-
-    private CreateTodoDTO createTodoDTO;
-    private Project mockProject;
-    private User owner;
-    private Jwt jwt;
-    private Todo todo;
-
     @BeforeEach
     void setUp() {
-        createTodoDTO = new CreateTodoDTO("할 일 제목", State.업무, "김민수", LocalDateTime.now());
-
-        mockProject = new Project();
-        mockProject.setId(UUID.randomUUID().toString());
-        mockProject.setTitle("테스트 프로젝트");
-        mockProject.setDescription("테스트 프로젝트 설명");
-        mockProject.setTag(GlobalTag.개발);
-
-        owner = new User();
-        owner.setName("김민수");
-
-        jwt = mock(Jwt.class);
-
-        todo = Todo.builder()
-                .id(UUID.randomUUID().toString()) // 여기에 ID 추가
-                .title(createTodoDTO.getTitle())
-                .state(createTodoDTO.getState())
-                .assigneeName(owner.getName())
-                .project(mockProject)
-                .build();
+        ReflectionTestUtils.setField(readTodoService, "pageSize", 7);
     }
     @Test
     void readTodoByIdTest_Success() {
@@ -125,7 +83,7 @@ public class ReadTodoServiceTest {
         when(entityFinderService.findUserByJwt(jwt)).thenReturn(mock(com.auth0.json.mgmt.users.User.class));
         when(entityFinderService.findProjectById(mockProject.getId())).thenReturn(mockProject);
 
-        List<Todo> mockTodos = List.of(new Todo(), new Todo()); // Mock 데이터 (2개의 Todo)
+        List<Todo> mockTodos = List.of(new Todo(), new Todo());
         Page<Todo> mockPage = new PageImpl<>(mockTodos);
 
         when(todoRepository.findByProjectIdAndDeletedAtIsNull(eq(mockProject.getId()), any(PageRequest.class)))
@@ -136,6 +94,7 @@ public class ReadTodoServiceTest {
         assertNotNull(result);
         assertEquals(2, result.getContent().size());
     }
+
 
     @Test
     void readAllTodoTest_UserNotFound() {
