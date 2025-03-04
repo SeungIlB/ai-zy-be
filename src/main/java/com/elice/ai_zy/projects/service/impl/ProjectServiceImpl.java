@@ -14,7 +14,6 @@ import com.elice.ai_zy.projects.service.ProjectService;
 import com.elice.ai_zy.user.entity.Role;
 import com.elice.ai_zy.user.entity.UserRole;
 import com.elice.ai_zy.user.repository.UserRoleRepository;
-import jakarta.mail.MessagingException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.*;
@@ -23,8 +22,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.UnsupportedEncodingException;
-import java.time.Instant;
+
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
