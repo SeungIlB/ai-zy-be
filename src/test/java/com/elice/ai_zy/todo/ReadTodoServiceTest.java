@@ -1,34 +1,21 @@
 package com.elice.ai_zy.todo;
 
-import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
-import com.elice.ai_zy.global.service.EntityFinderService;
-import com.elice.ai_zy.global.tag.GlobalTag;
-import com.elice.ai_zy.projects.entity.Project;
-import com.elice.ai_zy.todo.dto.CreateTodoDTO;
-import com.elice.ai_zy.todo.dto.State;
 import com.elice.ai_zy.todo.dto.TodoResponseDTO;
 import com.elice.ai_zy.todo.entity.Todo;
-import com.elice.ai_zy.todo.repository.TodoRepository;
-import com.elice.ai_zy.todo.service.impl.DeleteAndRestoreTodoServiceImpl;
 import com.elice.ai_zy.todo.service.impl.ReadTodoServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;

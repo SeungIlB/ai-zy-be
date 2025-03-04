@@ -47,7 +47,6 @@ class UpdateProceedingsServiceTest extends BaseProceedingsServiceTest{
         mockProject.setDescription("테스트 프로젝트 설명");
         mockProject.setTag(개발);
 
-        // Jwt mock 설정
         mockJwt = mock(Jwt.class);
         lenient().when(mockJwt.getSubject()).thenReturn("auth0|testUserId");
 

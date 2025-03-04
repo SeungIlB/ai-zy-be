@@ -49,7 +49,7 @@ public class ReadProceedingsServiceTest {
         @BeforeEach
         void setUp() {
             mockProject = new Project();
-            mockProject.setId(UUID.randomUUID().toString());  // projectId 초기화
+            mockProject.setId(UUID.randomUUID().toString());
             mockProject.setTitle("테스트 프로젝트");
             mockProject.setDescription("테스트 프로젝트 설명");
             mockProject.setTag(개발);

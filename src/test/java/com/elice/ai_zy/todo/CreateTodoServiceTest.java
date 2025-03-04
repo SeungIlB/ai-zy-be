@@ -2,24 +2,12 @@ package com.elice.ai_zy.todo;
 
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
-import com.elice.ai_zy.projects.entity.Project;
-import com.elice.ai_zy.todo.dto.CreateTodoDTO;
-import com.elice.ai_zy.todo.dto.State;
 import com.elice.ai_zy.todo.entity.Todo;
-import com.elice.ai_zy.todo.repository.TodoRepository;
-import com.elice.ai_zy.global.service.EntityFinderService;
-import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.todo.service.impl.CreateAndUpdateTodoServiceImpl;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.oauth2.jwt.Jwt;
-import java.time.LocalDateTime;
-import java.util.UUID;
-
-import static com.elice.ai_zy.global.tag.GlobalTag.개발;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -32,16 +20,13 @@ public class CreateTodoServiceTest extends BaseTodoServiceTest{
 
     @Test
     void createTodoTest_Success() {
-        // given
         when(entityFinderService.findUserByJwt(jwt)).thenReturn(owner);
         when(entityFinderService.findProjectById("projectId")).thenReturn(mockProject);
         doNothing().when(entityFinderService).validateTodoDto(createTodoDTO);
         when(todoRepository.save(any(Todo.class))).thenReturn(todo);
 
-        // when
         Todo result = createAndUpdateTodoService.createTodo(createTodoDTO, "projectId", jwt);
 
-        // then
         assertNotNull(result);
         assertEquals(createTodoDTO.getTitle(), result.getTitle());
         assertEquals(createTodoDTO.getState(), result.getState());
@@ -55,11 +40,9 @@ public class CreateTodoServiceTest extends BaseTodoServiceTest{
 
     @Test
     void createTodoTest_ProjectNotFound() {
-        // given
         when(entityFinderService.findUserByJwt(jwt)).thenReturn(owner);
         when(entityFinderService.findProjectById("projectId")).thenThrow(new CustomException(ErrorType.PROJECT_NOT_FOUND));
 
-        // when & then
         CustomException exception = assertThrows(CustomException.class,
                 () -> createAndUpdateTodoService.createTodo(createTodoDTO, "projectId", jwt));
 
@@ -69,10 +52,8 @@ public class CreateTodoServiceTest extends BaseTodoServiceTest{
 
     @Test
     void createTodoTest_UserNotFound() {
-        // given
         when(entityFinderService.findUserByJwt(jwt)).thenThrow(new CustomException(ErrorType.USER_NOT_FOUND));
 
-        // when & then
         CustomException exception = assertThrows(CustomException.class,
                 () -> createAndUpdateTodoService.createTodo(createTodoDTO, "projectId", jwt));
 

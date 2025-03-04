@@ -19,7 +19,6 @@ class CreateProceedingsServiceTest extends BaseProceedingsServiceTest{
     @InjectMocks
     private CreateAndUpdateProceedingsServiceImpl createProceedingsService;
 
-
     @Test
     void createProceedings_Success() {
         Proceedings proceedings = Proceedings.builder()

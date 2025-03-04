@@ -42,12 +42,11 @@ abstract class BaseProceedingsServiceTest {
     @Mock
     protected com.auth0.json.mgmt.users.User mockUser;
 
-    protected String proceedingId;  // @Mock 제거하고 실제 값으로 설정
-    protected String projectId;  // @Mock 제거하고 실제 값으로 설정
+    protected String proceedingId;
+    protected String projectId;
 
     @BeforeEach
     void setUp() {
-        // CreateProceedingsDTO 설정
         validDto = CreateProceedingsDTO.builder()
                 .title("회의 제목")
                 .contents("회의 내용이 최소 10자 이상이어야 합니다.")
@@ -56,37 +55,31 @@ abstract class BaseProceedingsServiceTest {
                 .attendees(List.of("김민수", "박수빈"))
                 .build();
 
-        // Project 설정
         mockProject = new Project();
         mockProject.setId(UUID.randomUUID().toString());
         mockProject.setTitle("테스트 프로젝트");
         mockProject.setDescription("테스트 프로젝트 설명");
         mockProject.setTag(개발);
 
-        // Jwt 설정
         mockJwt = mock(Jwt.class);
         lenient().when(mockJwt.getSubject()).thenReturn("auth0|testUserId");
 
-        // EntityFinderService 설정
         lenient().when(entityFinderService.findUserByJwt(mockJwt)).thenReturn(new com.auth0.json.mgmt.users.User());
         lenient().when(entityFinderService.findProjectById(anyString())).thenReturn(mockProject);
         lenient().doNothing().when(entityFinderService).validateProceedingsDto(validDto);
         lenient().when(entityFinderService.findProceedingsById(proceedingId)).thenReturn(mockProceeding);
 
 
-        // Proceedings 설정
         mockProceeding = Proceedings.builder()
-                .proceedingsId(UUID.randomUUID().toString())  // 실제 UUID 값으로 설정
+                .proceedingsId(UUID.randomUUID().toString())
                 .title("회의 제목")
                 .contents("회의 내용")
                 .tags(일반)
                 .build();
 
-        proceedingId = mockProceeding.getProceedingsId();  // 실제 값을 사용
-        projectId = mockProject.getId();  // 실제 값을 사용
+        proceedingId = mockProceeding.getProceedingsId();
+        projectId = mockProject.getId();
 
-        // Repository mock 설정
-        // 실제 Proceedings 객체를 사용하여 save() 호출
         lenient().when(proceedingsRepository.save(any(Proceedings.class))).thenReturn(mockProceeding);
     }
 }

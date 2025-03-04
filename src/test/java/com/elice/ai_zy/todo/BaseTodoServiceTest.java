@@ -10,10 +10,8 @@ import com.elice.ai_zy.todo.repository.TodoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
 import org.springframework.security.oauth2.jwt.Jwt;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
-
 import static com.elice.ai_zy.global.tag.GlobalTag.개발;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;

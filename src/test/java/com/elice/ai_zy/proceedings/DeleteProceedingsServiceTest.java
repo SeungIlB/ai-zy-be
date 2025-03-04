@@ -23,7 +23,6 @@ class DeleteProceedingsServiceTest extends BaseProceedingsServiceTest{
     @InjectMocks
     private DeleteAndRestoreProceedingsServiceImpl deleteAndRestoreProceedingsService;
 
-
     @Test
     void deleteProceedingTest_ProjectNotFound() {
         String proceedingId = UUID.randomUUID().toString();
