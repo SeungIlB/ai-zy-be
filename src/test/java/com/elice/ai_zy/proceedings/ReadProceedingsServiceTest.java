@@ -19,19 +19,18 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.oauth2.jwt.Jwt;
-
-import java.time.LocalDateTime;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.util.ReflectionTestUtils;
 import java.util.List;
 import java.util.UUID;
-
 import static com.elice.ai_zy.global.tag.GlobalTag.개발;
-import static com.elice.ai_zy.global.tag.GlobalTag.일반;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
-import static org.mockito.Mockito.lenient;
+
 @ExtendWith(MockitoExtension.class)
+@TestPropertySource(properties = "pagination.page-size=7")
 public class ReadProceedingsServiceTest {
 
         @InjectMocks
@@ -49,27 +48,13 @@ public class ReadProceedingsServiceTest {
 
         @BeforeEach
         void setUp() {
-            validDto = CreateProceedingsDTO.builder()
-                    .title("회의 제목")
-                    .contents("회의 내용이 최소 10자 이상이어야 합니다.")
-                    .tags(일반)
-                    .ownerName("김민수")
-                    .attendees(List.of("김민수", "박수빈"))
-                    .createdAt(LocalDateTime.now())
-                    .build();
-
             mockProject = new Project();
-            mockProject.setId(UUID.randomUUID().toString());
+            mockProject.setId(UUID.randomUUID().toString());  // projectId 초기화
             mockProject.setTitle("테스트 프로젝트");
             mockProject.setDescription("테스트 프로젝트 설명");
             mockProject.setTag(개발);
 
-            mockJwt = mock(Jwt.class);
-            lenient().when(mockJwt.getSubject()).thenReturn("auth0|testUserId");
-
-            when(entityFinderService.findUserByJwt(mockJwt)).thenReturn(new com.auth0.json.mgmt.users.User());
-            lenient().when(entityFinderService.findProjectById(anyString())).thenReturn(mockProject);
-            lenient().doNothing().when(entityFinderService).validateProceedingsDto(validDto);
+            ReflectionTestUtils.setField(readProceedingsService, "pageSize", 7);
         }
 
     @Test

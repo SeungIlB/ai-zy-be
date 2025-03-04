@@ -3,22 +3,16 @@ package com.elice.ai_zy.proceedings;
 import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
-import com.elice.ai_zy.global.service.EntityFinderService;
 import com.elice.ai_zy.proceedings.dto.UpdateProceedingsDTO;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
-import com.elice.ai_zy.proceedings.repository.ProceedingsRepository;
 import com.elice.ai_zy.proceedings.service.impl.CreateAndUpdateProceedingsServiceImpl;
 import com.elice.ai_zy.projects.entity.Project;
-import com.elice.ai_zy.user.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
 import org.springframework.security.oauth2.jwt.Jwt;
-
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-
 import static com.elice.ai_zy.global.tag.GlobalTag.개발;
 import static com.elice.ai_zy.global.tag.GlobalTag.일반;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -28,25 +22,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-class UpdateProceedingsServiceTest {
+class UpdateProceedingsServiceTest extends BaseProceedingsServiceTest{
     @InjectMocks
     private CreateAndUpdateProceedingsServiceImpl updateProceedingsService;
 
-    @Mock
-    private ProceedingsRepository proceedingsRepository;
-
-    @Mock
-    private EntityFinderService entityFinderService;
-
-    @Mock
-    private UserService userService;
-
     private UpdateProceedingsDTO validDto;
-    private Project mockProject;
-    private Jwt mockJwt;
-    private String proceedingId;
-    private String projectId;
-    private Proceedings mockProceedings;
+
 
     @BeforeEach
     void setUp() {
@@ -70,7 +51,7 @@ class UpdateProceedingsServiceTest {
         mockJwt = mock(Jwt.class);
         lenient().when(mockJwt.getSubject()).thenReturn("auth0|testUserId");
 
-        mockProceedings = Proceedings.builder()
+        mockProceeding = Proceedings.builder()
                 .proceedingsId(proceedingId)
                 .title("Original Title")
                 .contents("Original Content")
@@ -82,7 +63,7 @@ class UpdateProceedingsServiceTest {
 
         when(entityFinderService.findUserByJwt(mockJwt)).thenReturn(new User());
         lenient().when(entityFinderService.findProjectById(projectId)).thenReturn(mockProject);
-        lenient().when(entityFinderService.findProceedingsById(proceedingId)).thenReturn(mockProceedings);
+        lenient().when(entityFinderService.findProceedingsById(proceedingId)).thenReturn(mockProceeding);
         lenient().doNothing().when(entityFinderService).validateProceedingsDto(validDto);
     }
 
