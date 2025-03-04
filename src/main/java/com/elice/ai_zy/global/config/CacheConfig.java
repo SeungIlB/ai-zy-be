@@ -3,7 +3,6 @@ package com.elice.ai_zy.global.config;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.Cache;
@@ -29,13 +28,13 @@ public class CacheConfig {
 
     @Value("${cache.auth0ManagementToken.maximumSize}")
     private long tokenMaxSize;
-/*
+
     @Value("${cache.project.expireAfterWrite}")
     private Duration projectExpire;
 
     @Value("${cache.project.maximumSize}")
     private long projectMaxSize;
-*/
+
 
     @Bean
     public CacheManager cacheManager() {
@@ -56,14 +55,14 @@ public class CacheConfig {
                 .expireAfterWrite(tokenExpire)
                 .maximumSize(tokenMaxSize)
                 .build()));
-/*
+
         //프로젝트 캐시
         caches.add(new CaffeineCache("project",
                 Caffeine.newBuilder()
                         .expireAfterWrite(projectExpire)
                         .maximumSize(projectMaxSize)
                         .build()));
-*/
+
         cacheManager.setCaches(caches);
         return cacheManager;
     }
