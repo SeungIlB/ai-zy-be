@@ -117,8 +117,6 @@ class DeleteProceedingsServiceTest {
                 .attendeeNames(List.of("김민수", "박수빈"))
                 .owner(String.valueOf(new com.auth0.json.mgmt.users.User()))
                 .project(mockProject)
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
                 .build();
 
         when(entityFinderService.findProjectById(projectId)).thenReturn(mockProject);
