@@ -15,8 +15,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
-
 
 @Slf4j
 @Service
@@ -37,10 +35,7 @@ public class AIChatServiceImpl implements AIChatService {
 
     public AIChatResponse getAIChat(AIChatRequest aiChatRequest, Jwt jwt) {
 
-        AIChat.Action action = Arrays.stream(AIChat.Action.values())
-                .filter(m -> m.name().equalsIgnoreCase(aiChatRequest.getAction()))
-               .findFirst()
-                .orElseThrow(() -> new CustomException(ErrorType.AI_CHAT_INVALID_ACTION));
+        AIChat.Action action = AIChat.Action.fromString(aiChatRequest.getAction());
 
         AIChatCommand command = aiChatCommandFactory.getCommand(action);
 

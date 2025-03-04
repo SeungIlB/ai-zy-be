@@ -4,10 +4,11 @@ package com.elice.ai_zy.ai.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
 
-@Data
+@Getter
 public class AIChatResponse {
 
     @Schema(description = "AI Chat 답변")

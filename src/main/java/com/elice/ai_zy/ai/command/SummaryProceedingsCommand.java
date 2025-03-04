@@ -2,22 +2,20 @@ package com.elice.ai_zy.ai.command;
 
 import com.elice.ai_zy.ai.dto.AIChatRequest;
 import com.elice.ai_zy.ai.entity.AIChat;
-import com.elice.ai_zy.ai.service.AIModelService;
-import com.nimbusds.jwt.JWT;
+import com.elice.ai_zy.ai.service.AISummaryProceedingsService;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.stereotype.Component;
 
 @AICommand(AIChat.Action.SUMMARY_PROCEEDINGS)
 public class SummaryProceedingsCommand implements AIChatCommand {
 
-    private final AIModelService aiModelService;
+    private final AISummaryProceedingsService aiSummaryProceedingsService;
 
-    public SummaryProceedingsCommand(AIModelService aiModelService) {
-        this.aiModelService = aiModelService;
+    public SummaryProceedingsCommand(AISummaryProceedingsService aiSummaryProceedingsService) {
+        this.aiSummaryProceedingsService = aiSummaryProceedingsService;
     }
 
     @Override
     public String execute(AIChatRequest aiChatRequest, Jwt jwt) {
-        return aiModelService.generateSummaryFromProceedings(aiChatRequest, jwt);
+        return aiSummaryProceedingsService.generateSummaryFromProceedings(aiChatRequest, jwt);
     }
 }
