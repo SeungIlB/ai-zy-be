@@ -11,7 +11,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 @EnableAsync
 @EnableJpaAuditing
-//@EnableCaching
 public class AiZyApplication {
 
 	public static void main(String[] args) {
