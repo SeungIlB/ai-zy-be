@@ -27,10 +27,8 @@ public class InviteController {
     }
 
     @GetMapping("/{token}")
-    public RedirectView acceptRequest(@PathVariable String token){
-        String url = "https://kdt-pt-1-pj-2-team02.elicecoding.com/";
-        inviteService.acceptRequest(token);
-        return new RedirectView(url);
+    public ResponseEntity<?> acceptRequest(@PathVariable String token){
+        return ResponseEntity.ok().body(inviteService.acceptRequest(token));
     }
 
     @DeleteMapping("/{projectId}/member")
