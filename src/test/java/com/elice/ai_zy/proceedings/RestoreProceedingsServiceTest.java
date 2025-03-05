@@ -2,44 +2,26 @@ package com.elice.ai_zy.proceedings;
 
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
-import com.elice.ai_zy.global.service.EntityFinderService;
 import com.elice.ai_zy.proceedings.entity.Proceedings;
-import com.elice.ai_zy.proceedings.repository.ProceedingsRepository;
 import com.elice.ai_zy.proceedings.service.impl.DeleteAndRestoreProceedingsServiceImpl;
 import com.elice.ai_zy.projects.entity.Project;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.oauth2.jwt.Jwt;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
-
 import static com.elice.ai_zy.global.tag.GlobalTag.일반;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
-class RestoreProceedingsServiceTest {
-
-    @Mock
-    private EntityFinderService entityFinderService;
-
-    @Mock
-    private ProceedingsRepository proceedingsRepository;
-
+class RestoreProceedingsServiceTest extends BaseProceedingsServiceTest{
     @InjectMocks
     private DeleteAndRestoreProceedingsServiceImpl proceedingsService;
 
-    private Project mockProject;
-    private Proceedings mockProceeding;
-    private com.auth0.json.mgmt.users.User mockUser;
-    private Jwt mockJwt;
-    private String proceedingId;
-    private String projectId;
 
     @BeforeEach
     void setUp() {
@@ -59,7 +41,6 @@ class RestoreProceedingsServiceTest {
                 .tags(일반)
                 .owner("김민수")
                 .project(mockProject)
-                .createdAt(LocalDateTime.now())
                 .deletedAt(LocalDateTime.now())
                 .build();
 

@@ -1,0 +1,60 @@
+package com.elice.ai_zy.ai.service.impl;
+
+import com.elice.ai_zy.ai.dto.AIChatRequest;
+import com.elice.ai_zy.ai.service.AICreateTodoService;
+import com.elice.ai_zy.ai.service.AISummaryProceedingsService;
+import com.elice.ai_zy.proceedings.entity.Proceedings;
+import com.elice.ai_zy.proceedings.service.ReadProceedingsService;
+import com.elice.ai_zy.todo.service.CreateAndUpdateTodoService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.stereotype.Service;
+
+@Slf4j
+@Service
+public class AISummaryProceedingsServiceImpl implements AISummaryProceedingsService {
+
+    private final OpenAiChatModel openAiChatModel;
+    private final ReadProceedingsService readProceedingsService;
+
+    public AISummaryProceedingsServiceImpl(OpenAiChatModel openAiChatModel, ReadProceedingsService readProceedingsService) {
+        this.openAiChatModel = openAiChatModel;
+        this.readProceedingsService = readProceedingsService;
+    }
+
+
+    public String generateSummaryFromProceedings(AIChatRequest aiChatRequest, Jwt jwt){
+
+        Proceedings proceedings = readProceedingsService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getTag(), jwt);
+        Prompt prompt = getProceedingsPrompt(proceedings);
+        return openAiChatModel.call(prompt).getResult().getOutput().getText();
+    }
+
+    private static Prompt getProceedingsPrompt(Proceedings proceedings) {
+        String promptText = """
+                    당신은 스마트한 AI 비서입니다.
+                    아래 회의록을 분석하고, **중요한 내용만 간결하게 100자 이내로 요약**해주세요.
+                    
+                    요약 규칙\s
+                    - 중요한 논의 사항과 결론을 중심으로 정리
+                    - 필요 없는 정보는 생략
+                    - 이해하기 쉽게 "문장"으로 정리
+                    
+                    [회의록 요약]
+                    - 주요 논의 사항
+                    - 결정된 사항
+                    - 추가 논의가 필요한 항목
+                    
+                    위와 같은 형식으로 작성해주세요.
+
+                    회의록:
+                    %s
+            """.formatted(proceedings.getContents());
+        return new Prompt(promptText);
+    }
+
+
+
+}

@@ -24,13 +24,13 @@ prebuild:
     - echo "$ENV_FILE" > ${ENV_COPY_PATH}
     - ls -la ${ENV_COPY_PATH}  # .env 파일 존재 확인
     - chmod +x ./gradlew
-    - ./gradlew clean build -x test
+    - ./gradlew clean build
   artifacts:
     paths:
       - build/libs/*.jar
       - ${ENV_COPY_PATH}
-#    reports:
-#      junit: build/test-results/test/**/TEST-*.xml
+    reports:
+      junit: build/test-results/test/**/TEST-*.xml
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
       when: always
