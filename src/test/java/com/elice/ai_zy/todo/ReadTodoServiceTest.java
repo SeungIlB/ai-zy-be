@@ -21,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-@TestPropertySource(properties = "pagination.page-size=7")
 public class ReadTodoServiceTest extends BaseTodoServiceTest{
     @InjectMocks
     private ReadTodoServiceImpl readTodoService;
