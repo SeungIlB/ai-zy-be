@@ -9,8 +9,11 @@ import com.elice.ai_zy.todo.service.CreateAndUpdateTodoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
+
+import java.util.concurrent.CompletableFuture;
 
 @Slf4j
 @Service
@@ -25,11 +28,14 @@ public class AISummaryProceedingsServiceImpl implements AISummaryProceedingsServ
     }
 
 
-    public String generateSummaryFromProceedings(AIChatRequest aiChatRequest, Jwt jwt){
+    @Async
+    @Override
+    public CompletableFuture<String> generateSummaryFromProceedings(AIChatRequest aiChatRequest, Jwt jwt){
 
         Proceedings proceedings = readProceedingsService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getTag(), jwt);
         Prompt prompt = getProceedingsPrompt(proceedings);
-        return openAiChatModel.call(prompt).getResult().getOutput().getText();
+        String result = openAiChatModel.call(prompt).getResult().getOutput().getText();
+        return CompletableFuture.completedFuture(result);
     }
 
     private static Prompt getProceedingsPrompt(Proceedings proceedings) {
