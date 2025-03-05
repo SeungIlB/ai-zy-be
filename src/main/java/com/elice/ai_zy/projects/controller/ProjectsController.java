@@ -39,12 +39,6 @@ public class ProjectsController {
         return ResponseEntity.ok(projects);
     }
 
-
-//    @GetMapping("/{projectId}")
-//    public ResponseEntity<ProjectDetailResponseDto> detailedViewProject(@PathVariable String projectId){
-//        return ResponseEntity.ok(projectService.detailViewProject(projectId));
-//    }
-
     @PutMapping("/{projectId}")
     public ResponseEntity<?> deleteProject(@PathVariable String projectId, @AuthenticationPrincipal Jwt jwt){
         return projectService.deleteProject(projectId, jwt.getSubject());
