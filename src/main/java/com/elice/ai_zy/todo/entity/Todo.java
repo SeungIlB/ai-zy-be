@@ -21,7 +21,6 @@ import java.time.LocalDateTime;
 @Table(
         indexes = {
                 @Index(name = "idx_todo_projectId", columnList = "projectId"),
-                @Index(name = "idx_todo_projectId_state", columnList = "projectId, state"),
                 @Index(name = "idx_todo_createdAt", columnList = "createdAt DESC"),
         }
 )
