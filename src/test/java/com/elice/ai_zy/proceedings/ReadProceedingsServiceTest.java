@@ -30,7 +30,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-@TestPropertySource(properties = "pagination.page-size=7")
 public class ReadProceedingsServiceTest {
 
         @InjectMocks
