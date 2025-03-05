@@ -26,10 +26,6 @@ public class AIChatCommandFactory {
                 commandMap.put(annotation.value(), command);
             }
         }
-//        this.commandMap = Map.of(
-//                AIChat.Action.SUMMARY_PROCEEDINGS, summaryProceedingsCommand,
-//                AIChat.Action.CREATE_TODO, createTodoCommand
-//        );
     }
 
     public AIChatCommand getCommand(AIChat.Action action) {

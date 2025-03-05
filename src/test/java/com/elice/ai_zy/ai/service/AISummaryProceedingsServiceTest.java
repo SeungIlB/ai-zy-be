@@ -19,6 +19,8 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+import java.util.concurrent.CompletableFuture;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -79,7 +81,7 @@ public class AISummaryProceedingsServiceTest {
         when(mockMessage.getText()).thenReturn(expectedSummaryResponse);
 
         // when
-        String summary = aiSummaryProceedingsService.generateSummaryFromProceedings(aiChatRequest, jwt);
+        String summary = aiSummaryProceedingsService.generateSummaryFromProceedings(aiChatRequest, jwt).join();
 
         // then
         assertEquals(expectedSummaryResponse, summary);

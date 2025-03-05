@@ -29,7 +29,6 @@ public class AIChatRequest {
     private String tag;
 
     @Schema(description = "구제척인 코멘트")
-    @NotEmpty(message = "rawCommand는 필수 항목입니다.")
     @Size(max = 50, message = "50자 이하로 작성해주세요.")
     private String rawCommand;
 
