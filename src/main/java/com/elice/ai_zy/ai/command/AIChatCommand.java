@@ -5,7 +5,9 @@ import com.elice.ai_zy.ai.entity.AIChat;
 import com.nimbusds.jwt.JWT;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+import java.util.concurrent.CompletableFuture;
+
 
 public interface AIChatCommand {
-    String execute(AIChatRequest aiChatRequest, Jwt jwt);
+    CompletableFuture<String> execute(AIChatRequest aiChatRequest, Jwt jwt);
 }

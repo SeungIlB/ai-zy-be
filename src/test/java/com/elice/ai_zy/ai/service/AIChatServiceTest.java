@@ -23,6 +23,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 import javax.validation.constraints.Null;
 import java.time.LocalDateTime;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 import static com.elice.ai_zy.ai.entity.AIChat.Action.SUMMARY_PROCEEDINGS;
 import static org.junit.jupiter.api.Assertions.*;
@@ -84,7 +86,7 @@ public class AIChatServiceTest {
         String result = "Some result";
 
         when(aiChatCommandFactory.getCommand(action)).thenReturn(aiChatCommand);
-        when(aiChatCommand.execute(aiChatRequest, jwt)).thenReturn(result);
+        when(aiChatCommand.execute(aiChatRequest, jwt)).thenReturn(CompletableFuture.completedFuture(result));
 
         AIChat savedAIChat = mock(AIChat.class);
         when(savedAIChat.getResponse()).thenReturn(result);
@@ -92,7 +94,7 @@ public class AIChatServiceTest {
         when(aiChatRepository.save(any(AIChat.class))).thenReturn(savedAIChat); // save 메서드가 호출되면 savedAIChat 반환
 
         // Act
-        aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
+        aiChatServiceImpl.getAIChat(aiChatRequest, jwt).join();
 
         // Verify 호출 순서
         InOrder inOrder = Mockito.inOrder(aiChatCommandFactory, aiChatCommand, aiChatRepository);
@@ -128,7 +130,7 @@ public class AIChatServiceTest {
         String result = "Some result";
 
         when(aiChatCommandFactory.getCommand(action)).thenReturn(aiChatCommand);
-        when(aiChatCommand.execute(aiChatRequest, jwt)).thenReturn(result);
+        when(aiChatCommand.execute(aiChatRequest, jwt)).thenReturn(CompletableFuture.completedFuture(result));
 
         AIChat savedAIChat = mock(AIChat.class);
         when(savedAIChat.getResponse()).thenReturn(result);
@@ -136,7 +138,7 @@ public class AIChatServiceTest {
         when(aiChatRepository.save(any(AIChat.class))).thenReturn(savedAIChat); // save 메서드가 호출되면 savedAIChat 반환
 
         // when
-        AIChatResponse response = aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
+        AIChatResponse response = aiChatServiceImpl.getAIChat(aiChatRequest, jwt).join();
 
         // then
         assertNotNull(response);
@@ -214,18 +216,33 @@ public class AIChatServiceTest {
 
         AIChatCommand mockCommand = mock(AIChatCommand.class);
         when(aiChatCommandFactory.getCommand(action)).thenReturn(mockCommand);
-        when(mockCommand.execute(any(), any())).thenReturn("AI 처리 결과");
+        when(mockCommand.execute(any(), any())).thenReturn(CompletableFuture.completedFuture("AI 처리 결과"));
+
 
         // saveAIChat이 호출될 때 예외 발생하도록 설정
         when(aiChatRepository.save(any())).thenThrow(new DataAccessException("DB 저장 실패") {});
 
         // When & Then
-        DataAccessException exception = assertThrows(DataAccessException.class, () -> {
-            aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
+        CompletableFuture<AIChatResponse> future = aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
+
+        // CompletionException 발생하고 내부 예외 확인
+        CompletionException exception = assertThrows(CompletionException.class, () -> {
+            future.join(); // 비동기 작업이 끝날 때까지 기다린 후 예외가 발생하는지 검증
         });
 
-        // 예외 메시지 검증
-        assertEquals("DB 저장 실패", exception.getMessage());
+        // 예외 메시지 검증: CompletionException의 원인인 DataAccessException 검증
+        Throwable cause = exception.getCause();
+        assertTrue(cause instanceof DataAccessException);
+        assertEquals("DB 저장 실패", cause.getMessage());
+
+
+//        // saveAIChat이 호출될 때 예외 발생하도록 설정
+//        when(aiChatRepository.save(any())).thenThrow(new DataAccessException("DB 저장 실패") {});
+
+//        // When & Then
+//        DataAccessException exception = assertThrows(DataAccessException.class, () -> {
+//            aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
+//        });
 
         // 실행 검증
         verify(aiChatCommandFactory, times(1)).getCommand(action);
