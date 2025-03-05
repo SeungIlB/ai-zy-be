@@ -8,8 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
-
-import java.io.UnsupportedEncodingException;
+import org.springframework.web.reactive.result.view.RedirectView;
 
 @RestController
 @RequestMapping("/api/invitations")
@@ -24,12 +23,14 @@ public class InviteController {
     @PostMapping
     public ResponseEntity<?> sendEmail(@RequestBody EmailRequestDto emailRequestDto) {
         inviteService.sendEmailAsync(emailRequestDto.getEmail(), emailRequestDto.getProjectId());
-        return ResponseEntity.ok("200");
+        return ResponseEntity.ok().body("Invitation email sent successfully");
     }
 
     @GetMapping("/{token}")
-    public ResponseEntity<?> acceptRequest(@PathVariable String token){
-        return ResponseEntity.ok(inviteService.acceptRequest(token));
+    public RedirectView acceptRequest(@PathVariable String token){
+        String url = "https://kdt-pt-1-pj-2-team02.elicecoding.com/";
+        inviteService.acceptRequest(token);
+        return new RedirectView(url);
     }
 
     @DeleteMapping("/{projectId}/member")

@@ -14,8 +14,6 @@ import com.elice.ai_zy.projects.service.ProjectService;
 import com.elice.ai_zy.user.entity.Role;
 import com.elice.ai_zy.user.entity.UserRole;
 import com.elice.ai_zy.user.repository.UserRoleRepository;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -118,18 +116,6 @@ public class ProjectServiceImpl implements ProjectService {
 
         return responseDto;
     }
-
-    /*  @Override
-    public ProjectDetailResponseDto detailViewProject(String projectId) {
-
-        Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new IllegalArgumentException("프로젝트를 찾지 못하였습니다."));
-
-        ProjectDetailResponseDto responseDto = projectDtoConverter.convertToDetailDto(project);
-
-        return responseDto;
-    }
-   */
 
     @Transactional
     @Override
