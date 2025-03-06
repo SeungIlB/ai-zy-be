@@ -45,7 +45,6 @@ public class CreateAndUpdateProceedingsServiceImpl implements CreateAndUpdatePro
                 .owner(owner.getName())
                 .attendeeNames(dto.getAttendees())
                 .project(project)
-                .createdAt(LocalDateTime.now())
                 .build();
 
         Proceedings savedProceedings = proceedingsRepository.save(proceedings);
@@ -56,28 +55,20 @@ public class CreateAndUpdateProceedingsServiceImpl implements CreateAndUpdatePro
     @Transactional
     public Proceedings updateProceeding(String proceedingId, UpdateProceedingsDTO dto, String projectId, Jwt jwt) {
         User owner = entityFinderService.findUserByJwt(jwt);
-        List<UserRole> userRoles = userRoleRepository.findByAuth0Id(owner.getId());
         Project project = entityFinderService.findProjectById(projectId);
         Proceedings proceedings = entityFinderService.findProceedingsById(proceedingId);
 
-        boolean hasPermission = userRoles.stream()
-                .anyMatch(role -> role.getProject() != null && role.getProject().getId().equals(projectId)); // null 체크 추가
-
-        if (!hasPermission) {
-            log.warn("수정 권한 없음: proceedingId={}, 요청한 projectId={}, 실제 projectId={}", proceedingId, projectId, proceedings.getProject().getId());
-            throw new CustomException(ErrorType.UNAUTHORIZED);
-        }
+        List<String> updatedAttendees = dto.getAttendees() != null && !dto.getAttendees().isEmpty()
+                ? dto.getAttendees() : proceedings.getAttendeeNames();
 
         proceedings = Proceedings.builder()
                 .proceedingsId(proceedings.getProceedingsId())
                 .title(dto.getTitle() != null ? dto.getTitle() : proceedings.getTitle())
                 .contents(dto.getContents() != null ? dto.getContents() : proceedings.getContents())
                 .tags(dto.getTags() != null ? dto.getTags() : proceedings.getTags())
-                .attendeeNames(dto.getAttendees())
+                .attendeeNames(updatedAttendees)
                 .owner(owner.getName())
                 .project(project)
-                .createdAt(proceedings.getCreatedAt())
-                .updatedAt(LocalDateTime.now())
                 .build();
 
         Proceedings updatedProceedings = proceedingsRepository.save(proceedings);

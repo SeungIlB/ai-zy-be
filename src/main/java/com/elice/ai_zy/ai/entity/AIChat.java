@@ -1,19 +1,22 @@
 package com.elice.ai_zy.ai.entity;
 
 
+import com.elice.ai_zy.global.exception.CustomException;
+import com.elice.ai_zy.global.exception.ErrorType;
 import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 
 @Getter
 @Table(name = "ai")
 @Entity
 public class AIChat {
 
-    @Column(name = "ai_chat_id", columnDefinition = "CHAR(36) UNIQUE NOT NULL")
+    @Column(name = "ai_chat_id", columnDefinition = "CHAR(36)")
     @GeneratedValue
     @UuidGenerator
     @Id
@@ -40,7 +43,15 @@ public class AIChat {
     }
 
     public enum Action {
-        SUMMARY_PROCEEDINGS, CREATE_TODO
+        SUMMARY_PROCEEDINGS,
+        CREATE_TODO;
+
+        public static Action fromString(String action) {
+            return Arrays.stream(Action.values())
+                    .filter(m -> m.name().equalsIgnoreCase(action))
+                    .findFirst()
+                    .orElseThrow(() -> new CustomException(ErrorType.AI_CHAT_INVALID_ACTION));
+        }
     }
 
     @Builder

@@ -25,7 +25,9 @@ public class OpenAIConfig {
 
     @Bean
     public OpenAiChatModel chatClient() {
-        log.info("OpenAI API Key: {}", openAIKey);
+
+        String maskedKey = openAIKey.substring(0, 3) + "*****";
+        log.info("OpenAI API Key: {}", maskedKey);
 
         validateOpenAIkey(openAIKey);
         OpenAiApi openAiApi = new OpenAiApi(openAIKey);

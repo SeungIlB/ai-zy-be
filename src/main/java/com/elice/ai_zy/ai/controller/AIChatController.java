@@ -17,6 +17,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.concurrent.CompletableFuture;
+
 @Slf4j
 @Tag(name = "AI Chat Secretary", description = "AI Chat 비서 API")
 @RequestMapping("/api")
@@ -36,13 +38,13 @@ public class AIChatController {
             @ApiResponse(responseCode = "500", description = "서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     @PostMapping("/ai")
-    public ResponseEntity<AIChatResponse> getAIChat(
+    public CompletableFuture<ResponseEntity<AIChatResponse>> getAIChat(
             @Valid @RequestBody AIChatRequest aiChatRequest,
             @AuthenticationPrincipal Jwt jwt
     ){
         log.info("AI Chat Request : {}", aiChatRequest);
         log.info("JWT : {}", jwt);
-        AIChatResponse aiChatResponse = aiChatService.getAIChat(aiChatRequest, jwt);
-        return ResponseEntity.ok(aiChatResponse);
+        return aiChatService.getAIChat(aiChatRequest, jwt)
+                .thenApply(ResponseEntity::ok);
     }
 }
