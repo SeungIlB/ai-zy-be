@@ -9,6 +9,10 @@ import com.elice.ai_zy.todo.service.CreateAndUpdateTodoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.EnableRetry;
+import org.springframework.retry.annotation.Recover;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -28,6 +32,11 @@ public class AISummaryProceedingsServiceImpl implements AISummaryProceedingsServ
     }
 
 
+    @Retryable(
+            value = { RuntimeException.class }, // 재시도할 예외 타입 지정
+            maxAttempts = 3,                     // 최대 재시도 횟수
+            backoff = @Backoff(delay = 2000)      // 재시도 간격 (2초)
+    )
     @Async
     @Override
     public CompletableFuture<String> generateSummaryFromProceedings(AIChatRequest aiChatRequest, Jwt jwt){
@@ -36,6 +45,13 @@ public class AISummaryProceedingsServiceImpl implements AISummaryProceedingsServ
         Prompt prompt = getProceedingsPrompt(proceedings);
         String result = openAiChatModel.call(prompt).getResult().getOutput().getText();
         return CompletableFuture.completedFuture(result);
+    }
+
+
+    //모든 재시도 실패 시 실행되는 로직
+    @Recover
+    public CompletableFuture<String> recover(RuntimeException e, AIChatRequest aiChatRequest, Jwt jwt) {
+        return CompletableFuture.completedFuture("회의록 요약을 실패했습니다. 다시 시도해주세요.");
     }
 
     private static Prompt getProceedingsPrompt(Proceedings proceedings) {
@@ -60,7 +76,4 @@ public class AISummaryProceedingsServiceImpl implements AISummaryProceedingsServ
             """.formatted(proceedings.getContents());
         return new Prompt(promptText);
     }
-
-
-
 }
