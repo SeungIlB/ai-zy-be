@@ -42,7 +42,7 @@ public class AISummaryProceedingsServiceImpl implements AISummaryProceedingsServ
     public CompletableFuture<String> generateSummaryFromProceedings(AIChatRequest aiChatRequest, Jwt jwt){
 
         Proceedings proceedings = readProceedingsService.readProceedingById(aiChatRequest.getProjectId(), aiChatRequest.getTag(), jwt);
-        Prompt prompt = getProceedingsPrompt(proceedings);
+        Prompt prompt = getProceedingsPrompt(proceedings, aiChatRequest.getRawCommand());
         String result = openAiChatModel.call(prompt).getResult().getOutput().getText();
         return CompletableFuture.completedFuture(result);
     }
@@ -54,7 +54,7 @@ public class AISummaryProceedingsServiceImpl implements AISummaryProceedingsServ
         return CompletableFuture.completedFuture("회의록 요약을 실패했습니다. 다시 시도해주세요.");
     }
 
-    private static Prompt getProceedingsPrompt(Proceedings proceedings) {
+    private static Prompt getProceedingsPrompt(Proceedings proceedings, String rawCommand) {
         String promptText = """
                     당신은 스마트한 AI 비서입니다.
                     아래 회의록을 분석하고, **중요한 내용만 간결하게 100자 이내로 요약**해주세요.
@@ -63,6 +63,11 @@ public class AISummaryProceedingsServiceImpl implements AISummaryProceedingsServ
                     - 중요한 논의 사항과 결론을 중심으로 정리
                     - 필요 없는 정보는 생략
                     - 이해하기 쉽게 "문장"으로 정리
+                    - 추가 요구사항이 있다면 해당 내용을 적용해서 회의록을 요약
+                    - 추가 요구사항이 회의록 요약과 관련이 없는 내용이라면 무시
+                    
+                    추가 요구사항:
+                    %s
                     
                     [회의록 요약]
                     - 주요 논의 사항
@@ -73,7 +78,7 @@ public class AISummaryProceedingsServiceImpl implements AISummaryProceedingsServ
 
                     회의록:
                     %s
-            """.formatted(proceedings.getContents());
+            """.formatted(rawCommand, proceedings.getContents());
         return new Prompt(promptText);
     }
 }
