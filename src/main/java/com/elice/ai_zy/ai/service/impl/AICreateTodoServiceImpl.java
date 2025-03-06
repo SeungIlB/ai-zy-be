@@ -54,7 +54,7 @@ public class AICreateTodoServiceImpl implements AICreateTodoService {
                 .getOutput()
                 .getText();
 
-        log.info("chat response {}", response);
+        log.info("Chat Response : {}", response);
 
         if (response.contains("할 일을 추출할 수 없음")) {
             return CompletableFuture.completedFuture("할일을 추출할 수 없습니다. 좀 더 자세하게 작성해주세요.");

@@ -235,15 +235,6 @@ public class AIChatServiceTest {
         assertTrue(cause instanceof DataAccessException);
         assertEquals("DB 저장 실패", cause.getMessage());
 
-
-//        // saveAIChat이 호출될 때 예외 발생하도록 설정
-//        when(aiChatRepository.save(any())).thenThrow(new DataAccessException("DB 저장 실패") {});
-
-//        // When & Then
-//        DataAccessException exception = assertThrows(DataAccessException.class, () -> {
-//            aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
-//        });
-
         // 실행 검증
         verify(aiChatCommandFactory, times(1)).getCommand(action);
         verify(mockCommand, times(1)).execute(any(), any());
