@@ -4,6 +4,7 @@ import com.elice.ai_zy.invite.dto.ChangeRequestDto;
 import com.elice.ai_zy.invite.dto.EmailRequestDto;
 import com.elice.ai_zy.invite.service.InviteService;
 import jakarta.mail.MessagingException;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -21,7 +22,7 @@ public class InviteController {
     }
 
     @PostMapping
-    public ResponseEntity<?> sendEmail(@RequestBody EmailRequestDto emailRequestDto) {
+    public ResponseEntity<?> sendEmail(@RequestBody @Valid EmailRequestDto emailRequestDto) {
         inviteService.sendEmailAsync(emailRequestDto.getEmail(), emailRequestDto.getProjectId());
         return ResponseEntity.ok().body("Invitation email sent successfully");
     }
@@ -37,7 +38,7 @@ public class InviteController {
     }
 
     @PutMapping("/permissions/member")
-    public ResponseEntity<?> changePermissions(@AuthenticationPrincipal Jwt jwt, @RequestBody ChangeRequestDto changeRequestDto){
+    public ResponseEntity<?> changePermissions(@AuthenticationPrincipal Jwt jwt, @RequestBody @Valid ChangeRequestDto changeRequestDto){
         return inviteService.updateRole(changeRequestDto, jwt);
     }
 }
