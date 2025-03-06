@@ -31,9 +31,6 @@ public class EntityFinderService {
     private final UserServiceImpl userService;
     private final TodoRepository todoRepository;
 
-    /**
-     * ID로 엔티티를 조회하는 공통 메서드
-     */
     private <T> T findEntityById(String id, JpaRepository<T, String> repository, ErrorType errorType, String entityName) {
         if (id == null) {
             log.warn("{} ID가 null입니다.", entityName);
@@ -47,9 +44,6 @@ public class EntityFinderService {
                 });
     }
 
-    /**
-     * DTO가 null인지 검증하는 공통 메서드
-     */
     public <T> void validateDto(T dto, ErrorType errorType) {
         if (dto == null) {
             log.warn("DTO가 null입니다. 예외 발생: {}", errorType.name());
@@ -69,14 +63,10 @@ public class EntityFinderService {
         return findEntityById(todoId, todoRepository, ErrorType.TODO_NOT_FOUND, "Todo");
     }
 
-    /**
-     * TodoDTO 검증
-     */
     public void validateTodoDto(BaseTodoDTO todoDTO) {
         validateFieldNotNullOrEmpty(todoDTO.getTitle(), "Todo title");
         validateFieldNotNull(todoDTO.getState(), "Todo state");
 
-        // DTO 자체의 유효성 검증
         validateDto(todoDTO, ErrorType.INVALID_TODO_DTO);
     }
 
@@ -93,11 +83,13 @@ public class EntityFinderService {
             throw new CustomException(ErrorType.NULL_POINT_EXCEPTION);
         }
     }
+
     private void validateAttendeesNotEmpty(List<String> attendees) {
         if (attendees != null && attendees.isEmpty()) {
             throw new CustomException(ErrorType.INVALID_PROCEEDINGS_ATTENDEES);
         }
     }
+
     public void validateProceedingsDto(BaseProceedingsDTO proceedingsDTO) {
         validateFieldNotNullOrEmpty(proceedingsDTO.getTitle(), "회의록 제목");
         validateFieldNotNullOrEmpty(proceedingsDTO.getContents(), "회의록 내용");
@@ -107,9 +99,8 @@ public class EntityFinderService {
         validateDto(proceedingsDTO, ErrorType.INVALID_PROCEEDINGS_DTO);
     }
 
-
     @Transactional(readOnly = true)
-    public void alreadyDeleted(Proceedings proceedings) {
+    public void alreadyRestored(Proceedings proceedings) {
         if (proceedings == null) {
             log.warn("회의록 객체가 null입니다.");
             throw new CustomException(ErrorType.NULL_POINT_EXCEPTION);
@@ -133,9 +124,6 @@ public class EntityFinderService {
         }
         return user;
     }
-
-
-
 
     @Transactional(readOnly = true)
     public void checkTodoBelongsToProject(Todo todo, String projectId) {

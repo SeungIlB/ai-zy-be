@@ -9,6 +9,7 @@ import com.elice.ai_zy.projects.entity.Project;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
 
     @Scheduled(cron = "0 0 3 * * ?") // 매일 새벽 3시 실행
     @Transactional
+    @Async
     public void autoHardDeleteProceedings() {
         LocalDateTime cutoffDate = LocalDateTime.now().minusDays(7);
         List<Proceedings> expiredProceedings = proceedingsRepository.findAllByDeletedAtBefore(cutoffDate);
@@ -35,7 +37,6 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
         }
     }
 
-    @Transactional
     public String deleteProceeding(String proceedingId, String projectId, Jwt jwt) {
         User owner = entityFinderService.findUserByJwt(jwt);
         Project project = entityFinderService.findProjectById(projectId);
@@ -43,7 +44,7 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
 
         log.info("Proceedings 삭제: projectId={}, proceedingsId={}, username={}", projectId, proceedingId, owner);
 
-        Proceedings updatedProceedings = Proceedings.builder()
+        proceedings = Proceedings.builder()
                 .proceedingsId(proceedings.getProceedingsId())
                 .title(proceedings.getTitle())
                 .contents(proceedings.getContents())
@@ -51,12 +52,10 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
                 .attendeeNames(proceedings.getAttendeeNames())
                 .owner(proceedings.getOwner())
                 .project(proceedings.getProject())
-                .createdAt(proceedings.getCreatedAt())
-                .updatedAt(proceedings.getUpdatedAt())
                 .deletedAt(LocalDateTime.now())
                 .build();
 
-        proceedingsRepository.save(updatedProceedings);
+        proceedingsRepository.save(proceedings);
 
         return proceedingId;
     }
@@ -66,11 +65,11 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
         User owner = entityFinderService.findUserByJwt(jwt);
         Project project = entityFinderService.findProjectById(projectId);
         Proceedings proceedings = entityFinderService.findProceedingsById(proceedingId);
-        entityFinderService.alreadyDeleted(proceedings);
+        entityFinderService.alreadyRestored(proceedings);
 
         log.info("Proceedings 복구: projectId={}, proceedingsId={}, username={}", projectId, proceedingId, owner);
 
-        Proceedings updatedProceedings = Proceedings.builder()
+        Proceedings restoredProceedings = Proceedings.builder()
                 .proceedingsId(proceedings.getProceedingsId())
                 .title(proceedings.getTitle())
                 .contents(proceedings.getContents())
@@ -78,12 +77,9 @@ public class DeleteAndRestoreProceedingsServiceImpl implements DeleteAndRestoreP
                 .attendeeNames(proceedings.getAttendeeNames())
                 .owner(proceedings.getOwner())
                 .project(proceedings.getProject())
-                .createdAt(proceedings.getCreatedAt())
-                .updatedAt(proceedings.getUpdatedAt())
-                .deletedAt(null)
+                .deletedAt(null) // 복구 처리
                 .build();
 
-        proceedingsRepository.save(updatedProceedings);
-        return proceedings;
+        return proceedingsRepository.save(restoredProceedings);
     }
 }

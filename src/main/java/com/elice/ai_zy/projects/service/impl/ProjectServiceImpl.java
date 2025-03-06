@@ -1,8 +1,10 @@
 package com.elice.ai_zy.projects.service.impl;
 
+import ch.qos.logback.classic.Logger;
+import com.elice.ai_zy.global.exception.CustomException;
+import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.invite.service.InviteService;
 import com.elice.ai_zy.projects.converter.ProjectDtoConverter;
-import com.elice.ai_zy.projects.dto.ProjectDetailResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectPostDto;
 import com.elice.ai_zy.projects.dto.ProjectResponseDto;
 import com.elice.ai_zy.projects.dto.ProjectSelectAllDto;
@@ -12,15 +14,16 @@ import com.elice.ai_zy.projects.service.ProjectService;
 import com.elice.ai_zy.user.entity.Role;
 import com.elice.ai_zy.user.entity.UserRole;
 import com.elice.ai_zy.user.repository.UserRoleRepository;
-import jakarta.mail.MessagingException;
 import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.UnsupportedEncodingException;
+
+import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +33,7 @@ public class ProjectServiceImpl implements ProjectService {
     private final UserRoleRepository userRoleRepository;
     private final ProjectDtoConverter projectDtoConverter;
     private final InviteService inviteService;
+    Logger log;
 
     public ProjectServiceImpl(ProjectRepository projectRepository, UserRoleRepository userRoleRepository, ProjectDtoConverter projectDtoConverter, InviteService inviteService) {
         this.projectRepository = projectRepository;
@@ -40,7 +44,7 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Transactional
     @Override
-    public ResponseEntity<?> postProject(ProjectPostDto projectPostDto, Jwt jwt) throws MessagingException, UnsupportedEncodingException {
+    public ResponseEntity<?> postProject(ProjectPostDto projectPostDto, Jwt jwt){
 
         Project project = new Project();
 
@@ -57,10 +61,19 @@ public class ProjectServiceImpl implements ProjectService {
         userRoleRepository.save(userRole);
 
         if (projectPostDto.getInvitedTeamMembers() != null && !projectPostDto.getInvitedTeamMembers().isEmpty()) {
-            for (String email : projectPostDto.getInvitedTeamMembers()) {
-                inviteService.sendEmail(email, project.getId());
-            }
+            Project finalProject = project;
+            CompletableFuture.runAsync(() -> {
+                projectPostDto.getInvitedTeamMembers().parallelStream()
+                        .forEach(email -> {
+                            try {
+                                inviteService.sendEmailAsync(email, finalProject.getId());
+                            } catch (Exception e) {
+                                log.error("Failed to send invitation email to {}: {}", email, e.getMessage());
+                            }
+                        });
+            });
         }
+
         return ResponseEntity.ok(200);
     }
 
@@ -68,20 +81,16 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public ResponseEntity<?> updateProject(ProjectPostDto projectPostDto, String projectId) {
 
-        Optional<Project> optionalProject = projectRepository.findById(projectId);
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
 
-        if (optionalProject.isPresent()) {
-            Project project = optionalProject.get();
-            project.setTitle(projectPostDto.getTitle());
-            project.setDescription(projectPostDto.getDescription());
-            project.setTag(projectPostDto.getTag());
+        project.setTitle(projectPostDto.getTitle());
+        project.setDescription(projectPostDto.getDescription());
+        project.setTag(projectPostDto.getTag());
 
-            projectRepository.save(project);
+        projectRepository.save(project);
 
-            return ResponseEntity.ok(200);
-        } else {
-            return ResponseEntity.badRequest().body("Project with ID " + projectId + " not found");
-        }
+        return ResponseEntity.ok(200);
     }
 
     @Override
@@ -108,27 +117,22 @@ public class ProjectServiceImpl implements ProjectService {
         return responseDto;
     }
 
-  /*  @Override
-    public ProjectDetailResponseDto detailViewProject(String projectId) {
-
-        Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new IllegalArgumentException("프로젝트를 찾지 못하였습니다."));
-
-        ProjectDetailResponseDto responseDto = projectDtoConverter.convertToDetailDto(project);
-
-        return responseDto;
-    }
-   */
-
     @Transactional
     @Override
-    public ResponseEntity<?> deleteProject(String projectId) {
-        try{
-            projectRepository.deleteById(projectId);
+    public ResponseEntity<?> deleteProject(String projectId, String userId) {
+
+            UserRole userRole = userRoleRepository.findByAuth0IdAndProjectId(userId, projectId)
+                            .orElseThrow(() -> new CustomException(ErrorType.USER_NOT_FOUND));
+
+            if (userRole.getRole() != Role.MANAGER) {
+                throw  new CustomException(ErrorType.UNAUTHORIZED);
+            }
+
+            Project project = projectRepository.findById(projectId)
+                    .orElseThrow(() -> new CustomException(ErrorType.PROJECT_NOT_FOUND));
+
+            project.setDeletedAt(LocalDateTime.now());
+
             return ResponseEntity.ok(200);
-        }catch (Exception e){
-            e.printStackTrace();
-            return ResponseEntity.badRequest().body("프로젝트 삭제에 실패하였습니다.");
-        }
     }
 }
