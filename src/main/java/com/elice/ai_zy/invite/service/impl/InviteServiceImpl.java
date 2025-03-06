@@ -12,20 +12,18 @@ import com.elice.ai_zy.user.entity.Role;
 import com.elice.ai_zy.user.entity.UserRole;
 import com.elice.ai_zy.user.repository.UserRoleRepository;
 import com.elice.ai_zy.user.service.impl.UserServiceImpl;
+import io.jsonwebtoken.*;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.UnsupportedEncodingException;
@@ -70,9 +68,15 @@ public class InviteServiceImpl implements InviteService {
                 String token = provideToken(cleanedEmail, projectId);
                 MimeMessage emailForm = createEmailForm(cleanedEmail, token);
                 emailSender.send(emailForm);
+            } catch (MessagingException e) {
+                log.error("이메일 메시지 생성 실패: {}", e.getMessage());
+                throw new CustomException(ErrorType.EMAIL_NOT_MAKE);
+            } catch (UnsupportedEncodingException e) {
+                log.error("이메일 인코딩 실패: {}", e.getMessage());
+                throw new CustomException(ErrorType.EMAIL_NOT_ENCODE);
             } catch (Exception e) {
-                log.error("Email sending failed: {}", e.getMessage());
-                throw new CustomException(ErrorType.EMAIL_NOT_SENT);
+                log.error("이메일 전송 실패: {}", e.getMessage());
+                throw new CustomException(ErrorType.EMAIL_NOT_SEND);
             }
         });
     }
@@ -92,8 +96,7 @@ public class InviteServiceImpl implements InviteService {
 
             return token;
         } catch (Exception e) {
-            e.printStackTrace();
-            return null;
+            throw new CustomException(ErrorType.TOKEN_NOT_BUILD);
         }
     }
 
@@ -128,7 +131,7 @@ public class InviteServiceImpl implements InviteService {
 
     @Override
     public ResponseEntity<?> acceptRequest(String token) {
-
+        try {
         String email = getClaimFromToken(token, "sub", String.class);
         String projectId = getClaimFromToken(token, "projectId", String.class);
 
@@ -154,20 +157,37 @@ public class InviteServiceImpl implements InviteService {
             userRoleRepository.save(userRole);
 
             return ResponseEntity.ok("환영합니다");
+        } catch (ExpiredJwtException e) {
+            log.error("만료된 토큰: {}", e.getMessage());
+            throw new CustomException(ErrorType.TOKEN_NOT_FOUND);
+        } catch (UnsupportedJwtException | MalformedJwtException | SignatureException | IllegalArgumentException e) {
+            log.error("유효하지 않은 토큰: {}", e.getMessage());
+            throw new CustomException(ErrorType.TOKEN_INVALIDATION);
+        }
     }
 
     //토큰 값을 통하여 프로젝트 아이디 및 유저이메일 찾기
     private <T> T getClaimFromToken(String token, String claimName, Class<T> claimType) {
-        return Jwts.parser()
-                .setSigningKey(secretKey)
-                .parseClaimsJws(token)
-                .getBody()
-                .get(claimName, claimType);
+        try {
+            return Jwts.parser()
+                    .setSigningKey(secretKey)
+                    .parseClaimsJws(token)
+                    .getBody()
+                    .get(claimName, claimType);
+        } catch (Exception e) {
+            throw new CustomException(ErrorType.TOKEN_NOT_PARSE);
+        }
     }
 
     @Transactional
     @Override
     public ResponseEntity<?> deleteMember(String projectId, Jwt jwt) {
+        try {
+
+        if (!projectRepository.existsById(projectId)) {
+            throw new CustomException(ErrorType.PROJECT_NOT_FOUND);
+        }
+
         int deletedCount = userRoleRepository.deleteByAuth0IdAndProjectId(jwt.getSubject(), projectId);
 
         if (deletedCount == 0) {
@@ -175,13 +195,24 @@ public class InviteServiceImpl implements InviteService {
         }
 
         return ResponseEntity.ok("200");
+        } catch (Exception e) {
+            throw new CustomException(ErrorType.DELETE_NOT_MEMBER);
+        }
     }
 
     @Override
     public ResponseEntity<?> updateRole(ChangeRequestDto changeRequestDto, Jwt jwt) {
+    try {
+        if (!projectRepository.existsById(changeRequestDto.getProjectId())) {
+            throw new CustomException(ErrorType.PROJECT_NOT_FOUND);
+        }
 
         UserRole oldPm = userRoleRepository.findByAuth0IdAndProjectId(jwt.getSubject(), changeRequestDto.getProjectId())
                 .orElseThrow(() -> new CustomException(ErrorType.FOUND_NOT_PM));
+
+        if (oldPm.getRole() != Role.MANAGER) {
+            throw new CustomException(ErrorType.NOT_PM);
+        }
 
         UserRole newPm = userRoleRepository.findByAuth0IdAndProjectId(userService.findUserByEmail(changeRequestDto.getEmail()).getId(), changeRequestDto.getProjectId())
                 .orElseThrow(() -> new CustomException(ErrorType.FOUND_NOT_NEW_PM));
@@ -193,5 +224,9 @@ public class InviteServiceImpl implements InviteService {
         userRoleRepository.save(newPm);
 
         return ResponseEntity.ok("권한이 성공적으로 위임되었습니다.");
+        }catch (Exception e) {
+            log.error("권한 위임 중 오류: {}", e.getMessage());
+            throw new CustomException(ErrorType.UPDATE_NOT_ROLE);
+        }
     }
 }
