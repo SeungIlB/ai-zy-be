@@ -39,27 +39,6 @@ public class AIChatServiceImpl implements AIChatService {
         this.aiChatCommandFactory = aiChatCommandFactory;
     }
 
-
-//    @Override
-//    public AIChatResponse getAIChat(AIChatRequest aiChatRequest, Jwt jwt) {
-//
-//        AIChat.Action action = AIChat.Action.fromString(aiChatRequest.getAction());
-//
-//        AIChatCommand command = aiChatCommandFactory.getCommand(action);
-//
-//        if(command == null)
-//            throw new CustomException(ErrorType.AI_CHAT_INVALID_ACTION);
-//
-//        String result = command.execute(aiChatRequest, jwt);
-//
-//        AIChat savedAIChat = saveAIChat(aiChatRequest, action, result);
-//
-//        return AIChatResponse.builder()
-//                .createdAt(savedAIChat.getCreatedAt())
-//                .response(savedAIChat.getResponse())
-//                .build();
-//    }
-
     @Override
     public CompletableFuture<AIChatResponse> getAIChat(AIChatRequest aiChatRequest, Jwt jwt) {
 
@@ -79,8 +58,7 @@ public class AIChatServiceImpl implements AIChatService {
                         .response(savedAIChat.getResponse())
                         .build();
             } catch (Exception ex) {
-                // 예외를 직접 던지도록 수정
-                throw new CompletionException(new DataAccessException("DB 저장 실패", ex) {});
+                throw new CustomException(ErrorType.AI_CHAT_INTERNAL_SERVER_ERROR);
             }
         });
     }

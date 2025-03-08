@@ -220,7 +220,7 @@ public class AIChatServiceTest {
 
 
         // saveAIChat이 호출될 때 예외 발생하도록 설정
-        when(aiChatRepository.save(any())).thenThrow(new DataAccessException("DB 저장 실패") {});
+        when(aiChatRepository.save(any())).thenThrow(new CustomException(ErrorType.AI_CHAT_INTERNAL_SERVER_ERROR) {});
 
         // When & Then
         CompletableFuture<AIChatResponse> future = aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
@@ -230,19 +230,10 @@ public class AIChatServiceTest {
             future.join(); // 비동기 작업이 끝날 때까지 기다린 후 예외가 발생하는지 검증
         });
 
-        // 예외 메시지 검증: CompletionException의 원인인 DataAccessException 검증
+        // 내부 원인 예외가 CustomException인지 검증
         Throwable cause = exception.getCause();
-        assertTrue(cause instanceof DataAccessException);
-        assertEquals("DB 저장 실패", cause.getMessage());
-
-
-//        // saveAIChat이 호출될 때 예외 발생하도록 설정
-//        when(aiChatRepository.save(any())).thenThrow(new DataAccessException("DB 저장 실패") {});
-
-//        // When & Then
-//        DataAccessException exception = assertThrows(DataAccessException.class, () -> {
-//            aiChatServiceImpl.getAIChat(aiChatRequest, jwt);
-//        });
+        assertTrue(cause instanceof CustomException);
+        assertEquals(ErrorType.AI_CHAT_INTERNAL_SERVER_ERROR, ((CustomException) cause).getErrorType());
 
         // 실행 검증
         verify(aiChatCommandFactory, times(1)).getCommand(action);

@@ -21,9 +21,4 @@ public class SummaryProceedingsCommand implements AIChatCommand {
         return aiSummaryProceedingsService.generateSummaryFromProceedings(aiChatRequest, jwt);
     }
 
-    public CompletableFuture<String> executeTest(AIChatRequest aiChatRequest, Jwt jwt) {
-        return aiSummaryProceedingsService.generateSummaryFromProceedings(aiChatRequest, jwt);
-    }
-
-
 }
