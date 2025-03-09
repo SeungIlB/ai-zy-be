@@ -14,6 +14,8 @@ import com.elice.ai_zy.projects.service.ProjectService;
 import com.elice.ai_zy.user.entity.Role;
 import com.elice.ai_zy.user.entity.UserRole;
 import com.elice.ai_zy.user.repository.UserRoleRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -44,6 +46,7 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Transactional
     @Override
+    @CacheEvict(value = "projects", key = "#jwt.subject")
     public ResponseEntity<?> postProject(ProjectPostDto projectPostDto, Jwt jwt){
 
         Project project = new Project();
@@ -94,6 +97,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
+    @Cacheable(value = "projects", key = "#userId")
     public ProjectResponseDto selectAllProject(String userId, int page) {
         List<UserRole> userRoles = userRoleRepository.findByAuth0Id(userId);
 
@@ -119,6 +123,7 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Transactional
     @Override
+    @CacheEvict(value = "projects", key = "#userId")
     public ResponseEntity<?> deleteProject(String projectId, String userId) {
 
             UserRole userRole = userRoleRepository.findByAuth0IdAndProjectId(userId, projectId)
