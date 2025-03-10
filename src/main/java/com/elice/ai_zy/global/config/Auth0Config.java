@@ -7,9 +7,9 @@ import com.auth0.json.auth.TokenHolder;
 import com.auth0.net.TokenRequest;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -28,11 +28,14 @@ public class Auth0Config {
     private String clientSecret;
 
     private String currentToken;
-    private ManagementAPI managementAPI;
+    private volatile ManagementAPI managementAPI;
 
-    @Bean
-    public ManagementAPI managementAPI() {
+    @PostConstruct
+    public void init() {
         refreshToken(); // 초기 토큰 생성
+    }
+
+    public ManagementAPI getManagementAPI() {
         return managementAPI;
     }
 
