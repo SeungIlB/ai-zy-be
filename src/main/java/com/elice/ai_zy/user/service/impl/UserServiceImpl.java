@@ -4,8 +4,8 @@ import com.auth0.client.mgmt.filter.UserFilter;
 import com.auth0.json.mgmt.users.User;
 import com.auth0.client.mgmt.ManagementAPI;
 import com.auth0.exception.Auth0Exception;
-//import com.elice.ai_zy.user.entity.User;
 import com.auth0.json.mgmt.users.UsersPage;
+import com.elice.ai_zy.global.config.Auth0Config;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.user.service.UserService;
@@ -21,12 +21,13 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class UserServiceImpl implements UserService {
 
-    private final ManagementAPI managementAPI;
+    private final Auth0Config auth0Config;
 
     @Override
     @Cacheable(value = "auth0Users", key = "#p0", unless = "#result == null")
     public User findUserByAuth0Id(String auth0Id) {
         try {
+            ManagementAPI managementAPI = auth0Config.getManagementAPI();
             User auth0User = managementAPI.users().get(auth0Id, null).execute().getBody();
 
             if (auth0User == null) {
@@ -46,6 +47,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public User findUserByEmail(String email) {
         try {
+            ManagementAPI managementAPI = auth0Config.getManagementAPI();
+
             // Auth0에서 사용자 검색
             UserFilter filter = new UserFilter();
             filter.withQuery("email:\"" + email + "\"");
