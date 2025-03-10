@@ -8,10 +8,10 @@ import com.auth0.json.mgmt.users.User;
 import com.auth0.json.mgmt.users.UsersPage;
 import com.auth0.net.Request;
 import com.auth0.net.Response;
+import com.elice.ai_zy.global.config.Auth0Config;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.user.service.impl.UserServiceImpl;
-import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -44,6 +44,9 @@ class UserServiceTest {
     @Mock
     private Request<UsersPage> usersPageRequest;
 
+    @Mock
+    private Auth0Config auth0Config;
+
     @InjectMocks
     private UserServiceImpl userService;
 
@@ -53,6 +56,10 @@ class UserServiceTest {
 
     @BeforeEach
     void setUp() {
+        // Auth0Config 모킹: getManagementAPI()가 호출되면 managementAPI를 반환하도록 설정
+        when(auth0Config.getManagementAPI()).thenReturn(managementAPI);
+
+        // managementAPI.users()가 호출되면 usersEntity를 반환하도록 설정
         when(managementAPI.users()).thenReturn(usersEntity);
     }
 
