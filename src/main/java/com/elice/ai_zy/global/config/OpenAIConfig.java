@@ -118,7 +118,7 @@ public class OpenAIConfig {
     public OpenAiChatModel createOpenAiChatModel(OpenAiApi openAiApi, String openAIKey) {
         // 1. 기본 옵션 설정 (OpenAiChatOptions)
         OpenAiChatOptions defaultOptions = OpenAiChatOptions.builder()
-                .model("gpt-4")
+                .model("gpt-3.5-turbo")
                 .build();  // 기본 옵션 설정 (필요 시 수정)
 
         // 2. ToolCallingManager 설정 (기본 ToolCallingManager를 사용한다고 가정)
