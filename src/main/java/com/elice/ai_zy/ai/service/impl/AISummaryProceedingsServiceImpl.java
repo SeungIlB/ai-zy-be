@@ -62,11 +62,10 @@ public class AISummaryProceedingsServiceImpl implements AISummaryProceedingsServ
                     요약 규칙\s
                     - 중요한 논의 사항과 결론을 중심으로 정리
                     - 필요 없는 정보는 생략
-                    - 이해하기 쉽게 "문장"으로 정리
                     - 추가 요구사항이 있다면 해당 내용을 적용해서 회의록을 요약
                     - 추가 요구사항이 회의록 요약과 관련이 없는 내용이라면 무시
                     
-                    추가 요구사항:
+                    추가 요구사항: \s
                     %s
                     
                     [회의록 요약]
@@ -76,7 +75,7 @@ public class AISummaryProceedingsServiceImpl implements AISummaryProceedingsServ
                     
                     위와 같은 형식으로 작성해주세요.
 
-                    회의록:
+                    회의록: \s
                     %s
             """.formatted(rawCommand, proceedings.getContents());
         return new Prompt(promptText);
