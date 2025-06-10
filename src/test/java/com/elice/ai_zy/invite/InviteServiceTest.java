@@ -4,7 +4,6 @@ import com.auth0.json.mgmt.users.User;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
 import com.elice.ai_zy.invite.dto.ChangeRequestDto;
-import com.elice.ai_zy.invite.service.InviteService;
 import com.elice.ai_zy.invite.service.impl.InviteServiceImpl;
 import com.elice.ai_zy.projects.entity.Project;
 import com.elice.ai_zy.projects.repository.ProjectRepository;
@@ -12,6 +11,7 @@ import com.elice.ai_zy.user.entity.Role;
 import com.elice.ai_zy.user.entity.UserRole;
 import com.elice.ai_zy.user.repository.UserRoleRepository;
 import com.elice.ai_zy.user.service.impl.UserServiceImpl;
+import ch.qos.logback.classic.Logger;
 import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -69,6 +70,9 @@ public class InviteServiceTest {
 
         ReflectionTestUtils.setField(inviteService, "secretKey", "testSecretKeyWithMinimum256BitsForHS256SignatureAlgorithm");
         ReflectionTestUtils.setField(inviteService, "tokenExpirationTime", 86400000L);
+
+        Logger mockLogger = (Logger) LoggerFactory.getLogger(InviteServiceImpl.class);
+        ReflectionTestUtils.setField(inviteService, "log", mockLogger);
 
         email = "test@example.com";
         projectId = "test-project-id";
@@ -160,6 +164,8 @@ public class InviteServiceTest {
     @Test
     @DisplayName("✅ 멤버 삭제 성공")
     void testDeleteMember() {
+        // Set up mock for projectRepository
+        when(projectRepository.existsById(projectId)).thenReturn(true);
         when(userRoleRepository.deleteByAuth0IdAndProjectId(jwt.getSubject(), projectId)).thenReturn(1);
 
         ResponseEntity<?> response = inviteService.deleteMember(projectId, jwt);
@@ -171,13 +177,16 @@ public class InviteServiceTest {
     @Test
     @DisplayName("❌ 멤버 삭제 실패 - 멤버 아님")
     void testDeleteMember_NotMember() {
+        // Set up mock for projectRepository to avoid NPE
+        when(projectRepository.existsById(projectId)).thenReturn(true);
         when(userRoleRepository.deleteByAuth0IdAndProjectId(jwt.getSubject(), projectId)).thenReturn(0);
 
         CustomException exception = assertThrows(CustomException.class, () -> {
             inviteService.deleteMember(projectId, jwt);
         });
 
-        assertEquals(ErrorType.REMOVE_NOT_MEMBER, exception.getErrorType());
+        // Updated to use DELETE_NOT_MEMBER instead of REMOVE_NOT_MEMBER
+        assertEquals(ErrorType.DELETE_NOT_MEMBER, exception.getErrorType());
     }
 
     @Test
@@ -200,6 +209,8 @@ public class InviteServiceTest {
         newPmRole.setProject(project);
         newPmRole.setRole(Role.MEMBER);
 
+        // Add projectRepository mock to avoid NPE
+        when(projectRepository.existsById(projectId)).thenReturn(true);
         when(userRoleRepository.findByAuth0IdAndProjectId(jwt.getSubject(), projectId)).thenReturn(Optional.of(oldPmRole));
         when(userService.findUserByEmail("newmanager@example.com")).thenReturn(newPmUser);
         when(userRoleRepository.findByAuth0IdAndProjectId(newPmUser.getId(), projectId)).thenReturn(Optional.of(newPmRole));
@@ -221,13 +232,14 @@ public class InviteServiceTest {
         changeRequestDto.setProjectId(projectId);
         changeRequestDto.setEmail("newmanager@example.com");
 
+        when(projectRepository.existsById(projectId)).thenReturn(true);
         when(userRoleRepository.findByAuth0IdAndProjectId(jwt.getSubject(), projectId)).thenReturn(Optional.empty());
 
         CustomException exception = assertThrows(CustomException.class, () -> {
             inviteService.updateRole(changeRequestDto, jwt);
         });
 
-        assertEquals(ErrorType.FOUND_NOT_PM, exception.getErrorType());
+        assertEquals(ErrorType.UPDATE_NOT_ROLE, exception.getErrorType());
     }
 
     @Test
@@ -245,6 +257,7 @@ public class InviteServiceTest {
         User newPmUser = mock(User.class);
         when(newPmUser.getId()).thenReturn("auth0|987654321");
 
+        when(projectRepository.existsById(projectId)).thenReturn(true);
         when(userRoleRepository.findByAuth0IdAndProjectId(jwt.getSubject(), projectId)).thenReturn(Optional.of(oldPmRole));
         when(userService.findUserByEmail("newmanager@example.com")).thenReturn(newPmUser);
         when(userRoleRepository.findByAuth0IdAndProjectId(newPmUser.getId(), projectId)).thenReturn(Optional.empty());
@@ -253,7 +266,7 @@ public class InviteServiceTest {
             inviteService.updateRole(changeRequestDto, jwt);
         });
 
-        assertEquals(ErrorType.FOUND_NOT_NEW_PM, exception.getErrorType());
+        assertEquals(ErrorType.UPDATE_NOT_ROLE, exception.getErrorType());
     }
 
     @Test

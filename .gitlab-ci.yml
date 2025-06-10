@@ -32,7 +32,7 @@ prebuild:
     reports:
       junit: build/test-results/test/**/TEST-*.xml
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
 
 build:
@@ -50,7 +50,7 @@ build:
     paths:
       - ${ENV_COPY_PATH}
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
 
 deploy:
@@ -67,5 +67,5 @@ deploy:
     - docker-compose --env-file ${ENV_COPY_PATH} up -d
     - echo "Application deployed successfully!"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
       when: always  # 수동 트리거 (선택적)

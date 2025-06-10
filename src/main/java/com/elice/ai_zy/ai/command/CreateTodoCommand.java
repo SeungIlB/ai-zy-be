@@ -5,6 +5,8 @@ import com.elice.ai_zy.ai.entity.AIChat;
 import com.elice.ai_zy.ai.service.AICreateTodoService;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+import java.util.concurrent.CompletableFuture;
+
 @AICommand(AIChat.Action.CREATE_TODO)
 public class CreateTodoCommand implements AIChatCommand {
 
@@ -15,7 +17,7 @@ public class CreateTodoCommand implements AIChatCommand {
     }
 
     @Override
-    public String execute(AIChatRequest aiChatRequest, Jwt jwt) {
+    public CompletableFuture<String> execute(AIChatRequest aiChatRequest, Jwt jwt) {
         return aiCreateTodoService.generateTodo(aiChatRequest, jwt);
     }
 }

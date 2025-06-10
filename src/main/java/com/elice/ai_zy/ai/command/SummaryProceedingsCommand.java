@@ -5,6 +5,8 @@ import com.elice.ai_zy.ai.entity.AIChat;
 import com.elice.ai_zy.ai.service.AISummaryProceedingsService;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+import java.util.concurrent.CompletableFuture;
+
 @AICommand(AIChat.Action.SUMMARY_PROCEEDINGS)
 public class SummaryProceedingsCommand implements AIChatCommand {
 
@@ -15,7 +17,8 @@ public class SummaryProceedingsCommand implements AIChatCommand {
     }
 
     @Override
-    public String execute(AIChatRequest aiChatRequest, Jwt jwt) {
+    public CompletableFuture<String> execute(AIChatRequest aiChatRequest, Jwt jwt) {
         return aiSummaryProceedingsService.generateSummaryFromProceedings(aiChatRequest, jwt);
     }
+
 }

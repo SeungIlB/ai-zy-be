@@ -11,9 +11,17 @@ import com.elice.ai_zy.ai.service.AIChatService;
 import com.elice.ai_zy.global.exception.CustomException;
 import com.elice.ai_zy.global.exception.ErrorType;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Recover;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 
 @Slf4j
@@ -32,8 +40,8 @@ public class AIChatServiceImpl implements AIChatService {
         this.aiChatCommandFactory = aiChatCommandFactory;
     }
 
-
-    public AIChatResponse getAIChat(AIChatRequest aiChatRequest, Jwt jwt) {
+    @Override
+    public CompletableFuture<AIChatResponse> getAIChat(AIChatRequest aiChatRequest, Jwt jwt) {
 
         AIChat.Action action = AIChat.Action.fromString(aiChatRequest.getAction());
 
@@ -42,18 +50,29 @@ public class AIChatServiceImpl implements AIChatService {
         if(command == null)
             throw new CustomException(ErrorType.AI_CHAT_INVALID_ACTION);
 
-        String result = command.execute(aiChatRequest, jwt);
-
-        AIChat savedAIChat = saveAIChat(aiChatRequest, action, result);
-
-        return AIChatResponse.builder()
-                .createdAt(savedAIChat.getCreatedAt())
-                .response(savedAIChat.getResponse())
-                .build();
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                String result = command.execute(aiChatRequest, jwt).join(); // 비동기 결과 기다림
+                log.info("AI 응답 결과 : {} ", result);
+                AIChat savedAIChat = saveAIChat(aiChatRequest, action, result);
+                return AIChatResponse.builder()
+                        .createdAt(savedAIChat.getCreatedAt())
+                        .response(savedAIChat.getResponse())
+                        .build();
+            } catch (CompletionException ce) {
+                log.error("AI Chat 실행 중 CompletionException 발생", ce.getCause());
+                throw new CustomException(ErrorType.AI_CHAT_INTERNAL_SERVER_ERROR);
+            }
+            catch (Exception ex) {
+                log.error("AI Chat 실행 중 오류 발생", ex);
+                throw new CustomException(ErrorType.AI_CHAT_INTERNAL_SERVER_ERROR);
+            }
+        });
     }
 
 
-    @Transactional
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public AIChat saveAIChat(AIChatRequest aiChatRequest, AIChat.Action action, String result){
 
         return aiChatRepository.save(AIChat.builder()

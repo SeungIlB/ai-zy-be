@@ -11,9 +11,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Recover;
+import org.springframework.retry.annotation.Retryable;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
+import java.util.concurrent.CompletableFuture;
 
 @Slf4j
 @Service
@@ -30,7 +35,14 @@ public class AICreateTodoServiceImpl implements AICreateTodoService {
         this.createAndUpdateTodoService = createAndUpdateTodoService;
     }
 
-    public String generateTodo(AIChatRequest aiChatRequest, Jwt jwt) {
+    @Retryable(
+            value = { RuntimeException.class }, // 재시도할 예외 타입 지정
+            maxAttempts = 3,                     // 최대 재시도 횟수
+            backoff = @Backoff(delay = 2000)      // 재시도 간격 (2초)
+    )
+    @Async
+    @Override
+    public CompletableFuture<String> generateTodo(AIChatRequest aiChatRequest, Jwt jwt) {
 
         Prompt prompt = getTodoPrompt(aiChatRequest);
 
@@ -42,14 +54,21 @@ public class AICreateTodoServiceImpl implements AICreateTodoService {
                 .getOutput()
                 .getText();
 
-        log.info("chat response {}", response);
+        log.info("Chat Response : {}", response);
 
         if (response.contains("할 일을 추출할 수 없음")) {
-            return "할 일을 추출할 수 없습니다. 좀 더 자세하게 작성해주세요.";
+            return CompletableFuture.completedFuture("할일을 추출할 수 없습니다. 좀 더 자세하게 작성해주세요.");
         }
 
         saveTodoFromAIResponse(aiChatRequest, response, jwt);
-        return "할일 '%s'가 추가되었습니다.".formatted(response);
+
+        String result = "할일 '%s'가 추가되었습니다.".formatted(response);
+        return CompletableFuture.completedFuture(result);
+    }
+
+    @Recover
+    public CompletableFuture<String> recover(RuntimeException e, AIChatRequest aiChatRequest, Jwt jwt) {
+        return CompletableFuture.completedFuture("할일 생성을 실패했습니다. 다시 시도해주세요.");
     }
 
     private static Prompt getTodoPrompt(AIChatRequest aiChatRequest){
@@ -79,7 +98,9 @@ public class AICreateTodoServiceImpl implements AICreateTodoService {
         return new Prompt(promptText);
     }
 
-    private void saveTodoFromAIResponse(AIChatRequest aiChatRequest, String response, Jwt jwt) {
+
+    @Override
+    public void saveTodoFromAIResponse(AIChatRequest aiChatRequest, String response, Jwt jwt) {
         try {
             CreateTodoDTO createTodoDTO = CreateTodoDTO.builder()
                     .title(response)

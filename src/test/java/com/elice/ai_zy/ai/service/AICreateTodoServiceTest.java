@@ -17,6 +17,8 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+import java.util.concurrent.CompletableFuture;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -70,10 +72,10 @@ public class AICreateTodoServiceTest {
         when(mockMessage.getText()).thenReturn(expectedSummaryResponse);
 
         // when
-        String result = aiCreateTodoService.generateTodo(aiChatRequest, jwt);
+        String result = aiCreateTodoService.generateTodo(aiChatRequest, jwt).join();
 
         // then
-        assertTrue(result.toLowerCase().contains("추가되었습니다."));
+        assertTrue(result.contains("추가되었습니다."));
         verify(openAiChatModel, times(1)).call(any(Prompt.class));
 
     }
